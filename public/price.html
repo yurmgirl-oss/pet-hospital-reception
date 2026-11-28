@@ -45,7 +45,7 @@
     display: flex;
   }
 
-  /* 전체 레이아웃 시트: 좌측 메인 프레임(375px) + 우측 4열 + 6번 세부내역(325px) */
+  /* 전체 레이아웃 시트: 좌측 메인 프레임(375px) + 우측 4열 + 6번 세부내역(330px) */
   .sheet-container {
     width: 100%;
     height: 100%;
@@ -55,7 +55,7 @@
     box-shadow: 0 8px 28px rgba(15, 23, 42, 0.12);
     padding: 7px;
     display: grid;
-    grid-template-columns: 375px repeat(4, minmax(0, 1fr)) 325px;
+    grid-template-columns: 375px repeat(4, minmax(0, 1fr)) 330px;
     gap: 6px;
     overflow: hidden;
   }
@@ -288,7 +288,6 @@
     border: 1px solid #cbd5e1;
     border-radius: 7px;
     padding: 7px 10px;
-    font-size: 14.5px;
     flex: none;
   }
 
@@ -297,7 +296,9 @@
     border-color: #67e8f9;
   }
 
+  /* 항목별 글자 크기 14.5px 통일 */
   .sel-name {
+    font-size: 14.5px;
     font-weight: 800;
     color: #0f172a;
     white-space: nowrap;
@@ -305,7 +306,9 @@
     text-overflow: ellipsis;
   }
 
+  /* 가격 숫자 글자 크기 13.5px 통일 */
   .sel-price {
+    font-size: 13.5px;
     font-weight: 900;
     color: #2563eb;
     flex: none;
@@ -417,7 +420,7 @@
     background: #ffe4e6;
   }
 
-  /* ================= 우측 1~5번 프레임 열 (글자 겹침 방지 규격) ================= */
+  /* ================= 우측 1~5번 프레임 열 (항목명 14.5px / 가격 숫자 13.5px 통일) ================= */
   .col-stack {
     display: flex;
     flex-direction: column;
@@ -520,8 +523,8 @@
   .item {
     display: flex;
     align-items: center;
-    gap: 5px;
-    padding: 6px 7px;
+    gap: 4px;
+    padding: 6px 6px;
     border-radius: 7px;
     background: #ffffff;
     border: 1px solid #cbd5e1;
@@ -556,19 +559,19 @@
     min-width: 0;
   }
 
-  /* 겹침 방지를 위해 폰트 크기를 13.5px로 정돈 */
+  /* 항목별 글자 크기: 14.5px 통일 */
   .name-input {
     flex: 1;
     min-width: 0;
     border: 1px solid transparent;
     background: transparent;
     border-radius: 4px;
-    padding: 0 2px;
-    font-size: 13.5px;
+    padding: 0 1px;
+    font-size: 14.5px;
     font-weight: 800;
     color: #0f172a;
     font-family: inherit;
-    letter-spacing: -0.5px;
+    letter-spacing: -0.7px;
     line-height: 1.25;
   }
 
@@ -579,7 +582,7 @@
   .name-input.extra-empty {
     color: #94a3b8;
     font-weight: 600;
-    font-size: 12.5px;
+    font-size: 14.5px;
   }
 
   .name-input:focus {
@@ -605,8 +608,9 @@
     border-color: var(--color);
   }
 
+  /* 가격 숫자 글자 크기: 13.5px 통일 */
   .price-input {
-    width: 56px;
+    width: 55px;
     border: none;
     background: transparent;
     text-align: right;
@@ -754,16 +758,17 @@
     flex: none;
   }
 
+  /* 항목별 글자 크기: 14.5px 통일 */
   .group-title-input {
     flex: 1;
     min-width: 0;
     border: none;
     background: transparent;
-    font-size: 14px;
+    font-size: 14.5px;
     font-weight: 900;
     color: #0f172a;
     font-family: inherit;
-    letter-spacing: -0.5px;
+    letter-spacing: -0.6px;
   }
 
   .group-title-input:focus {
@@ -773,6 +778,7 @@
     padding: 0 3px;
   }
 
+  /* 가격 숫자 글자 크기: 13.5px 통일 */
   .group-sum-badge {
     font-size: 13.5px;
     font-weight: 900;
@@ -820,6 +826,7 @@
     gap: 4px;
   }
 
+  /* 항목별 글자 크기: 14.5px 통일 */
   .sub-desc-input {
     flex: 1;
     min-width: 0;
@@ -827,10 +834,11 @@
     background: #ffffff;
     border-radius: 4px;
     padding: 2px 5px;
-    font-size: 12.5px;
+    font-size: 14.5px;
     font-weight: 800;
     color: #0f172a;
     font-family: inherit;
+    letter-spacing: -0.5px;
   }
 
   .sub-desc-input:focus {
@@ -855,12 +863,13 @@
     padding: 1px 4px;
   }
 
+  /* 가격 숫자 글자 크기: 13.5px 통일 */
   .sub-unit-input {
     width: 56px;
     border: none;
     background: transparent;
     text-align: right;
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 900;
     color: #0f172a;
     font-family: inherit;
@@ -886,12 +895,13 @@
     padding: 1px 4px;
   }
 
+  /* 수량 숫자 글자 크기: 13.5px 통일 */
   .sub-qty-input {
     width: 24px;
     border: none;
     background: transparent;
     text-align: center;
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 900;
     color: #0e7490;
     font-family: inherit;
@@ -901,10 +911,11 @@
     outline: none;
   }
 
+  /* 소계 가격 숫자 글자 크기: 13.5px 통일 */
   .sub-subtotal {
     flex: 1;
     text-align: right;
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 900;
     color: #0e7490;
     font-variant-numeric: tabular-nums;
@@ -1015,7 +1026,14 @@
 
   .capture-a4-mode .sel-row {
     padding: 12px 16px !important;
+  }
+
+  .capture-a4-mode .sel-name {
     font-size: 19px !important;
+  }
+
+  .capture-a4-mode .sel-price {
+    font-size: 18px !important;
   }
 
   .capture-a4-mode .note-text {
@@ -1063,7 +1081,7 @@
 
   .capture-inline-text {
     display: inline-block;
-    font-size: 13.5px;
+    font-size: 14.5px;
     font-weight: 800;
     color: #0f172a;
     padding: 1px 2px;
@@ -1770,7 +1788,6 @@ function renderSummary() {
     });
   });
 
-  /* 6번째 프레임의 체크된 대표 항목 그룹들을 각각 견적서에 반영 (세부내용 없이 대표항목 + 합산금액만 표기) */
   detailGroups.forEach((group, gIdx) => {
     const gSum = calcGroupTotal(group);
     const badgeEl = document.getElementById(`grp-sum-${gIdx}`);
@@ -1830,7 +1847,7 @@ function printSheet() {
   window.print();
 }
 
-/* 1) 좌측 견적서만 A4 세로 규격(794px x 1123px) 양식으로 이미지 저장 (세부내용 제외, 출력용) */
+/* 1) 좌측 견적서만 A4 세로 규격(794px x 1123px) 양식으로 이미지 저장 */
 async function saveA4QuoteImage() {
   const target = document.getElementById('mainControlPanel');
   if (!window.html2canvas) {
