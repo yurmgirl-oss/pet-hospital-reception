@@ -17,7 +17,7 @@
     padding: 0;
   }
 
-  /* 숫자 입력칸 스피너(증감 화살표) 제거 */
+  /* 숫자 입력칸 스피너(증감 화살표) 완전 제거 */
   input[type="number"]::-webkit-outer-spin-button,
   input[type="number"]::-webkit-inner-spin-button {
     -webkit-appearance: none;
@@ -41,11 +41,11 @@
   .app-shell {
     width: 100%;
     height: 100%;
-    padding: 8px;
+    padding: 6px;
     display: flex;
   }
 
-  /* 전체 레이아웃 시트: 좌측 메인 프레임(560px) + 우측 4개 프레임 균등 배분 */
+  /* 전체 레이아웃 시트: 좌측 메인 프레임(375px) + 우측 4열 + 6번 세부내역(325px) */
   .sheet-container {
     width: 100%;
     height: 100%;
@@ -53,10 +53,10 @@
     border: 1.5px solid #94a3b8;
     border-radius: 14px;
     box-shadow: 0 8px 28px rgba(15, 23, 42, 0.12);
-    padding: 8px;
+    padding: 7px;
     display: grid;
-    grid-template-columns: 560px repeat(4, minmax(0, 1fr));
-    gap: 8px;
+    grid-template-columns: 375px repeat(4, minmax(0, 1fr)) 325px;
+    gap: 6px;
     overflow: hidden;
   }
 
@@ -66,11 +66,11 @@
     border: 2px solid #94a3b8;
     border-top: 6px solid #0f172a;
     border-radius: 12px;
-    padding: 14px 16px;
+    padding: 10px 11px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 10px;
+    gap: 7px;
     height: 100%;
     min-height: 0;
     overflow: hidden;
@@ -80,11 +80,11 @@
   .ctrl-brand {
     background: #ffffff;
     border: 1.5px solid #cbd5e1;
-    border-radius: 11px;
-    padding: 12px 16px;
+    border-radius: 10px;
+    padding: 8px 11px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     flex: none;
   }
@@ -92,24 +92,24 @@
   .ctrl-brand-top {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
   }
 
   .brand-badge {
-    width: 42px;
-    height: 42px;
-    border-radius: 10px;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
     background: linear-gradient(135deg, #2563eb, #1e40af);
     color: #fff;
     display: grid;
     place-items: center;
-    font-size: 22px;
+    font-size: 17px;
     font-weight: 900;
     flex: none;
   }
 
   .sheet-title {
-    font-size: 23px;
+    font-size: 17.5px;
     font-weight: 900;
     color: #0f172a;
     letter-spacing: -0.6px;
@@ -117,10 +117,10 @@
   }
 
   .clinic-info-line {
-    font-size: 14.5px;
+    font-size: 12px;
     font-weight: 800;
     color: #334155;
-    padding-top: 6px;
+    padding-top: 4px;
     border-top: 1.5px dashed #cbd5e1;
     display: flex;
     justify-content: space-between;
@@ -131,36 +131,37 @@
   .ctrl-meta-card {
     background: #ffffff;
     border: 1.5px solid #cbd5e1;
-    border-radius: 11px;
-    padding: 10px 14px;
+    border-radius: 10px;
+    padding: 7px 9px;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    flex-direction: column;
+    gap: 5px;
     flex: none;
   }
 
-  .meta-group {
+  .meta-row-top {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
   }
 
   .meta-label {
-    font-size: 15px;
+    font-size: 13px;
     font-weight: 800;
     color: #1e293b;
     white-space: nowrap;
   }
 
   .pet-name-input {
-    width: 145px;
-    height: 36px;
+    flex: 1;
+    min-width: 0;
+    height: 30px;
     border: 2px solid #2563eb;
     background: #eff6ff;
-    border-radius: 8px;
-    padding: 0 10px;
-    font-size: 17px;
+    border-radius: 7px;
+    padding: 0 8px;
+    font-size: 14.5px;
     font-weight: 900;
     color: #0f172a;
     text-align: center;
@@ -175,14 +176,13 @@
   .datetime-box {
     background: #f1f5f9;
     border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    padding: 7px 12px;
-    text-align: right;
-    flex: 1;
+    border-radius: 7px;
+    padding: 4px 8px;
+    text-align: center;
   }
 
   .auto-datetime-text {
-    font-size: 15px;
+    font-size: 13px;
     font-weight: 800;
     color: #0f172a;
     font-variant-numeric: tabular-nums;
@@ -194,8 +194,8 @@
   .total-card {
     background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
     color: #ffffff;
-    border-radius: 12px;
-    padding: 14px 18px;
+    border-radius: 11px;
+    padding: 9px 13px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -207,11 +207,11 @@
   .total-left {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
   }
 
   .total-label {
-    font-size: 15px;
+    font-size: 13px;
     font-weight: 800;
     color: #e2e8f0;
   }
@@ -219,16 +219,16 @@
   .total-count {
     display: inline-block;
     width: fit-content;
-    font-size: 13px;
+    font-size: 11.5px;
     font-weight: 800;
     background: rgba(56, 189, 248, 0.2);
     color: #7dd3fc;
-    padding: 2px 10px;
+    padding: 1px 8px;
     border-radius: 999px;
   }
 
   .total-amount {
-    font-size: 36px;
+    font-size: 27px;
     font-weight: 900;
     color: #38bdf8;
     line-height: 1.1;
@@ -236,26 +236,26 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* 선택 내역 요약 리스트 (기준 규격: gap 10px, padding 10px 14px, font-size 17px) */
+  /* 선택 내역 요약 리스트 */
   .selected-box {
     background: #ffffff;
     border: 1.5px solid #cbd5e1;
-    border-radius: 11px;
-    padding: 12px 14px;
+    border-radius: 10px;
+    padding: 8px 9px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 6px;
     flex: 1;
     min-height: 0;
     overflow: hidden;
   }
 
   .selected-box-title {
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 900;
     color: #0f172a;
     border-bottom: 2px solid #e2e8f0;
-    padding-bottom: 6px;
+    padding-bottom: 4px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -267,12 +267,12 @@
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding-right: 4px;
+    gap: 7px;
+    padding-right: 3px;
   }
 
   .selected-list::-webkit-scrollbar {
-    width: 5px;
+    width: 4px;
   }
   .selected-list::-webkit-scrollbar-thumb {
     background: #cbd5e1;
@@ -283,13 +283,18 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     background: #f8fafc;
     border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    padding: 10px 14px;
-    font-size: 17px;
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-size: 14.5px;
     flex: none;
+  }
+
+  .sel-row.is-bundle {
+    background: #ecfeff;
+    border-color: #67e8f9;
   }
 
   .sel-name {
@@ -307,8 +312,12 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .sel-row.is-bundle .sel-price {
+    color: #0e7490;
+  }
+
   .empty-msg {
-    font-size: 15px;
+    font-size: 13.5px;
     color: #94a3b8;
     font-weight: 700;
     text-align: center;
@@ -317,32 +326,39 @@
   }
 
   .note-text {
-    font-size: 12.5px;
+    font-size: 11px;
     color: #64748b;
     font-weight: 700;
-    line-height: 1.35;
+    line-height: 1.3;
     flex: none;
-    padding-top: 6px;
+    padding-top: 4px;
     border-top: 1px dashed #e2e8f0;
   }
 
   /* 좌측 하단 버튼 그룹 */
   .ctrl-actions {
     display: grid;
-    grid-template-columns: 1.4fr 1.1fr 0.8fr 0.8fr;
-    gap: 6px;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
     flex: none;
+  }
+
+  .ctrl-actions-sub {
+    grid-column: span 2;
+    display: grid;
+    grid-template-columns: 1.3fr 0.85fr 0.85fr;
+    gap: 5px;
   }
 
   .action-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    height: 44px;
-    padding: 0 8px;
-    border-radius: 9px;
-    font-size: 14px;
+    gap: 4px;
+    height: 36px;
+    padding: 0 6px;
+    border-radius: 8px;
+    font-size: 12.5px;
     font-weight: 800;
     cursor: pointer;
     border: 1.5px solid transparent;
@@ -352,19 +368,32 @@
   }
 
   .btn-save-img {
+    height: 38px;
+    font-size: 13px;
     background: linear-gradient(135deg, #2563eb, #1d4ed8);
     color: #ffffff;
-    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.3);
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.28);
   }
   .btn-save-img:hover {
     background: linear-gradient(135deg, #1d4ed8, #1e40af);
     transform: translateY(-1px);
   }
 
+  .btn-save-full {
+    height: 38px;
+    font-size: 13px;
+    background: linear-gradient(135deg, #0891b2, #0e7490);
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(8, 145, 178, 0.28);
+  }
+  .btn-save-full:hover {
+    background: linear-gradient(135deg, #0e7490, #155e75);
+    transform: translateY(-1px);
+  }
+
   .btn-print {
     background: #0f766e;
     color: #ffffff;
-    box-shadow: 0 2px 8px rgba(15, 118, 110, 0.25);
   }
   .btn-print:hover {
     background: #115e59;
@@ -388,16 +417,15 @@
     background: #ffe4e6;
   }
 
-  /* ================= 우측: 4개 세로 프레임 열 (좌측 선택 내역과 완전히 동일한 간격/글자크기 적용) ================= */
+  /* ================= 우측 1~5번 프레임 열 (글자 겹침 방지 규격) ================= */
   .col-stack {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
     height: 100%;
     min-height: 0;
   }
 
-  /* 1열(신체검사 + 영상검사): 신체검사는 내용만큼만 차지하고 나머지는 영상검사가 채움 */
   .col-stack.split-col .frame:first-child {
     flex: 0 0 auto;
   }
@@ -405,7 +433,6 @@
     flex: 1 1 auto;
   }
 
-  /* 2, 3, 4열 단일 프레임은 전체 높이 유지 */
   .col-stack.single-col .frame {
     flex: 1;
   }
@@ -423,7 +450,7 @@
   }
 
   .frame-head {
-    padding: 7px 10px;
+    padding: 5px 7px;
     background: var(--head-tint);
     border-bottom: 1.5px solid var(--border-tint);
     display: flex;
@@ -436,17 +463,17 @@
   .frame-title-wrap {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     min-width: 0;
   }
 
   .num-pill {
-    width: 22px;
-    height: 22px;
+    width: 19px;
+    height: 19px;
     border-radius: 5px;
     background: var(--color);
     color: #fff;
-    font-size: 13.5px;
+    font-size: 12px;
     font-weight: 900;
     display: inline-flex;
     align-items: center;
@@ -455,7 +482,7 @@
   }
 
   .frame-head h2 {
-    font-size: 16.5px;
+    font-size: 14.5px;
     font-weight: 900;
     color: #0f172a;
     letter-spacing: -0.5px;
@@ -463,7 +490,7 @@
   }
 
   .frame-sub {
-    font-size: 11.5px;
+    font-size: 10.5px;
     color: #334155;
     font-weight: 700;
     white-space: nowrap;
@@ -471,33 +498,31 @@
     text-overflow: ellipsis;
   }
 
-  /* 검사항목 리스트: 좌측 선택 내역(.selected-list)과 100% 동일한 gap(10px) 적용 */
   .items {
-    padding: 10px 8px;
+    padding: 7px 5px;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-    gap: 10px;
+    gap: 8px;
     flex: 1;
     min-height: 0;
     overflow-y: auto;
   }
 
   .items::-webkit-scrollbar {
-    width: 5px;
+    width: 4px;
   }
   .items::-webkit-scrollbar-thumb {
     background: rgba(15, 23, 42, 0.25);
     border-radius: 4px;
   }
 
-  /* 각 항목 행: 좌측 선택 내역(.sel-row)과 동일한 크기·패딩·라운딩·고정 높이 */
   .item {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 10px;
-    border-radius: 8px;
+    gap: 5px;
+    padding: 6px 7px;
+    border-radius: 7px;
     background: #ffffff;
     border: 1px solid #cbd5e1;
     transition: border-color 0.1s ease, box-shadow 0.1s ease;
@@ -515,8 +540,8 @@
   }
 
   .item input[type="checkbox"] {
-    width: 18px;
-    height: 18px;
+    width: 15px;
+    height: 15px;
     accent-color: var(--color);
     cursor: pointer;
     flex: none;
@@ -526,12 +551,12 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 3px;
     flex: 1;
     min-width: 0;
   }
 
-  /* 좌측 .sel-name(17px)과 동일한 폰트 크기 및 굵기 */
+  /* 겹침 방지를 위해 폰트 크기를 13.5px로 정돈 */
   .name-input {
     flex: 1;
     min-width: 0;
@@ -539,11 +564,11 @@
     background: transparent;
     border-radius: 4px;
     padding: 0 2px;
-    font-size: 17px;
+    font-size: 13.5px;
     font-weight: 800;
     color: #0f172a;
     font-family: inherit;
-    letter-spacing: -0.6px;
+    letter-spacing: -0.5px;
     line-height: 1.25;
   }
 
@@ -554,7 +579,7 @@
   .name-input.extra-empty {
     color: #94a3b8;
     font-weight: 600;
-    font-size: 15.5px;
+    font-size: 12.5px;
   }
 
   .name-input:focus {
@@ -567,12 +592,12 @@
   .price-box {
     display: inline-flex;
     align-items: center;
-    gap: 2px;
+    gap: 1px;
     flex: none;
     background: #f8fafc;
     border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    padding: 2px 6px;
+    border-radius: 5px;
+    padding: 1px 4px;
   }
 
   .item.selected .price-box {
@@ -580,18 +605,17 @@
     border-color: var(--color);
   }
 
-  /* 좌측 .sel-price(17px)와 동일한 폰트 크기 및 굵기 */
   .price-input {
-    width: 72px;
+    width: 56px;
     border: none;
     background: transparent;
     text-align: right;
-    font-size: 17px;
+    font-size: 13.5px;
     font-weight: 900;
     color: #0f172a;
     font-family: inherit;
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.5px;
+    letter-spacing: -0.4px;
     line-height: 1.25;
   }
 
@@ -600,7 +624,7 @@
   }
 
   .won {
-    font-size: 13.5px;
+    font-size: 11px;
     font-weight: 800;
     color: #475569;
   }
@@ -609,10 +633,10 @@
     border: none;
     background: #fee2e2;
     color: #dc2626;
-    font-size: 11.5px;
+    font-size: 10px;
     font-weight: 800;
-    padding: 3px 6px;
-    border-radius: 5px;
+    padding: 2px 4px;
+    border-radius: 4px;
     cursor: pointer;
     flex: none;
   }
@@ -620,13 +644,12 @@
     background: #fecaca;
   }
 
-  /* 하단 항목 추가 바 */
   .add-bar {
-    padding: 6px 8px;
+    padding: 5px 6px;
     border-top: 1px dashed var(--border-tint);
     background: rgba(255, 255, 255, 0.75);
     display: flex;
-    gap: 5px;
+    gap: 4px;
     flex: none;
   }
 
@@ -634,9 +657,9 @@
     flex: 1;
     min-width: 0;
     border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    padding: 4px 8px;
-    font-size: 13.5px;
+    border-radius: 5px;
+    padding: 3px 6px;
+    font-size: 12px;
     font-weight: 700;
     background: #ffffff;
     font-family: inherit;
@@ -651,12 +674,256 @@
     background: var(--color);
     color: #ffffff;
     border: none;
-    border-radius: 6px;
-    padding: 4px 10px;
-    font-size: 13px;
+    border-radius: 5px;
+    padding: 3px 7px;
+    font-size: 11.5px;
     font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
+  }
+
+  /* ================= 6번째 프레임: 다중 대표 항목 그룹 + 세부내용·단가·수량 스타일 ================= */
+  .frame-detail {
+    --color: #0891b2;
+    --bg-tint: #ecfeff;
+    --head-tint: #cffafe;
+    --border-tint: #67e8f9;
+    height: 100%;
+  }
+
+  .detail-groups-container {
+    padding: 6px 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .detail-groups-container::-webkit-scrollbar {
+    width: 4px;
+  }
+  .detail-groups-container::-webkit-scrollbar-thumb {
+    background: rgba(8, 145, 178, 0.35);
+    border-radius: 4px;
+  }
+
+  .detail-group-card {
+    background: #ffffff;
+    border: 1.5px solid #a5f3fc;
+    border-radius: 8px;
+    padding: 5px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.04);
+    flex: none;
+  }
+
+  .detail-group-card.active-group {
+    border: 2px solid #0891b2;
+    box-shadow: 0 2px 7px rgba(8, 145, 178, 0.14);
+  }
+
+  .group-master-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: #cffafe;
+    border: 1px solid #67e8f9;
+    border-radius: 6px;
+    padding: 4px 5px;
+  }
+
+  .group-master-row input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: #0891b2;
+    cursor: pointer;
+    flex: none;
+  }
+
+  .group-num-tag {
+    font-size: 10.5px;
+    font-weight: 900;
+    color: #ffffff;
+    background: #0891b2;
+    padding: 1px 4px;
+    border-radius: 4px;
+    flex: none;
+  }
+
+  .group-title-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 900;
+    color: #0f172a;
+    font-family: inherit;
+    letter-spacing: -0.5px;
+  }
+
+  .group-title-input:focus {
+    outline: none;
+    background: #ffffff;
+    border-radius: 4px;
+    padding: 0 3px;
+  }
+
+  .group-sum-badge {
+    font-size: 13.5px;
+    font-weight: 900;
+    color: #0e7490;
+    background: #ffffff;
+    border: 1px solid #67e8f9;
+    padding: 1px 5px;
+    border-radius: 5px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    flex: none;
+  }
+
+  .group-del-btn {
+    border: none;
+    background: #fee2e2;
+    color: #dc2626;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 4px;
+    border-radius: 4px;
+    cursor: pointer;
+    flex: none;
+  }
+
+  .group-sub-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .sub-line-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 4px 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .sub-line-top {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .sub-desc-input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    border-radius: 4px;
+    padding: 2px 5px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #0f172a;
+    font-family: inherit;
+  }
+
+  .sub-desc-input:focus {
+    outline: none;
+    border-color: #0891b2;
+  }
+
+  .sub-line-calc {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3px;
+  }
+
+  .sub-unit-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 1px 4px;
+  }
+
+  .sub-unit-input {
+    width: 56px;
+    border: none;
+    background: transparent;
+    text-align: right;
+    font-size: 13px;
+    font-weight: 900;
+    color: #0f172a;
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+  .sub-unit-input:focus {
+    outline: none;
+  }
+
+  .sub-mul {
+    font-size: 11px;
+    font-weight: 900;
+    color: #64748b;
+  }
+
+  .sub-qty-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 1px 4px;
+  }
+
+  .sub-qty-input {
+    width: 24px;
+    border: none;
+    background: transparent;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 900;
+    color: #0e7490;
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+  .sub-qty-input:focus {
+    outline: none;
+  }
+
+  .sub-subtotal {
+    flex: 1;
+    text-align: right;
+    font-size: 13px;
+    font-weight: 900;
+    color: #0e7490;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .sub-add-btn {
+    border: 1px dashed #0891b2;
+    background: #f0f9ff;
+    color: #0e7490;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 5px;
+    border-radius: 5px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .sub-add-btn:hover {
+    background: #e0f2fe;
   }
 
   /* ================= A4 세로 규격(794px x 1123px) 견적서 이미지 저장 전용 스타일 ================= */
@@ -700,6 +967,7 @@
   .capture-a4-mode .ctrl-meta-card {
     padding: 14px 20px !important;
     border: 2px solid #cbd5e1 !important;
+    flex-direction: row !important;
   }
 
   .capture-a4-mode .meta-label {
@@ -759,14 +1027,55 @@
     display: none !important;
   }
 
+  /* ================= 전체 프레임 세부내역 캡처 전용 스타일 ================= */
+  .capture-full-mode {
+    width: 1920px !important;
+    height: auto !important;
+    min-height: 1080px !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  .capture-full-mode .ctrl-actions,
+  .capture-full-mode .add-bar,
+  .capture-full-mode .del-btn,
+  .capture-full-mode .group-del-btn,
+  .capture-full-mode .sub-add-btn {
+    display: none !important;
+  }
+
+  .capture-full-mode .selected-list,
+  .capture-full-mode .items,
+  .capture-full-mode .detail-groups-container {
+    overflow: visible !important;
+  }
+
   .capture-meta-val {
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 900;
     color: #0f172a;
-    padding: 3px 12px;
+    padding: 3px 10px;
     background: #eff6ff;
     border: 1.5px solid #93c5fd;
     border-radius: 7px;
+  }
+
+  .capture-inline-text {
+    display: inline-block;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0f172a;
+    padding: 1px 2px;
+  }
+
+  .capture-inline-price {
+    display: inline-block;
+    min-width: 52px;
+    text-align: right;
+    font-size: 13.5px;
+    font-weight: 900;
+    color: #0f172a;
   }
 
   /* ================= A4 인쇄 전용 스타일 ================= */
@@ -795,6 +1104,7 @@
       padding: 0 !important;
     }
     .col-stack,
+    .frame-detail,
     .ctrl-actions {
       display: none !important;
     }
@@ -826,9 +1136,8 @@
 <div class="app-shell">
   <div id="capture" class="sheet-container">
     
-    <!-- 좌측 1열: 메인 컨트롤 & 견적서 요약 프레임 -->
+    <!-- 좌측 1열: 메인 컨트롤 & 보호자 출력용 견적서 프레임 -->
     <aside id="mainControlPanel" class="control-panel">
-      <!-- 병원 및 견적서 제목 -->
       <div class="ctrl-brand">
         <div class="ctrl-brand-top">
           <div class="brand-badge">🏥</div>
@@ -836,13 +1145,12 @@
         </div>
         <div class="clinic-info-line">
           <span>23시 하단오거리 동물병원</span>
-          <span>문의 및 예약 · 051) 264-8275</span>
+          <span>문의 · 051) 264-8275</span>
         </div>
       </div>
 
-      <!-- 동물이름 입력 & 현재 시각(분·초 단위) -->
       <div class="ctrl-meta-card">
-        <div class="meta-group">
+        <div class="meta-row-top">
           <span class="meta-label">🐾 동물이름</span>
           <input type="text" id="petName" class="pet-name-input" placeholder="이름 입력" oninput="saveMeta()">
         </div>
@@ -851,7 +1159,6 @@
         </div>
       </div>
 
-      <!-- 예상 총 견적비용 강조 카드 -->
       <div class="total-card">
         <div class="total-left">
           <span class="total-label">예상 총 견적비용</span>
@@ -860,7 +1167,6 @@
         <div class="total-amount" id="total">0원</div>
       </div>
 
-      <!-- 선택된 항목 실시간 요약 리스트 -->
       <div class="selected-box">
         <div class="selected-box-title">
           <span>📋 선택된 검사 및 처치 내역</span>
@@ -871,20 +1177,40 @@
         <div class="note-text">※ 위 금액은 예상 비용이며, 진료 및 정밀 검사 추가에 따라 변동될 수 있습니다.</div>
       </div>
 
-      <!-- 각종 저장 및 초기화 버튼 모음 -->
+      <!-- 하단 저장 및 관리 버튼 그룹 -->
       <div class="ctrl-actions">
-        <button type="button" class="action-btn btn-save-img" onclick="saveImage()">🖼️ 견적서 이미지 저장 (A4)</button>
-        <button type="button" class="action-btn btn-print" onclick="printSheet()">🖨️ 견적서 인쇄</button>
-        <button type="button" class="action-btn btn-clear" onclick="resetChecks()">🔄 초기화</button>
-        <button type="button" class="action-btn btn-reset" onclick="resetDefaults()">⚙️ 기본값</button>
+        <button type="button" class="action-btn btn-save-img" onclick="saveA4QuoteImage()" title="좌측 견적서만 A4 양식으로 저장">🖼️ 견적서 저장(A4)</button>
+        <button type="button" class="action-btn btn-save-full" onclick="saveFullDetailImage()" title="6번 세부 단가·수량을 포함한 전체 화면 저장">📸 전체 세부저장</button>
+        <div class="ctrl-actions-sub">
+          <button type="button" class="action-btn btn-print" onclick="printSheet()">🖨️ 인쇄</button>
+          <button type="button" class="action-btn btn-clear" onclick="resetChecks()">🔄 초기화</button>
+          <button type="button" class="action-btn btn-reset" onclick="resetDefaults()">⚙️ 기본값</button>
+        </div>
       </div>
     </aside>
 
-    <!-- 우측 2~5열: 4단 세로 검사·처치 프레임 -->
+    <!-- 우측 1~5번 카테고리 프레임 (4열 배치) -->
     <div class="col-stack split-col" id="col-0"></div>
     <div class="col-stack single-col" id="col-1"></div>
     <div class="col-stack single-col" id="col-2"></div>
     <div class="col-stack single-col" id="col-3"></div>
+
+    <!-- 맨 우측 6번째 프레임: 다중 대표 항목 그룹(기본 3개 + 추가 가능) + 세부내용·단가·수량 -->
+    <section class="frame frame-detail" id="detailFrame">
+      <div class="frame-head">
+        <div class="frame-title-wrap">
+          <span class="num-pill">6</span>
+          <h2>단가×수량 세부내역</h2>
+        </div>
+        <span class="frame-sub">대표항목별 합계만 견적 반영</span>
+      </div>
+
+      <div class="detail-groups-container" id="detailGroupsContainer"></div>
+
+      <div class="add-bar">
+        <button type="button" style="width:100%; padding:5px;" onclick="addDetailGroup()">+ 대표 항목(그룹) 추가</button>
+      </div>
+    </section>
 
   </div>
 </div>
@@ -1002,8 +1328,41 @@ const categories = [
 
 const STORAGE_KEY = 'vet_checkup_price_v4_priced_quote1';
 const META_STORAGE_KEY = 'vet_checkup_meta_v2_quote1';
+const DETAIL_GROUPS_KEY = 'vet_checkup_detail_groups_v2_quote1';
+
 let data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
 let meta = JSON.parse(localStorage.getItem(META_STORAGE_KEY) || '{}');
+
+function getDefaultDetailGroups() {
+  return [
+    {
+      checked: false,
+      title: '발치',
+      rows: [
+        { desc: '', unitPrice: 0, qty: 1 },
+        { desc: '', unitPrice: 0, qty: 1 }
+      ]
+    },
+    {
+      checked: false,
+      title: '내복약 / 처방',
+      rows: [
+        { desc: '', unitPrice: 0, qty: 1 },
+        { desc: '', unitPrice: 0, qty: 1 }
+      ]
+    },
+    {
+      checked: false,
+      title: '입원 / 추가처치',
+      rows: [
+        { desc: '', unitPrice: 0, qty: 1 },
+        { desc: '', unitPrice: 0, qty: 1 }
+      ]
+    }
+  ];
+}
+
+let detailGroups = JSON.parse(localStorage.getItem(DETAIL_GROUPS_KEY) || 'null') || getDefaultDetailGroups();
 
 function formatKoreanDateTimeFull(d = new Date()) {
   const y = d.getFullYear();
@@ -1034,6 +1393,11 @@ function saveMeta() {
 
 function save() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  renderSummary();
+}
+
+function saveDetailGroups() {
+  localStorage.setItem(DETAIL_GROUPS_KEY, JSON.stringify(detailGroups));
   renderSummary();
 }
 
@@ -1124,6 +1488,7 @@ function render() {
     frame.appendChild(addBar);
   });
 
+  renderDetailGroups();
   renderSummary();
 }
 
@@ -1215,6 +1580,175 @@ function addCustom(c) {
   render();
 }
 
+/* ================= 6번째 프레임: 다중 대표 항목 그룹 + 세부내용·단가·수량 ================= */
+function calcGroupTotal(group) {
+  return group.rows.reduce((sum, r) => {
+    const u = Number(r.unitPrice) || 0;
+    const q = Number(r.qty) || 0;
+    return sum + (u * q);
+  }, 0);
+}
+
+function addDetailGroup() {
+  detailGroups.push({
+    checked: false,
+    title: '',
+    rows: [
+      { desc: '', unitPrice: 0, qty: 1 }
+    ]
+  });
+  saveDetailGroups();
+  renderDetailGroups();
+}
+
+function removeDetailGroup(gIdx) {
+  if (detailGroups.length <= 1) {
+    detailGroups[0] = { checked: false, title: '', rows: [{ desc: '', unitPrice: 0, qty: 1 }] };
+  } else {
+    detailGroups.splice(gIdx, 1);
+  }
+  saveDetailGroups();
+  renderDetailGroups();
+}
+
+function addSubRow(gIdx) {
+  detailGroups[gIdx].rows.push({ desc: '', unitPrice: 0, qty: 1 });
+  saveDetailGroups();
+  renderDetailGroups();
+}
+
+function removeSubRow(gIdx, rIdx) {
+  const rows = detailGroups[gIdx].rows;
+  if (rows.length <= 1) {
+    rows[0] = { desc: '', unitPrice: 0, qty: 1 };
+  } else {
+    rows.splice(rIdx, 1);
+  }
+  saveDetailGroups();
+  renderDetailGroups();
+}
+
+function renderDetailGroups() {
+  const container = document.getElementById('detailGroupsContainer');
+  container.innerHTML = '';
+
+  detailGroups.forEach((group, gIdx) => {
+    const groupSum = calcGroupTotal(group);
+    const card = document.createElement('div');
+    card.className = 'detail-group-card' + (group.checked ? ' active-group' : '');
+
+    card.innerHTML = `
+      <div class="group-master-row">
+        <input type="checkbox" class="grp-chk" ${group.checked ? 'checked' : ''}>
+        <span class="group-num-tag">#${gIdx + 1}</span>
+        <input type="text" class="group-title-input" value="${escapeHtml(group.title || '')}" placeholder="대표항목 (예: 발치)">
+        <span class="group-sum-badge" id="grp-sum-${gIdx}">${money(groupSum)}</span>
+        ${detailGroups.length > 1 ? '<button type="button" class="group-del-btn" title="대표항목 삭제">삭제</button>' : ''}
+      </div>
+      <div class="group-sub-list"></div>
+      <button type="button" class="sub-add-btn">+ 세부 내용·단가·수량 추가</button>
+    `;
+
+    const grpChk = card.querySelector('.grp-chk');
+    const grpTitle = card.querySelector('.group-title-input');
+    const grpSumBadge = card.querySelector('.group-sum-badge');
+    const subList = card.querySelector('.group-sub-list');
+
+    grpChk.onchange = () => {
+      group.checked = grpChk.checked;
+      card.classList.toggle('active-group', group.checked);
+      saveDetailGroups();
+    };
+
+    grpTitle.oninput = () => {
+      group.title = grpTitle.value;
+      saveDetailGroups();
+    };
+
+    const grpDelBtn = card.querySelector('.group-del-btn');
+    if (grpDelBtn) {
+      grpDelBtn.onclick = () => removeDetailGroup(gIdx);
+    }
+
+    card.querySelector('.sub-add-btn').onclick = () => addSubRow(gIdx);
+
+    group.rows.forEach((r, rIdx) => {
+      const subTotal = (Number(r.unitPrice) || 0) * (Number(r.qty) || 0);
+      const subBox = document.createElement('div');
+      subBox.className = 'sub-line-box';
+
+      subBox.innerHTML = `
+        <div class="sub-line-top">
+          <input type="text" class="sub-desc-input" value="${escapeHtml(r.desc || '')}" placeholder="세부내용 (예: 송곳니 발치)">
+          ${group.rows.length > 1 ? '<button type="button" class="del-btn" title="행 삭제">삭제</button>' : ''}
+        </div>
+        <div class="sub-line-calc">
+          <div class="sub-unit-box">
+            <input type="text" inputmode="numeric" class="sub-unit-input" value="${Number(r.unitPrice || 0).toLocaleString('ko-KR')}">
+            <span class="won">원</span>
+          </div>
+          <span class="sub-mul">×</span>
+          <div class="sub-qty-box">
+            <input type="text" inputmode="numeric" class="sub-qty-input" value="${Number(r.qty || 0)}">
+            <span class="won">개</span>
+          </div>
+          <span class="sub-subtotal">${money(subTotal)}</span>
+        </div>
+      `;
+
+      const descInp = subBox.querySelector('.sub-desc-input');
+      const unitInp = subBox.querySelector('.sub-unit-input');
+      const qtyInp = subBox.querySelector('.sub-qty-input');
+      const subSpan = subBox.querySelector('.sub-subtotal');
+
+      descInp.oninput = () => {
+        r.desc = descInp.value;
+        saveDetailGroups();
+      };
+
+      function recalcSub() {
+        const st = (Number(r.unitPrice) || 0) * (Number(r.qty) || 0);
+        subSpan.textContent = money(st);
+        const newGrpSum = calcGroupTotal(group);
+        grpSumBadge.textContent = money(newGrpSum);
+        if (st > 0 && !group.checked) {
+          group.checked = true;
+          grpChk.checked = true;
+          card.classList.add('active-group');
+        }
+        saveDetailGroups();
+      }
+
+      unitInp.oninput = () => {
+        const raw = unitInp.value.replace(/[^0-9]/g, '');
+        r.unitPrice = Math.max(0, Number(raw) || 0);
+        const formatted = r.unitPrice.toLocaleString('ko-KR');
+        if (unitInp.value !== formatted) unitInp.value = formatted;
+        recalcSub();
+      };
+      unitInp.onfocus = () => unitInp.select();
+
+      qtyInp.oninput = () => {
+        const raw = qtyInp.value.replace(/[^0-9]/g, '');
+        r.qty = Math.max(0, Number(raw) || 0);
+        if (qtyInp.value !== String(r.qty)) qtyInp.value = String(r.qty);
+        recalcSub();
+      };
+      qtyInp.onfocus = () => qtyInp.select();
+
+      const delBtn = subBox.querySelector('.del-btn');
+      if (delBtn) {
+        delBtn.onclick = () => removeSubRow(gIdx, rIdx);
+      }
+
+      subList.appendChild(subBox);
+    });
+
+    container.appendChild(card);
+  });
+}
+
+/* ================= 좌측 견적서 요약 합산 ================= */
 function renderSummary() {
   const out = document.getElementById('selectedList');
   let total = 0;
@@ -1231,14 +1765,27 @@ function renderSummary() {
         const displayName = (o.name || '').trim() || '미지정 여분 항목';
         const price = Number(o.price) || 0;
         total += price;
-        selected.push({ name: displayName, price: price });
+        selected.push({ name: displayName, price: price, isBundle: false });
       }
     });
   });
 
+  /* 6번째 프레임의 체크된 대표 항목 그룹들을 각각 견적서에 반영 (세부내용 없이 대표항목 + 합산금액만 표기) */
+  detailGroups.forEach((group, gIdx) => {
+    const gSum = calcGroupTotal(group);
+    const badgeEl = document.getElementById(`grp-sum-${gIdx}`);
+    if (badgeEl) badgeEl.textContent = money(gSum);
+
+    if (group.checked) {
+      const masterName = (group.title || '').trim() || `세부 처치 #${gIdx + 1}`;
+      total += gSum;
+      selected.push({ name: masterName, price: gSum, isBundle: true });
+    }
+  });
+
   if (selected.length > 0) {
     out.innerHTML = selected.map(item => `
-      <div class="sel-row">
+      <div class="sel-row ${item.isBundle ? 'is-bundle' : ''}">
         <span class="sel-name">${escapeHtml(item.name)}</span>
         <span class="sel-price">${money(item.price)}</span>
       </div>
@@ -1253,17 +1800,28 @@ function renderSummary() {
 
 function resetChecks() {
   Object.values(data).forEach(x => { x.checked = false; });
+  detailGroups.forEach(g => {
+    g.checked = false;
+    g.rows.forEach(r => {
+      r.desc = '';
+      r.unitPrice = 0;
+      r.qty = 1;
+    });
+  });
   document.getElementById('petName').value = '';
   saveMeta();
+  saveDetailGroups();
   updateClock();
   save();
   render();
 }
 
 function resetDefaults() {
-  if (!confirm('여분 항목과 직접 수정한 검사명·단가를 초기 기본값으로 되돌릴까요?')) return;
+  if (!confirm('여분 항목과 직접 수정한 검사명·단가·세부내역을 초기 기본값으로 되돌릴까요?')) return;
   localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(DETAIL_GROUPS_KEY);
   data = {};
+  detailGroups = getDefaultDetailGroups();
   render();
 }
 
@@ -1272,8 +1830,8 @@ function printSheet() {
   window.print();
 }
 
-/* 좌측 메인 프레임을 A4 세로 규격(794px x 1123px) 양식에 맞춰 고해상도 이미지 저장 */
-async function saveImage() {
+/* 1) 좌측 견적서만 A4 세로 규격(794px x 1123px) 양식으로 이미지 저장 (세부내용 제외, 출력용) */
+async function saveA4QuoteImage() {
   const target = document.getElementById('mainControlPanel');
   if (!window.html2canvas) {
     alert('이미지 저장 라이브러리를 불러오는 중입니다. 잠시 후 다시 시도해주세요.');
@@ -1283,7 +1841,7 @@ async function saveImage() {
   updateClock();
 
   const clone = target.cloneNode(true);
-  clone.id = 'capture-clone';
+  clone.id = 'capture-clone-a4';
   clone.classList.add('capture-a4-mode');
   clone.style.position = 'fixed';
   clone.style.left = '-9999px';
@@ -1309,13 +1867,88 @@ async function saveImage() {
       useCORS: true
     });
     const petNameClean = (origPetInp.value || '').trim().replace(/[\\/:*?"<>|]/g, '');
-    const fileName = petNameClean ? `건강검진_예상견적서_A4_${petNameClean}.png` : '건강검진_예상견적서_A4.png';
+    const fileName = petNameClean ? `건강검진_견적서_A4_${petNameClean}.png` : '건강검진_견적서_A4.png';
     const a = document.createElement('a');
     a.download = fileName;
     a.href = canvas.toDataURL('image/png');
     a.click();
   } catch (e) {
-    alert('이미지 저장에 실패했습니다. 다시 시도해주세요.');
+    alert('견적서 이미지 저장에 실패했습니다. 다시 시도해주세요.');
+  } finally {
+    clone.remove();
+  }
+}
+
+/* 2) 전체 프레임(좌측 견적서 + 우측 1~6번 세부 단가·수량 포함)을 한 장의 이미지로 저장 */
+async function saveFullDetailImage() {
+  const target = document.getElementById('capture');
+  if (!window.html2canvas) {
+    alert('이미지 저장 라이브러리를 불러오는 중입니다. 잠시 후 다시 시도해주세요.');
+    return;
+  }
+
+  updateClock();
+
+  const clone = target.cloneNode(true);
+  clone.id = 'capture-clone-full';
+  clone.classList.add('capture-full-mode');
+  clone.style.position = 'fixed';
+  clone.style.left = '-9999px';
+  clone.style.top = '0';
+
+  const origPetInp = document.getElementById('petName');
+  const clonePetInp = clone.querySelector('#petName');
+  if (clonePetInp) {
+    const span = document.createElement('span');
+    span.className = 'capture-meta-val';
+    span.textContent = (origPetInp.value || '').trim() || '-';
+    clonePetInp.replaceWith(span);
+  }
+
+  const origCheckboxes = target.querySelectorAll('input[type="checkbox"]');
+  const cloneCheckboxes = clone.querySelectorAll('input[type="checkbox"]');
+  origCheckboxes.forEach((cb, idx) => {
+    if (cloneCheckboxes[idx]) cloneCheckboxes[idx].checked = cb.checked;
+  });
+
+  const origInputs = target.querySelectorAll('input[type="text"]');
+  const cloneInputs = clone.querySelectorAll('input[type="text"]');
+  origInputs.forEach((inp, idx) => {
+    if (inp.id === 'petName') return;
+    const cInp = cloneInputs[idx];
+    if (!cInp) return;
+    const span = document.createElement('span');
+    const isPrice = inp.classList.contains('price-input') || inp.classList.contains('sub-unit-input');
+    span.className = isPrice ? 'capture-inline-price' : 'capture-inline-text';
+    if (inp.classList.contains('group-title-input')) {
+      span.style.fontWeight = '900';
+      span.style.color = '#0e7490';
+      span.style.flex = '1';
+    } else if (!isPrice) {
+      span.style.flex = '1';
+    }
+    span.textContent = inp.value || (isPrice ? '0' : inp.placeholder || '');
+    cInp.replaceWith(span);
+  });
+
+  document.body.appendChild(clone);
+
+  try {
+    const canvas = await html2canvas(clone, {
+      scale: 2,
+      width: 1920,
+      windowWidth: 1920,
+      backgroundColor: '#ffffff',
+      useCORS: true
+    });
+    const petNameClean = (origPetInp.value || '').trim().replace(/[\\/:*?"<>|]/g, '');
+    const fileName = petNameClean ? `건강검진_전체세부내역_${petNameClean}.png` : '건강검진_전체세부내역.png';
+    const a = document.createElement('a');
+    a.download = fileName;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  } catch (e) {
+    alert('전체 세부내역 이미지 저장에 실패했습니다. 다시 시도해주세요.');
   } finally {
     clone.remove();
   }
