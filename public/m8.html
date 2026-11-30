@@ -1199,11 +1199,19 @@ function saveNote(){
   input.focus();
 }
 
-/* 단축키: Ctrl+Enter 또는 일반 Enter(수정/추가 실행) */
+/* Enter 2단계 저장:
+   1) 입력 내용이 있으면 Enter로 관리기록 추가/수정
+   2) 입력창이 비어 있을 때 Enter를 다시 누르면 환자정보+기록 전체 저장
+   Shift+Enter는 줄바꿈, Ctrl+Enter는 기존처럼 기록 추가/수정 */
 $('noteInput').addEventListener('keydown', e => {
-  if((e.key === 'Enter' && !e.shiftKey) || (e.key === 'Enter' && e.ctrlKey)){
-    e.preventDefault();
+  if(e.key !== 'Enter' || e.shiftKey) return;
+  e.preventDefault();
+  const text = $('noteInput').value.trim();
+  if(text){
     saveNote();
+  } else {
+    // 기록 입력창이 비어 있고 저장할 기록/환자정보가 있으면 전체 저장
+    $('patientForm').requestSubmit();
   }
 });
 
