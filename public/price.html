@@ -70,7 +70,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 7px;
+    gap: 6px;
     height: 100%;
     min-height: 0;
     overflow: hidden;
@@ -296,7 +296,6 @@
     border-color: #67e8f9;
   }
 
-  /* 항목별 글자 크기 14.5px 통일 */
   .sel-name {
     font-size: 14.5px;
     font-weight: 800;
@@ -306,7 +305,6 @@
     text-overflow: ellipsis;
   }
 
-  /* 가격 숫자 글자 크기 13.5px 통일 */
   .sel-price {
     font-size: 13.5px;
     font-weight: 900;
@@ -340,16 +338,27 @@
 
   /* 좌측 하단 버튼 그룹 */
   .ctrl-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    flex-direction: column;
     gap: 5px;
     flex: none;
   }
 
-  .ctrl-actions-sub {
-    grid-column: span 2;
+  .ctrl-actions-row1 {
     display: grid;
-    grid-template-columns: 1.3fr 0.85fr 0.85fr;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+
+  .ctrl-actions-row2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.15fr 1fr;
+    gap: 4px;
+  }
+
+  .ctrl-actions-row3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 5px;
   }
 
@@ -357,11 +366,11 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    height: 36px;
-    padding: 0 6px;
+    gap: 3px;
+    height: 33px;
+    padding: 0 5px;
     border-radius: 8px;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 800;
     cursor: pointer;
     border: 1.5px solid transparent;
@@ -371,7 +380,7 @@
   }
 
   .btn-save-img {
-    height: 38px;
+    height: 36px;
     font-size: 13px;
     background: linear-gradient(135deg, #2563eb, #1d4ed8);
     color: #ffffff;
@@ -383,7 +392,7 @@
   }
 
   .btn-save-full {
-    height: 38px;
+    height: 36px;
     font-size: 13px;
     background: linear-gradient(135deg, #0891b2, #0e7490);
     color: #ffffff;
@@ -411,6 +420,15 @@
     background: #f8fafc;
   }
 
+  .btn-save-default {
+    background: #fef3c7;
+    border-color: #f59e0b;
+    color: #92400e;
+  }
+  .btn-save-default:hover {
+    background: #fde68a;
+  }
+
   .btn-reset {
     background: #fff1f2;
     border-color: #fda4af;
@@ -420,7 +438,18 @@
     background: #ffe4e6;
   }
 
-  /* ================= 우측 1~5번 및 7번 프레임 열 (항목명 14.5px / 가격 숫자 13.5px 통일) ================= */
+  .btn-backup {
+    height: 28px;
+    font-size: 11.5px;
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #334155;
+  }
+  .btn-backup:hover {
+    background: #e2e8f0;
+  }
+
+  /* ================= 우측 1~5번 및 7번 프레임 열 ================= */
   .col-stack {
     display: flex;
     flex-direction: column;
@@ -559,7 +588,6 @@
     min-width: 0;
   }
 
-  /* 항목별 글자 크기: 14.5px 통일 */
   .name-input {
     flex: 1;
     min-width: 0;
@@ -608,7 +636,6 @@
     border-color: var(--color);
   }
 
-  /* 가격 숫자 글자 크기: 13.5px 통일 */
   .price-input {
     width: 52px;
     border: none;
@@ -758,7 +785,6 @@
     flex: none;
   }
 
-  /* 항목별 글자 크기: 14.5px 통일 */
   .group-title-input {
     flex: 1;
     min-width: 0;
@@ -778,7 +804,6 @@
     padding: 0 3px;
   }
 
-  /* 가격 숫자 글자 크기: 13.5px 통일 */
   .group-sum-badge {
     font-size: 13.5px;
     font-weight: 900;
@@ -826,7 +851,6 @@
     gap: 4px;
   }
 
-  /* 항목별 글자 크기: 14.5px 통일 */
   .sub-desc-input {
     flex: 1;
     min-width: 0;
@@ -863,7 +887,6 @@
     padding: 1px 4px;
   }
 
-  /* 가격 숫자 글자 크기: 13.5px 통일 */
   .sub-unit-input {
     width: 52px;
     border: none;
@@ -895,7 +918,6 @@
     padding: 1px 4px;
   }
 
-  /* 수량 숫자 글자 크기: 13.5px 통일 */
   .sub-qty-input {
     width: 24px;
     border: none;
@@ -911,7 +933,6 @@
     outline: none;
   }
 
-  /* 소계 가격 숫자 글자 크기: 13.5px 통일 */
   .sub-subtotal {
     flex: 1;
     text-align: right;
@@ -1197,12 +1218,20 @@
 
       <!-- 하단 저장 및 관리 버튼 그룹 -->
       <div class="ctrl-actions">
-        <button type="button" class="action-btn btn-save-img" onclick="saveA4QuoteImage()" title="좌측 견적서만 A4 양식으로 저장">🖼️ 견적서 저장(A4)</button>
-        <button type="button" class="action-btn btn-save-full" onclick="saveFullDetailImage()" title="6번 세부 단가·수량을 포함한 전체 화면 저장">📸 전체 세부저장</button>
-        <div class="ctrl-actions-sub">
+        <div class="ctrl-actions-row1">
+          <button type="button" class="action-btn btn-save-img" onclick="saveA4QuoteImage()" title="좌측 견적서만 A4 양식으로 저장">🖼️ 견적서 저장(A4)</button>
+          <button type="button" class="action-btn btn-save-full" onclick="saveFullDetailImage()" title="6번 세부 단가·수량을 포함한 전체 화면 저장">📸 전체 세부저장</button>
+        </div>
+        <div class="ctrl-actions-row2">
           <button type="button" class="action-btn btn-print" onclick="printSheet()">🖨️ 인쇄</button>
           <button type="button" class="action-btn btn-clear" onclick="resetChecks()">🔄 초기화</button>
-          <button type="button" class="action-btn btn-reset" onclick="resetDefaults()">⚙️ 기본값</button>
+          <button type="button" class="action-btn btn-save-default" onclick="saveAsCustomDefaults()" title="현재 항목명과 단가 세팅을 기본값으로 저장">📌 기본값저장</button>
+          <button type="button" class="action-btn btn-reset" onclick="resetDefaults()" title="저장해둔 기본값으로 복원">⚙️ 기본값</button>
+        </div>
+        <div class="ctrl-actions-row3">
+          <button type="button" class="action-btn btn-backup" onclick="exportSettingsFile()" title="현재 항목·단가 설정을 파일로 백업">💾 설정 백업(파일)</button>
+          <button type="button" class="action-btn btn-backup" onclick="triggerImportSettings()" title="백업해둔 설정 파일 불러오기">📂 설정 불러오기</button>
+          <input type="file" id="importSettingsInput" accept=".json" style="display:none" onchange="importSettingsFile(event)">
         </div>
       </div>
     </aside>
@@ -1368,10 +1397,11 @@ const STORAGE_KEY = 'vet_checkup_price_v4_priced_quote1';
 const META_STORAGE_KEY = 'vet_checkup_meta_v2_quote1';
 const DETAIL_GROUPS_KEY = 'vet_checkup_detail_groups_v2_quote1';
 
-let data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-let meta = JSON.parse(localStorage.getItem(META_STORAGE_KEY) || '{}');
+/* 사용자가 '기본값저장' 버튼으로 등록한 커스텀 기본값 저장소 */
+const CUSTOM_DEFAULT_DATA_KEY = 'vet_checkup_custom_default_data_v1';
+const CUSTOM_DEFAULT_GROUPS_KEY = 'vet_checkup_custom_default_groups_v1';
 
-function getDefaultDetailGroups() {
+function getFactoryDetailGroups() {
   return [
     {
       checked: false,
@@ -1400,7 +1430,25 @@ function getDefaultDetailGroups() {
   ];
 }
 
-let detailGroups = JSON.parse(localStorage.getItem(DETAIL_GROUPS_KEY) || 'null') || getDefaultDetailGroups();
+function loadInitialData() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) return JSON.parse(saved);
+  const customDef = localStorage.getItem(CUSTOM_DEFAULT_DATA_KEY);
+  if (customDef) return JSON.parse(customDef);
+  return {};
+}
+
+function loadInitialDetailGroups() {
+  const saved = localStorage.getItem(DETAIL_GROUPS_KEY);
+  if (saved) return JSON.parse(saved);
+  const customDef = localStorage.getItem(CUSTOM_DEFAULT_GROUPS_KEY);
+  if (customDef) return JSON.parse(customDef);
+  return getFactoryDetailGroups();
+}
+
+let data = loadInitialData();
+let meta = JSON.parse(localStorage.getItem(META_STORAGE_KEY) || '{}');
+let detailGroups = loadInitialDetailGroups();
 
 function formatKoreanDateTimeFull(d = new Date()) {
   const y = d.getFullYear();
@@ -1437,6 +1485,107 @@ function save() {
 function saveDetailGroups() {
   localStorage.setItem(DETAIL_GROUPS_KEY, JSON.stringify(detailGroups));
   renderSummary();
+}
+
+/* 현재 화면의 항목명·단가·추가항목·그룹 구성을 '기본값'으로 저장 */
+function saveAsCustomDefaults() {
+  if (!confirm('현재 수정·추가한 모든 항목명과 단가(6번 대표항목·세부내용 포함)를 새로운 [기본값]으로 저장할까요?\n(체크 상태는 제외하고 항목과 금액 틀만 저장됩니다.)')) {
+    return;
+  }
+
+  const defaultDataSnapshot = {};
+  Object.keys(data).forEach(k => {
+    defaultDataSnapshot[k] = {
+      ...data[k],
+      checked: false
+    };
+  });
+
+  const defaultGroupsSnapshot = detailGroups.map(g => ({
+    checked: false,
+    title: g.title || '',
+    rows: (g.rows || []).map(r => ({
+      desc: r.desc || '',
+      unitPrice: Number(r.unitPrice) || 0,
+      qty: Number(r.qty) || 1
+    }))
+  }));
+
+  localStorage.setItem(CUSTOM_DEFAULT_DATA_KEY, JSON.stringify(defaultDataSnapshot));
+  localStorage.setItem(CUSTOM_DEFAULT_GROUPS_KEY, JSON.stringify(defaultGroupsSnapshot));
+
+  alert('현재 항목과 단가 구성이 새로운 [기본값]으로 저장되었습니다!\n앞으로 [⚙️ 기본값] 버튼을 누르면 이 상태로 복원됩니다.');
+}
+
+/* 설정 JSON 파일로 내보내기 (백업) */
+function exportSettingsFile() {
+  const defaultDataSnapshot = {};
+  Object.keys(data).forEach(k => {
+    defaultDataSnapshot[k] = { ...data[k], checked: false };
+  });
+
+  const defaultGroupsSnapshot = detailGroups.map(g => ({
+    checked: false,
+    title: g.title || '',
+    rows: (g.rows || []).map(r => ({
+      desc: r.desc || '',
+      unitPrice: Number(r.unitPrice) || 0,
+      qty: Number(r.qty) || 1
+    }))
+  }));
+
+  const payload = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    data: defaultDataSnapshot,
+    detailGroups: defaultGroupsSnapshot
+  };
+
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const today = new Date().toISOString().slice(0, 10);
+  a.download = `동물병원_견적서_기본값설정_${today}.json`;
+  a.href = url;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* 백업 설정 파일 불러오기 */
+function triggerImportSettings() {
+  const inp = document.getElementById('importSettingsInput');
+  inp.value = '';
+  inp.click();
+}
+
+function importSettingsFile(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed || typeof parsed.data !== 'object' || !Array.isArray(parsed.detailGroups)) {
+        alert('올바른 견적서 설정 백업 파일(.json)이 아닙니다.');
+        return;
+      }
+
+      data = parsed.data;
+      detailGroups = parsed.detailGroups;
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      localStorage.setItem(DETAIL_GROUPS_KEY, JSON.stringify(detailGroups));
+      localStorage.setItem(CUSTOM_DEFAULT_DATA_KEY, JSON.stringify(data));
+      localStorage.setItem(CUSTOM_DEFAULT_GROUPS_KEY, JSON.stringify(detailGroups));
+
+      render();
+      alert('백업 파일의 항목 및 단가 설정을 불러오고 [기본값]으로 저장했습니다!');
+    } catch (err) {
+      alert('설정 파일을 읽는 중 오류가 발생했습니다.');
+    }
+  };
+  reader.readAsText(file);
 }
 
 function key(c, i) {
@@ -1511,14 +1660,15 @@ function render() {
       addItemRow(list, c, idx, '', 0, true, false);
     }
 
-    Object.keys(data).forEach(k => {
-      if (k.startsWith(c + '_')) {
+    Object.keys(data)
+      .filter(k => k.startsWith(c + '_'))
+      .sort((a, b) => Number(a.split('_')[1]) - Number(b.split('_')[1]))
+      .forEach(k => {
         const idx = Number(k.split('_')[1]);
         if (idx >= cat.items.length + cat.extra && data[k].custom) {
           addItemRow(list, c, idx, data[k].name, data[k].price, false, true);
         }
-      }
-    });
+      });
 
     const addBar = document.createElement('div');
     addBar.className = 'add-bar';
@@ -1838,15 +1988,11 @@ function renderSummary() {
   document.getElementById('countBadge').textContent = `총 ${selected.length}건 선택`;
 }
 
+/* 체크만 해제 (항목과 단가는 그대로 유지) */
 function resetChecks() {
   Object.values(data).forEach(x => { x.checked = false; });
   detailGroups.forEach(g => {
     g.checked = false;
-    g.rows.forEach(r => {
-      r.desc = '';
-      r.unitPrice = 0;
-      r.qty = 1;
-    });
   });
   document.getElementById('petName').value = '';
   saveMeta();
@@ -1856,12 +2002,26 @@ function resetChecks() {
   render();
 }
 
+/* 기본값으로 복원: 사용자가 '기본값저장'한 값이 있으면 그 상태로, 없으면 최초 초기값으로 복원 */
 function resetDefaults() {
-  if (!confirm('여분 항목과 직접 수정한 검사명·단가·세부내역을 초기 기본값으로 되돌릴까요?')) return;
+  const hasCustomDefault = !!localStorage.getItem(CUSTOM_DEFAULT_DATA_KEY);
+  const msg = hasCustomDefault
+    ? '저장해두신 [사용자 지정 기본값] 상태로 되돌릴까요?\n(현재 임시로 바꾼 항목·단가·체크 내역이 초기화됩니다.)'
+    : '저장된 사용자 기본값이 없어 [최초 기본값]으로 되돌립니다. 진행할까요?';
+
+  if (!confirm(msg)) return;
+
   localStorage.removeItem(STORAGE_KEY);
   localStorage.removeItem(DETAIL_GROUPS_KEY);
-  data = {};
-  detailGroups = getDefaultDetailGroups();
+
+  const customDefData = localStorage.getItem(CUSTOM_DEFAULT_DATA_KEY);
+  const customDefGroups = localStorage.getItem(CUSTOM_DEFAULT_GROUPS_KEY);
+
+  data = customDefData ? JSON.parse(customDefData) : {};
+  detailGroups = customDefGroups ? JSON.parse(customDefGroups) : getFactoryDetailGroups();
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  localStorage.setItem(DETAIL_GROUPS_KEY, JSON.stringify(detailGroups));
   render();
 }
 
