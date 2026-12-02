@@ -45,7 +45,7 @@
     display: flex;
   }
 
-  /* 전체 레이아웃 시트: 좌측 메인 프레임(375px) + 우측 4열 + 6번 세부내역(330px) */
+  /* 전체 레이아웃 시트: 좌측 메인 프레임(365px) + 우측 4열 + 6번 세부내역(300px) + 7번 기타(1fr) */
   .sheet-container {
     width: 100%;
     height: 100%;
@@ -55,7 +55,7 @@
     box-shadow: 0 8px 28px rgba(15, 23, 42, 0.12);
     padding: 7px;
     display: grid;
-    grid-template-columns: 375px repeat(4, minmax(0, 1fr)) 330px;
+    grid-template-columns: 365px repeat(4, minmax(0, 1fr)) 300px minmax(0, 1fr);
     gap: 6px;
     overflow: hidden;
   }
@@ -109,7 +109,7 @@
   }
 
   .sheet-title {
-    font-size: 17.5px;
+    font-size: 17px;
     font-weight: 900;
     color: #0f172a;
     letter-spacing: -0.6px;
@@ -228,7 +228,7 @@
   }
 
   .total-amount {
-    font-size: 27px;
+    font-size: 26px;
     font-weight: 900;
     color: #38bdf8;
     line-height: 1.1;
@@ -420,7 +420,7 @@
     background: #ffe4e6;
   }
 
-  /* ================= 우측 1~5번 프레임 열 (항목명 14.5px / 가격 숫자 13.5px 통일) ================= */
+  /* ================= 우측 1~5번 및 7번 프레임 열 (항목명 14.5px / 가격 숫자 13.5px 통일) ================= */
   .col-stack {
     display: flex;
     flex-direction: column;
@@ -610,7 +610,7 @@
 
   /* 가격 숫자 글자 크기: 13.5px 통일 */
   .price-input {
-    width: 55px;
+    width: 52px;
     border: none;
     background: transparent;
     text-align: right;
@@ -865,7 +865,7 @@
 
   /* 가격 숫자 글자 크기: 13.5px 통일 */
   .sub-unit-input {
-    width: 56px;
+    width: 52px;
     border: none;
     background: transparent;
     text-align: right;
@@ -1213,7 +1213,7 @@
     <div class="col-stack single-col" id="col-2"></div>
     <div class="col-stack single-col" id="col-3"></div>
 
-    <!-- 맨 우측 6번째 프레임: 다중 대표 항목 그룹(기본 3개 + 추가 가능) + 세부내용·단가·수량 -->
+    <!-- 6번째 프레임: 다중 대표 항목 그룹(기본 3개 + 추가 가능) + 세부내용·단가·수량 -->
     <section class="frame frame-detail" id="detailFrame">
       <div class="frame-head">
         <div class="frame-title-wrap">
@@ -1230,12 +1230,16 @@
       </div>
     </section>
 
+    <!-- 맨 우측 7번째 프레임: 기타 카테고리 -->
+    <div class="col-stack single-col" id="col-4"></div>
+
   </div>
 </div>
 
 <script>
 const categories = [
   {
+    num: 1,
     col: 0,
     title: '신체검사',
     sub: '계측·안압·혈압',
@@ -1251,6 +1255,7 @@ const categories = [
     extra: 2
   },
   {
+    num: 2,
     col: 0,
     title: '영상검사',
     sub: '방사선·초음파·CT',
@@ -1270,6 +1275,7 @@ const categories = [
     extra: 2
   },
   {
+    num: 3,
     col: 1,
     title: '혈액검사',
     sub: '혈구·혈청·전해질',
@@ -1294,6 +1300,7 @@ const categories = [
     extra: 2
   },
   {
+    num: 4,
     col: 2,
     title: '기타검사',
     sub: '호르몬·면역·알러지',
@@ -1316,6 +1323,7 @@ const categories = [
     extra: 3
   },
   {
+    num: 5,
     col: 3,
     title: '처치 및 마취·기타',
     sub: '진정·마취·수액·처치',
@@ -1341,6 +1349,18 @@ const categories = [
       { name: '발치', price: 0 }
     ],
     extra: 2
+  },
+  {
+    num: 7,
+    col: 4,
+    title: '기타',
+    sub: '용품·사료·기타비용',
+    color: '#4f46e5',
+    bgTint: '#eef2ff',
+    headTint: '#e0e7ff',
+    borderTint: '#a5b4fc',
+    items: [],
+    extra: 5
   }
 ];
 
@@ -1452,8 +1472,9 @@ function escapeHtml(s) {
 }
 
 function render() {
-  for (let k = 0; k < 4; k++) {
-    document.getElementById('col-' + k).innerHTML = '';
+  for (let k = 0; k < 5; k++) {
+    const colEl = document.getElementById('col-' + k);
+    if (colEl) colEl.innerHTML = '';
   }
 
   categories.forEach((cat, c) => {
@@ -1465,10 +1486,12 @@ function render() {
     frame.style.setProperty('--head-tint', cat.headTint);
     frame.style.setProperty('--border-tint', cat.borderTint);
 
+    const displayNum = cat.num || (c + 1);
+
     frame.innerHTML = `
       <div class="frame-head">
         <div class="frame-title-wrap">
-          <span class="num-pill">${c + 1}</span>
+          <span class="num-pill">${displayNum}</span>
           <h2>${cat.title}</h2>
         </div>
         <span class="frame-sub">${cat.sub}</span>
@@ -1896,7 +1919,7 @@ async function saveA4QuoteImage() {
   }
 }
 
-/* 2) 전체 프레임(좌측 견적서 + 우측 1~6번 세부 단가·수량 포함)을 한 장의 이미지로 저장 */
+/* 2) 전체 프레임(좌측 견적서 + 우측 1~7번 세부 단가·수량 포함)을 한 장의 이미지로 저장 */
 async function saveFullDetailImage() {
   const target = document.getElementById('capture');
   if (!window.html2canvas) {
