@@ -460,6 +460,7 @@
 
   .col-stack.split-col .frame:first-child {
     flex: 0 0 auto;
+    max-height: 36%;
   }
   .col-stack.split-col .frame:last-child {
     flex: 1 1 auto;
@@ -531,11 +532,11 @@
   }
 
   .items {
-    padding: 7px 5px;
+    padding: 6px 5px;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-    gap: 8px;
+    gap: 6px;
     flex: 1;
     min-height: 0;
     overflow-y: auto;
@@ -552,17 +553,23 @@
   .item {
     display: flex;
     align-items: center;
-    gap: 4px;
-    padding: 6px 6px;
+    gap: 5px;
+    padding: 5px 6px;
     border-radius: 7px;
     background: #ffffff;
     border: 1px solid #cbd5e1;
-    transition: border-color 0.1s ease, box-shadow 0.1s ease;
+    transition: border-color 0.1s ease, box-shadow 0.1s ease, background-color 0.1s ease;
     flex: none;
+  }
+
+  .item.blank-extra {
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px dashed #cbd5e1;
   }
 
   .item:hover {
     border-color: var(--color);
+    background: #ffffff;
   }
 
   .item.selected {
@@ -583,7 +590,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 3px;
+    gap: 4px;
     flex: 1;
     min-width: 0;
   }
@@ -594,7 +601,7 @@
     border: 1px solid transparent;
     background: transparent;
     border-radius: 4px;
-    padding: 0 1px;
+    padding: 0 2px;
     font-size: 14.5px;
     font-weight: 800;
     color: #0f172a;
@@ -607,10 +614,10 @@
     color: var(--color);
   }
 
-  .name-input.extra-empty {
+  .name-input.extra-empty::placeholder {
     color: #94a3b8;
     font-weight: 600;
-    font-size: 14.5px;
+    font-size: 13.5px;
   }
 
   .name-input:focus {
@@ -637,7 +644,7 @@
   }
 
   .price-input {
-    width: 52px;
+    width: 54px;
     border: none;
     background: transparent;
     text-align: right;
@@ -682,23 +689,6 @@
     display: flex;
     gap: 4px;
     flex: none;
-  }
-
-  .add-bar input {
-    flex: 1;
-    min-width: 0;
-    border: 1px solid #cbd5e1;
-    border-radius: 5px;
-    padding: 3px 6px;
-    font-size: 12px;
-    font-weight: 700;
-    background: #ffffff;
-    font-family: inherit;
-  }
-
-  .add-bar input:focus {
-    border-color: var(--color);
-    outline: none;
   }
 
   .add-bar button {
@@ -1281,7 +1271,7 @@ const categories = [
       { name: '안압검사', price: 15000 },
       { name: '혈압검사', price: 25000 }
     ],
-    extra: 2
+    extra: 4
   },
   {
     num: 2,
@@ -1301,7 +1291,7 @@ const categories = [
       { name: '심장CT', price: 150000 },
       { name: '내시경검사', price: 200000 }
     ],
-    extra: 2
+    extra: 6
   },
   {
     num: 3,
@@ -1326,7 +1316,7 @@ const categories = [
       { name: '고양이전염병검사 3종', price: 120000 },
       { name: '종양표지자검사', price: 40000 }
     ],
-    extra: 2
+    extra: 10
   },
   {
     num: 4,
@@ -1349,7 +1339,7 @@ const categories = [
       { name: '분변검사', price: 50000 },
       { name: '소변검사', price: 50000 }
     ],
-    extra: 3
+    extra: 8
   },
   {
     num: 5,
@@ -1377,7 +1367,7 @@ const categories = [
       { name: '스케일링', price: 0 },
       { name: '발치', price: 0 }
     ],
-    extra: 2
+    extra: 6
   },
   {
     num: 7,
@@ -1389,17 +1379,17 @@ const categories = [
     headTint: '#e0e7ff',
     borderTint: '#a5b4fc',
     items: [],
-    extra: 5
+    extra: 18
   }
 ];
 
-const STORAGE_KEY = 'vet_checkup_price_v4_priced_quote1';
+const STORAGE_KEY = 'vet_checkup_price_v5_priced_quote1';
 const META_STORAGE_KEY = 'vet_checkup_meta_v2_quote1';
 const DETAIL_GROUPS_KEY = 'vet_checkup_detail_groups_v2_quote1';
 
 /* 사용자가 '기본값저장' 버튼으로 등록한 커스텀 기본값 저장소 */
-const CUSTOM_DEFAULT_DATA_KEY = 'vet_checkup_custom_default_data_v1';
-const CUSTOM_DEFAULT_GROUPS_KEY = 'vet_checkup_custom_default_groups_v1';
+const CUSTOM_DEFAULT_DATA_KEY = 'vet_checkup_custom_default_data_v2';
+const CUSTOM_DEFAULT_GROUPS_KEY = 'vet_checkup_custom_default_groups_v2';
 
 function getFactoryDetailGroups() {
   return [
@@ -1487,9 +1477,9 @@ function saveDetailGroups() {
   renderSummary();
 }
 
-/* 현재 화면의 항목명·단가·추가항목·그룹 구성을 '기본값'으로 저장 */
+/* 현재 화면의 항목명·단가·여유항목·그룹 구성을 '기본값'으로 저장 */
 function saveAsCustomDefaults() {
-  if (!confirm('현재 수정·추가한 모든 항목명과 단가(6번 대표항목·세부내용 포함)를 새로운 [기본값]으로 저장할까요?\n(체크 상태는 제외하고 항목과 금액 틀만 저장됩니다.)')) {
+  if (!confirm('현재 수정·입력한 모든 항목명과 단가(6번 대표항목·세부내용 포함)를 새로운 [기본값]으로 저장할까요?\n(체크 상태는 제외하고 항목과 금액 틀만 저장됩니다.)')) {
     return;
   }
 
@@ -1535,7 +1525,7 @@ function exportSettingsFile() {
   }));
 
   const payload = {
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
     data: defaultDataSnapshot,
     detailGroups: defaultGroupsSnapshot
@@ -1652,38 +1642,20 @@ function render() {
     const list = frame.querySelector('.items');
 
     cat.items.forEach((itemObj, i) => {
-      addItemRow(list, c, i, itemObj.name, itemObj.price, false, false);
+      addItemRow(list, c, i, itemObj.name, itemObj.price, false);
     });
 
     for (let j = 0; j < cat.extra; j++) {
       const idx = cat.items.length + j;
-      addItemRow(list, c, idx, '', 0, true, false);
+      addItemRow(list, c, idx, '', 0, true);
     }
-
-    Object.keys(data)
-      .filter(k => k.startsWith(c + '_'))
-      .sort((a, b) => Number(a.split('_')[1]) - Number(b.split('_')[1]))
-      .forEach(k => {
-        const idx = Number(k.split('_')[1]);
-        if (idx >= cat.items.length + cat.extra && data[k].custom) {
-          addItemRow(list, c, idx, data[k].name, data[k].price, false, true);
-        }
-      });
-
-    const addBar = document.createElement('div');
-    addBar.className = 'add-bar';
-    addBar.innerHTML = `
-      <input id="new-${c}" placeholder="새 항목 입력..." onkeydown="if(event.key==='Enter') addCustom(${c})">
-      <button type="button" onclick="addCustom(${c})">+ 추가</button>
-    `;
-    frame.appendChild(addBar);
   });
 
   renderDetailGroups();
   renderSummary();
 }
 
-function addItemRow(list, c, i, defaultName, defaultPrice, isExtra, isCustom) {
+function addItemRow(list, c, i, defaultName, defaultPrice, isExtra) {
   const obj = getItem(c, i, defaultName, defaultPrice, isExtra);
   const row = document.createElement('div');
   const isBlankExtra = isExtra && !String(obj.name || '').trim() && Number(obj.price || 0) === 0;
@@ -1700,7 +1672,6 @@ function addItemRow(list, c, i, defaultName, defaultPrice, isExtra, isCustom) {
         <span class="won">원</span>
       </div>
     </div>
-    ${isCustom ? '<button type="button" class="del-btn" title="삭제">삭제</button>' : ''}
   `;
 
   const cb = row.querySelector('input[type="checkbox"]');
@@ -1738,37 +1709,7 @@ function addItemRow(list, c, i, defaultName, defaultPrice, isExtra, isCustom) {
   pi.onblur = () => { pi.value = Number(obj.price || 0).toLocaleString('ko-KR'); };
   pi.onfocus = () => { pi.select(); };
 
-  if (isCustom) {
-    row.querySelector('.del-btn').onclick = () => {
-      delete data[key(c, i)];
-      save();
-      render();
-    };
-  }
-
   list.appendChild(row);
-}
-
-function addCustom(c) {
-  const inp = document.getElementById('new-' + c);
-  const name = inp.value.trim();
-  if (!name) return;
-
-  let idx = categories[c].items.length + categories[c].extra;
-  while (data[key(c, idx)]) {
-    idx++;
-  }
-
-  data[key(c, idx)] = {
-    name: name,
-    price: 0,
-    checked: true,
-    extra: false,
-    custom: true
-  };
-  inp.value = '';
-  save();
-  render();
 }
 
 /* ================= 6번째 프레임: 다중 대표 항목 그룹 + 세부내용·단가·수량 ================= */
