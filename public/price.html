@@ -41,11 +41,11 @@
   .app-shell {
     width: 100%;
     height: 100%;
-    padding: 6px;
+    padding: 5px;
     display: flex;
   }
 
-  /* 전체 레이아웃 시트: 좌측 메인 프레임(365px) + 우측 4열 + 6번 세부내역(300px) + 7번 기타(1fr) */
+  /* 전체 레이아웃 시트: 좌측 메인 프레임(365px) + 우측 4열 + 6번 세부내역(305px) + 7번 기타(1fr) */
   .sheet-container {
     width: 100%;
     height: 100%;
@@ -53,9 +53,9 @@
     border: 1.5px solid #94a3b8;
     border-radius: 14px;
     box-shadow: 0 8px 28px rgba(15, 23, 42, 0.12);
-    padding: 7px;
+    padding: 6px;
     display: grid;
-    grid-template-columns: 365px repeat(4, minmax(0, 1fr)) 300px minmax(0, 1fr);
+    grid-template-columns: 365px repeat(4, minmax(0, 1fr)) 305px minmax(0, 1fr);
     gap: 6px;
     overflow: hidden;
   }
@@ -66,7 +66,7 @@
     border: 2px solid #94a3b8;
     border-top: 6px solid #0f172a;
     border-radius: 12px;
-    padding: 10px 11px;
+    padding: 9px 10px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -96,20 +96,20 @@
   }
 
   .brand-badge {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     border-radius: 8px;
     background: linear-gradient(135deg, #2563eb, #1e40af);
     color: #fff;
     display: grid;
     place-items: center;
-    font-size: 17px;
+    font-size: 18px;
     font-weight: 900;
     flex: none;
   }
 
   .sheet-title {
-    font-size: 17px;
+    font-size: 17.5px;
     font-weight: 900;
     color: #0f172a;
     letter-spacing: -0.6px;
@@ -117,7 +117,7 @@
   }
 
   .clinic-info-line {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 800;
     color: #334155;
     padding-top: 4px;
@@ -147,7 +147,7 @@
   }
 
   .meta-label {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 800;
     color: #1e293b;
     white-space: nowrap;
@@ -156,12 +156,12 @@
   .pet-name-input {
     flex: 1;
     min-width: 0;
-    height: 30px;
+    height: 32px;
     border: 2px solid #2563eb;
     background: #eff6ff;
     border-radius: 7px;
     padding: 0 8px;
-    font-size: 14.5px;
+    font-size: 16px;
     font-weight: 900;
     color: #0f172a;
     text-align: center;
@@ -182,7 +182,7 @@
   }
 
   .auto-datetime-text {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 800;
     color: #0f172a;
     font-variant-numeric: tabular-nums;
@@ -195,7 +195,7 @@
     background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
     color: #ffffff;
     border-radius: 11px;
-    padding: 9px 13px;
+    padding: 10px 13px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -211,7 +211,7 @@
   }
 
   .total-label {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 800;
     color: #e2e8f0;
   }
@@ -219,7 +219,7 @@
   .total-count {
     display: inline-block;
     width: fit-content;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 800;
     background: rgba(56, 189, 248, 0.2);
     color: #7dd3fc;
@@ -228,7 +228,7 @@
   }
 
   .total-amount {
-    font-size: 26px;
+    font-size: 28px;
     font-weight: 900;
     color: #38bdf8;
     line-height: 1.1;
@@ -251,7 +251,7 @@
   }
 
   .selected-box-title {
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 900;
     color: #0f172a;
     border-bottom: 2px solid #e2e8f0;
@@ -296,8 +296,9 @@
     border-color: #67e8f9;
   }
 
+  /* 좌측 요약 항목명 16px */
   .sel-name {
-    font-size: 14.5px;
+    font-size: 16px;
     font-weight: 800;
     color: #0f172a;
     white-space: nowrap;
@@ -305,8 +306,9 @@
     text-overflow: ellipsis;
   }
 
+  /* 좌측 요약 가격 15px */
   .sel-price {
-    font-size: 13.5px;
+    font-size: 15px;
     font-weight: 900;
     color: #2563eb;
     flex: none;
@@ -318,7 +320,7 @@
   }
 
   .empty-msg {
-    font-size: 13.5px;
+    font-size: 14.5px;
     color: #94a3b8;
     font-weight: 700;
     text-align: center;
@@ -327,7 +329,7 @@
   }
 
   .note-text {
-    font-size: 11px;
+    font-size: 11.5px;
     color: #64748b;
     font-weight: 700;
     line-height: 1.3;
@@ -370,7 +372,7 @@
     height: 33px;
     padding: 0 5px;
     border-radius: 8px;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 800;
     cursor: pointer;
     border: 1.5px solid transparent;
@@ -381,7 +383,7 @@
 
   .btn-save-img {
     height: 36px;
-    font-size: 13px;
+    font-size: 13.5px;
     background: linear-gradient(135deg, #2563eb, #1d4ed8);
     color: #ffffff;
     box-shadow: 0 3px 8px rgba(37, 99, 235, 0.28);
@@ -393,7 +395,7 @@
 
   .btn-save-full {
     height: 36px;
-    font-size: 13px;
+    font-size: 13.5px;
     background: linear-gradient(135deg, #0891b2, #0e7490);
     color: #ffffff;
     box-shadow: 0 3px 8px rgba(8, 145, 178, 0.28);
@@ -440,7 +442,7 @@
 
   .btn-backup {
     height: 28px;
-    font-size: 11.5px;
+    font-size: 12px;
     background: #f1f5f9;
     border-color: #cbd5e1;
     color: #334155;
@@ -449,7 +451,7 @@
     background: #e2e8f0;
   }
 
-  /* ================= 우측 1~5번 및 7번 프레임 열 ================= */
+  /* ================= 우측 1~5번 및 7번 프레임 열 (화면 가득 채우기 & 하단 라인 정렬) ================= */
   .col-stack {
     display: flex;
     flex-direction: column;
@@ -458,12 +460,12 @@
     min-height: 0;
   }
 
+  /* 1번(6줄) + 2번(13줄) 비율을 맞춰 상하단 꽉 차게 배치 */
   .col-stack.split-col .frame:first-child {
-    flex: 0 0 auto;
-    max-height: 36%;
+    flex: 6 1 0;
   }
   .col-stack.split-col .frame:last-child {
-    flex: 1 1 auto;
+    flex: 13 1 0;
   }
 
   .col-stack.single-col .frame {
@@ -501,12 +503,12 @@
   }
 
   .num-pill {
-    width: 19px;
-    height: 19px;
+    width: 21px;
+    height: 21px;
     border-radius: 5px;
     background: var(--color);
     color: #fff;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 900;
     display: inline-flex;
     align-items: center;
@@ -515,15 +517,15 @@
   }
 
   .frame-head h2 {
-    font-size: 14.5px;
+    font-size: 16px;
     font-weight: 900;
     color: #0f172a;
-    letter-spacing: -0.5px;
+    letter-spacing: -0.6px;
     white-space: nowrap;
   }
 
   .frame-sub {
-    font-size: 10.5px;
+    font-size: 11px;
     color: #334155;
     font-weight: 700;
     white-space: nowrap;
@@ -531,12 +533,13 @@
     text-overflow: ellipsis;
   }
 
+  /* 각 프레임 내부 항목 리스트: 맨 위부터 맨 아래 여유항목까지 균등 분배하여 바닥까지 꽉 채움 */
   .items {
     padding: 6px 5px;
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
-    gap: 6px;
+    justify-content: space-between;
+    gap: 4px;
     flex: 1;
     min-height: 0;
     overflow-y: auto;
@@ -559,11 +562,13 @@
     background: #ffffff;
     border: 1px solid #cbd5e1;
     transition: border-color 0.1s ease, box-shadow 0.1s ease, background-color 0.1s ease;
-    flex: none;
+    flex: 1 1 auto;
+    min-height: 34px;
+    max-height: 44px;
   }
 
   .item.blank-extra {
-    background: rgba(255, 255, 255, 0.72);
+    background: rgba(255, 255, 255, 0.78);
     border: 1px dashed #cbd5e1;
   }
 
@@ -579,8 +584,8 @@
   }
 
   .item input[type="checkbox"] {
-    width: 15px;
-    height: 15px;
+    width: 16px;
+    height: 16px;
     accent-color: var(--color);
     cursor: pointer;
     flex: none;
@@ -590,23 +595,24 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 4px;
+    gap: 3px;
     flex: 1;
     min-width: 0;
   }
 
+  /* 항목별 글자 크기: 16px */
   .name-input {
     flex: 1;
     min-width: 0;
     border: 1px solid transparent;
     background: transparent;
     border-radius: 4px;
-    padding: 0 2px;
-    font-size: 14.5px;
+    padding: 0 1px;
+    font-size: 16px;
     font-weight: 800;
     color: #0f172a;
     font-family: inherit;
-    letter-spacing: -0.7px;
+    letter-spacing: -0.9px;
     line-height: 1.25;
   }
 
@@ -617,7 +623,8 @@
   .name-input.extra-empty::placeholder {
     color: #94a3b8;
     font-weight: 600;
-    font-size: 13.5px;
+    font-size: 14.5px;
+    letter-spacing: -0.5px;
   }
 
   .name-input:focus {
@@ -643,17 +650,18 @@
     border-color: var(--color);
   }
 
+  /* 가격 숫자 글자 크기: 15px */
   .price-input {
-    width: 54px;
+    width: 58px;
     border: none;
     background: transparent;
     text-align: right;
-    font-size: 13.5px;
+    font-size: 15px;
     font-weight: 900;
     color: #0f172a;
     font-family: inherit;
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.4px;
+    letter-spacing: -0.5px;
     line-height: 1.25;
   }
 
@@ -662,7 +670,7 @@
   }
 
   .won {
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 800;
     color: #475569;
   }
@@ -671,9 +679,9 @@
     border: none;
     background: #fee2e2;
     color: #dc2626;
-    font-size: 10px;
+    font-size: 10.5px;
     font-weight: 800;
-    padding: 2px 4px;
+    padding: 2px 5px;
     border-radius: 4px;
     cursor: pointer;
     flex: none;
@@ -696,8 +704,8 @@
     color: #ffffff;
     border: none;
     border-radius: 5px;
-    padding: 3px 7px;
-    font-size: 11.5px;
+    padding: 4px 8px;
+    font-size: 12.5px;
     font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
@@ -734,7 +742,7 @@
     background: #ffffff;
     border: 1.5px solid #a5f3fc;
     border-radius: 8px;
-    padding: 5px 6px;
+    padding: 6px 6px;
     display: flex;
     flex-direction: column;
     gap: 5px;
@@ -754,37 +762,38 @@
     background: #cffafe;
     border: 1px solid #67e8f9;
     border-radius: 6px;
-    padding: 4px 5px;
+    padding: 5px 5px;
   }
 
   .group-master-row input[type="checkbox"] {
-    width: 15px;
-    height: 15px;
+    width: 16px;
+    height: 16px;
     accent-color: #0891b2;
     cursor: pointer;
     flex: none;
   }
 
   .group-num-tag {
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 900;
     color: #ffffff;
     background: #0891b2;
-    padding: 1px 4px;
+    padding: 1px 5px;
     border-radius: 4px;
     flex: none;
   }
 
+  /* 6번 대표항목명 16px */
   .group-title-input {
     flex: 1;
     min-width: 0;
     border: none;
     background: transparent;
-    font-size: 14.5px;
+    font-size: 16px;
     font-weight: 900;
     color: #0f172a;
     font-family: inherit;
-    letter-spacing: -0.6px;
+    letter-spacing: -0.7px;
   }
 
   .group-title-input:focus {
@@ -794,8 +803,9 @@
     padding: 0 3px;
   }
 
+  /* 6번 대표항목 합계 15px */
   .group-sum-badge {
-    font-size: 13.5px;
+    font-size: 15px;
     font-weight: 900;
     color: #0e7490;
     background: #ffffff;
@@ -811,7 +821,7 @@
     border: none;
     background: #fee2e2;
     color: #dc2626;
-    font-size: 10px;
+    font-size: 10.5px;
     font-weight: 800;
     padding: 2px 4px;
     border-radius: 4px;
@@ -822,17 +832,17 @@
   .group-sub-list {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
   }
 
   .sub-line-box {
     background: #f8fafc;
     border: 1px solid #e2e8f0;
     border-radius: 6px;
-    padding: 4px 5px;
+    padding: 5px 5px;
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
   }
 
   .sub-line-top {
@@ -841,18 +851,19 @@
     gap: 4px;
   }
 
+  /* 6번 세부내용 15.5px */
   .sub-desc-input {
     flex: 1;
     min-width: 0;
     border: 1px solid #cbd5e1;
     background: #ffffff;
     border-radius: 4px;
-    padding: 2px 5px;
-    font-size: 14.5px;
+    padding: 3px 5px;
+    font-size: 15.5px;
     font-weight: 800;
     color: #0f172a;
     font-family: inherit;
-    letter-spacing: -0.5px;
+    letter-spacing: -0.6px;
   }
 
   .sub-desc-input:focus {
@@ -877,12 +888,13 @@
     padding: 1px 4px;
   }
 
+  /* 6번 단가 숫자 15px */
   .sub-unit-input {
-    width: 52px;
+    width: 56px;
     border: none;
     background: transparent;
     text-align: right;
-    font-size: 13.5px;
+    font-size: 15px;
     font-weight: 900;
     color: #0f172a;
     font-family: inherit;
@@ -893,7 +905,7 @@
   }
 
   .sub-mul {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 900;
     color: #64748b;
   }
@@ -908,12 +920,13 @@
     padding: 1px 4px;
   }
 
+  /* 6번 수량 숫자 15px */
   .sub-qty-input {
-    width: 24px;
+    width: 26px;
     border: none;
     background: transparent;
     text-align: center;
-    font-size: 13.5px;
+    font-size: 15px;
     font-weight: 900;
     color: #0e7490;
     font-family: inherit;
@@ -923,10 +936,11 @@
     outline: none;
   }
 
+  /* 6번 소계 숫자 15px */
   .sub-subtotal {
     flex: 1;
     text-align: right;
-    font-size: 13.5px;
+    font-size: 15px;
     font-weight: 900;
     color: #0e7490;
     font-variant-numeric: tabular-nums;
@@ -937,9 +951,9 @@
     border: 1px dashed #0891b2;
     background: #f0f9ff;
     color: #0e7490;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 800;
-    padding: 2px 5px;
+    padding: 3px 5px;
     border-radius: 5px;
     cursor: pointer;
     text-align: center;
@@ -1092,7 +1106,7 @@
 
   .capture-inline-text {
     display: inline-block;
-    font-size: 14.5px;
+    font-size: 16px;
     font-weight: 800;
     color: #0f172a;
     padding: 1px 2px;
@@ -1100,9 +1114,9 @@
 
   .capture-inline-price {
     display: inline-block;
-    min-width: 52px;
+    min-width: 56px;
     text-align: right;
-    font-size: 13.5px;
+    font-size: 15px;
     font-weight: 900;
     color: #0f172a;
   }
@@ -1271,7 +1285,7 @@ const categories = [
       { name: '안압검사', price: 15000 },
       { name: '혈압검사', price: 25000 }
     ],
-    extra: 4
+    extra: 3
   },
   {
     num: 2,
@@ -1316,7 +1330,7 @@ const categories = [
       { name: '고양이전염병검사 3종', price: 120000 },
       { name: '종양표지자검사', price: 40000 }
     ],
-    extra: 10
+    extra: 8
   },
   {
     num: 4,
@@ -1339,7 +1353,7 @@ const categories = [
       { name: '분변검사', price: 50000 },
       { name: '소변검사', price: 50000 }
     ],
-    extra: 8
+    extra: 10
   },
   {
     num: 5,
@@ -1367,7 +1381,7 @@ const categories = [
       { name: '스케일링', price: 0 },
       { name: '발치', price: 0 }
     ],
-    extra: 6
+    extra: 5
   },
   {
     num: 7,
@@ -1379,17 +1393,17 @@ const categories = [
     headTint: '#e0e7ff',
     borderTint: '#a5b4fc',
     items: [],
-    extra: 18
+    extra: 20
   }
 ];
 
-const STORAGE_KEY = 'vet_checkup_price_v5_priced_quote1';
+const STORAGE_KEY = 'vet_checkup_price_v6_priced_quote1';
 const META_STORAGE_KEY = 'vet_checkup_meta_v2_quote1';
 const DETAIL_GROUPS_KEY = 'vet_checkup_detail_groups_v2_quote1';
 
 /* 사용자가 '기본값저장' 버튼으로 등록한 커스텀 기본값 저장소 */
-const CUSTOM_DEFAULT_DATA_KEY = 'vet_checkup_custom_default_data_v2';
-const CUSTOM_DEFAULT_GROUPS_KEY = 'vet_checkup_custom_default_groups_v2';
+const CUSTOM_DEFAULT_DATA_KEY = 'vet_checkup_custom_default_data_v3';
+const CUSTOM_DEFAULT_GROUPS_KEY = 'vet_checkup_custom_default_groups_v3';
 
 function getFactoryDetailGroups() {
   return [
@@ -1525,7 +1539,7 @@ function exportSettingsFile() {
   }));
 
   const payload = {
-    version: 2,
+    version: 3,
     exportedAt: new Date().toISOString(),
     data: defaultDataSnapshot,
     detailGroups: defaultGroupsSnapshot
