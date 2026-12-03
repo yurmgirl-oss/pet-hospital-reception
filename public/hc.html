@@ -184,6 +184,15 @@
     background: #eff6ff;
   }
 
+  /* 최종 총평 확장 입력칸 스타일 */
+  .expanded-review-box textarea {
+    min-height: 145px;
+    line-height: 1.48;
+    font-size: 10.6px;
+    padding: 6px 7px;
+    resize: vertical;
+  }
+
   /* 시행 검사 항목 검색 및 카테고리 선택 UI */
   .scope-search-bar {
     display: flex;
@@ -363,6 +372,8 @@
   .q-chip:hover { background: #dbeafe; border-color: #2563eb; color: #1e3a8a; }
   .q-chip.hot { border-color: #f43f5e; color: #be123c; background: #fff1f2; font-weight: 600; }
   .q-chip.hot:hover { background: #ffe4e6; }
+  .q-chip.sky { border-color: #0284c7; color: #0369a1; background: #f0f9ff; font-weight: 600; }
+  .q-chip.sky:hover { background: #e0f2fe; }
   .q-chip.teal { border-color: #0d9488; color: #0f766e; background: #f0fdfa; font-weight: 600; }
   .q-chip.teal:hover { background: #ccfbf1; }
   .q-chip.custom-saved {
@@ -951,6 +962,7 @@
           <button class="btn btn-light" style="padding:1px 6px; font-size:9.5px; border:1px solid #94a3b8;" onclick="addProblemRow('', '', '', '▲ 상승', '')">+ 행 추가</button>
         </div>
         <div class="quick-chip-bar">
+          <button class="q-chip sky" onclick="addProblemRow('탈수 (혈액농축)', 'HCT 37~55% / TP 5.4~7.5', 'HCT/TP 상승', '▲ 상승', '신부전, 췌장염, 방광염으로 진행을 방지해주고 전신 혈액순환과 신진대사를 원활하게 해주기 위해 충분한 음수량 및 수분 공급 관리가 필요합니다.')">+ 탈수(혈액농축)</button>
           <button class="q-chip" onclick="addProblemRow('간효소 (ALT)', '10~100 U/L', '142 U/L', '▲ 상승', '간세포 스트레스·손상 반영 → 고지방 간식 중단, 간보호제(실리마린/SAMe) 투약 및 간 처방식 급여')">+ ALT</button>
           <button class="q-chip" onclick="addProblemRow('담도효소 (ALP)', '23~212 U/L', '268 U/L', '▲ 상승', '담즙 정체·부신 자극 가능성 → 이담제 복용 및 간·담낭 초음파 추적 모니터링')">+ ALP</button>
           <button class="q-chip" onclick="addProblemRow('조기신장 (SDMA)', '0~14 ug/dL', '16 ug/dL', '▲ 경계상승', '신장 기능 25% 저하 조기 신호 → 음수량 증대(kg당 60ml 이상) 및 저인 신장 보호식 전환')">+ SDMA</button>
@@ -1003,7 +1015,7 @@
           <button class="q-chip teal" onclick="addCarePlanRow('간 · 담낭', '간보호제(실리마린/SAMe) + 이담제(UDCA) 내복약 처방', '로얄캐닌 헤파틱 / 힐스 l/d 처방식, 간기능 보조 간식', '1개월 후 재검 (목표: ALT 100 이하, 담낭 슬러지 감소)')">+ 간·담낭</button>
           <button class="q-chip teal" onclick="addCarePlanRow('신장 · 수분', '혈압·단백뇨 조절제 및 인흡착제·수액 보충 처치', '로얄캐닌 레날 / 힐스 k/d 처방식, 신장전용 오메가-3·유산균', '1~3개월 후 재검 (목표: SDMA 14 이하, CREA 1.6 이하)')">+ 신장(CKD)</button>
           <button class="q-chip teal" onclick="addCarePlanRow('심장 · 혈압', '심장 수축력·혈관 확장 내복약 (단계별 맞춤 처방)', '로얄캐닌 카디악 / 힐스 h/d 저염식, 코엔자임Q10·타우린 보조제', '3~6개월 심장초음파 (목표: 수면 호흡수 30회 미만, 혈압 140 이하)')">+ 심장(MMVD)</button>
-          <button class="q-chip teal" onclick="addCarePlanRow('고양이 요로기', '방광 점막 보호제·진경제 및 소변 pH 조절 처치', '로얄캐닌 유리너리 S/O / 힐스 c/d 습식·건식, 스트레스 완화 보조제', '2~4주 후 요·초음파 재검 (목표: 방광 슬러지 소실, pH 6.2~6.5)')">+ 고양이요로기</button>
+          <button class="q-chip teal" onclick="addCarePlanRow('고양이 요로기', '방광 점막 보호제·진경제 및 소변 pH 조절 처치', '로얄캐닌 유리너리 S/O / 푸루너스 DUT, 엑소토닌 습식·건식, 스트레스 완화 보조제', '2~4주 후 요·초음파 재검 (목표: 방광 슬러지 소실, pH 6.2~6.5)')">+ 고양이요로기</button>
           <button class="q-chip teal" onclick="addCarePlanRow('슬개골 · 관절', '통증·활액막 염증 완화 소염진통/연골주사 처치', '힐스 j/d / 로얄캐닌 모빌리티, 초록입홍합·글루코사민·MSM 관절간식', '3개월 후 보행·관절 평가 (목표: 적정 BCS 4~5/9 유지, 파행 소실)')">+ 슬개골·관절</button>
           <button class="q-chip teal" onclick="addCarePlanRow('기관협착 · 호흡', '기관지 확장제·진해제 및 네블라이저 호흡기 처치', '체중감량 처방식(세타이어티/r/d), 프로폴리스·항산화 호흡기 보조제', '1~2개월 후 흉부 X-ray (목표: 기침 빈도 감소, 적정 체중 달성)')">+ 기관협착</button>
           <button class="q-chip teal" onclick="addCarePlanRow('갑상선 · 부신', '갑상선 호르몬제(레보티록신) 또는 부신 조절약 정밀 투약', '저지방·고섬유질 대사 조절 처방식, 피모·면역 오메가-3 보조제', '4주 후 호르몬 혈액재검 (목표: T4 정상범위 1.5~3.5 유지)')">+ 갑상선·쿠싱</button>
@@ -1013,7 +1025,7 @@
         <div id="carePlanCardContainer"></div>
       </div>
 
-      <!-- 기존 장기별 심층 대책 체크박스 -->
+      <!-- 장기별 심층 대책 체크박스 (중복된 간·담낭 제거 완료) -->
       <div class="sec-box">
         <div class="sec-title">🫀 장기별·다빈도 질환 문제점 및 심층 대책 설명</div>
         <div id="organCheckboxes"></div>
@@ -1046,22 +1058,22 @@
         <div id="monitorCheckboxes"></div>
       </div>
 
-      <!-- 건강 유지 목표: 예방접종, 항체가, 심장사상충 + 처방식·영양제 -->
+      <!-- 건강 유지 목표: 예방접종, 항체가, 심장사상충 + 내외부기생충 -->
       <div class="sec-box">
-        <div class="sec-title">🛡️ 예방의학(접종·항체·사상충) & 처방식·영양제</div>
+        <div class="sec-title">🛡️ 예방의학(접종·항체·사상충·외부기생충)</div>
         <div id="preventCheckboxes"></div>
       </div>
 
-      <!-- 최종 총평 & 다음 검사 주기 -->
-      <div class="sec-box">
+      <!-- 최종 총평 & 다음 검사 주기 (입력칸 대폭 확장 — 스크롤 불필요) -->
+      <div class="sec-box expanded-review-box">
         <div class="sec-title">📝 오늘의 최종 총평 & 다음 재검 스케줄</div>
         <div class="field">
           <label>오늘 드러난 문제점 최종 총평 (목표의식 부여)</label>
-          <textarea id="finalReviewText" rows="3" oninput="sync()">오늘 검진을 통해 우리 아이의 현재 몸 상태를 정확히 파악한 것이 가장 큰 수확입니다. 현재 확인된 간·담낭 대사 부담과 치석은 지금부터 정확한 약물 처치, 처방식 급여, 충분한 수분 섭취로 충분히 건강하게 되돌릴 수 있는 단계입니다.</textarea>
+          <textarea id="finalReviewText" rows="8" oninput="sync()">오늘 검진을 통해 우리 아이의 현재 몸 상태를 정확히 파악한 것이 가장 큰 수확입니다. 현재 확인된 간·담낭 대사 부담과 치석은 지금부터 정확한 약물 처치, 처방식 급여, 충분한 수분 섭취로 충분히 건강하게 되돌릴 수 있는 단계입니다.</textarea>
         </div>
         <div class="field">
           <label>다음 검사 주기 및 가정 내 핵심 관리 요령</label>
-          <textarea id="nextScheduleText" rows="3" oninput="sync()">• [1개월 후 단기 재검] 간보호제·이담제 복용 반응 확인을 위한 간효소 및 담낭 초음파 추적
+          <textarea id="nextScheduleText" rows="8" oninput="sync()">• [1개월 후 단기 재검] 간보호제·이담제 복용 반응 확인을 위한 간효소 및 담낭 초음파 추적
 • [6개월 후 정기검진] 생애주기에 맞춘 반기 종합 혈액·영상·호르몬 정밀 점검
 • [가정 내 관리 요령] 하루 목표 음수량(체중 kg당 50~60ml) 달성, 고지방 간식 중단, 매일 양치질</textarea>
         </div>
@@ -1109,7 +1121,7 @@
 
           <!-- 1. 환자 정보 -->
           <div class="report-box">
-            <div class="report-box-title"><span>1. 수진 환자 기본 정보</span><span id="outDate">2026-11-25</span></div>
+            <div class="report-box-title"><span>1. 수진 환자 기본 정보</span><span id="outDate">2026-12-03</span></div>
             <div class="info-grid">
               <div class="info-cell"><strong>환자명:</strong><span id="outPName">보리</span></div>
               <div class="info-cell"><strong>보호자:</strong><span id="outOName">김민수</span></div>
@@ -1195,7 +1207,7 @@
               <div class="sheet-sub">ABNORMAL FINDINGS & TARGETED THERAPEUTIC ROADMAP (2/3)</div>
             </div>
             <div style="text-align:right; font-size:9.8px; font-weight:700; color:#475569;">
-              환자명: <span class="syncName">보리</span> (<span class="syncDate">2026-11-25</span>)
+              환자명: <span class="syncName">보리</span> (<span class="syncDate">2026-12-03</span>)
             </div>
           </div>
 
@@ -1280,9 +1292,9 @@
             <div class="pre-text" id="outMonitorGuide" style="min-height:55px;"></div>
           </div>
 
-          <!-- 9. 건강 유지 목표: 예방접종·항체·사상충 -->
+          <!-- 9. 건강 유지 목표: 예방접종·항체·사상충·외부기생충 -->
           <div class="report-box">
-            <div class="report-box-title"><span>9. 현재 건강 유지를 위한 필수 예방관리 (접종·항체가·심장사상충)</span></div>
+            <div class="report-box-title"><span>9. 현재 건강 유지를 위한 필수 예방관리 (접종·항체가·기생충)</span></div>
             <div class="pre-text" id="outPreventPlan" style="min-height:55px;"></div>
           </div>
 
@@ -1456,8 +1468,15 @@
     sync();
   }
 
-  // 1. 문제 검사 항목 초기 샘플
+  // 1. 문제 검사 항목 초기 샘플 (탈수(혈액농축) 행 포함)
   let problemRows = [
+    {
+      item: '탈수 (혈액농축)',
+      norm: 'HCT 37~55% / TP 5.4~7.5',
+      res: 'HCT/TP 상승',
+      judge: '▲ 상승',
+      note: '신부전, 췌장염, 방광염으로 진행을 방지해주고 전신 혈액순환과 신진대사를 원활하게 해주기 위해 충분한 음수량 및 수분 공급 관리가 필요합니다.'
+    },
     {
       item: '간효소 (ALT)',
       norm: '10~100 U/L',
@@ -1493,7 +1512,7 @@
   // 사용자 정의 상용구 칩 저장소
   let customCareChips = [];
 
-  // 외부 신체검사 체크박스 프리셋
+  // 외부 신체검사 체크박스 프리셋 (피부 및 피모 체크리스트 추가 반영)
   const extExamPresets = [
     { cat: '👁️ 눈 (안과)', items: [
       { id: 'ext_eye_1', type: 'normal', text: '[눈] 각막 투명도 양호, 결막 충혈이나 안구 분비물 없이 양측 안압 정상입니다.', checked: true },
@@ -1516,15 +1535,13 @@
     { cat: '✨ 피부 및 피모', items: [
       { id: 'ext_skin_1', type: 'normal', text: '[피부] 피모 윤기 양호하며 비듬, 탈모, 외부기생충이나 특이 피부 결절이 촉진되지 않습니다.', checked: true },
       { id: 'ext_skin_2', type: 'warn', text: '[피부] 부분적인 각질(건조함) 및 소양감 관찰 — 오메가-3 급여 및 보습·약용샴푸 관리가 도움 됩니다.', checked: false },
+      { id: 'ext_skin_4', type: 'warn', text: '[피부] 전반적으로 탈모와 피부염, 모낭염이 산재해 있어 약용샴푸로 자주 씻고 오메가 처방식 사료로 관리해 주세요.', checked: false },
       { id: 'ext_skin_3', type: 'warn', text: '[피부] 피하 작은 결절(혹)이 촉진됨 — 크기 변화 관찰 및 필요 시 세포검사(FNA) 확인이 권장됩니다.', checked: false }
     ]}
   ];
 
-  // 주요 장기 및 다빈도 질환별 심층 대책 프리셋
+  // 주요 장기 및 다빈도 질환별 심층 대책 프리셋 (간·담낭 중복 항목 제거 완료)
   const organDeepPresets = [
-    { cat: '🟤 간 · 담낭 (Liver & GB)', items: [
-      { id: 'org_liver_1', type: 'deep', text: '• [간·담낭 심층대책] 간은 70% 이상 손상되기 전까지 증상이 없으며, 담낭 슬러지 방치 시 점액종·담도폐색 응급상황으로 진행할 수 있습니다. 고지방 간식을 중단하고 처방식·간보호제·이담제 투약으로 목표 수치를 회복해야 합니다.', checked: true }
-    ]},
     { cat: '🦴 근골격계 — 슬개골 탈구', items: [
       { id: 'org_patella_1', type: 'deep', text: '• [슬개골 탈구 심층대책] 퇴행성 관절염과 십자인대 파열을 막기 위해 ① 적정 체중 감량 ② 실내 미끄럼 방지 매트 및 점프 제한 ③ 관절 연골 보호제(초록입홍합·글루코사민) 급여가 필수입니다.', checked: false }
     ]},
@@ -1559,10 +1576,11 @@
     { id: 'mon_panc', text: '• [췌장염(cPL/fPL) · 심장(NT-proBNP) · 암표지자] 간·담낭 질환 시 췌장염 동반 여부, 무증상 심장 스트레스 수치, 노령기 종양 조기 선별을 위해 주기적 모니터링을 권장합니다.', checked: true }
   ];
 
-  // 예방의학 체크박스
+  // 예방의학 체크박스 (고양이 종합예방접종&항체가 관리 추가 + 내·외부 기생충 외부기생충 문구 보강)
   const preventPresets = [
-    { id: 'prev_vax', text: '• [종합예방접종 & 항체가 관리] 노령기 면역 저하 시 치명적인 전염병(홍역·파보·간염·켄넬코프·인플루엔자/범백 등)을 막기 위해 정기 항체가 확인 및 연 1회 추가 접종을 유지해 주세요.', checked: true },
-    { id: 'prev_hw', text: '• [심장사상충 & 내·외부 기생충 예방] 모기를 통한 심장사상충 감염은 치료가 매우 위험합니다. 매월 1회 정기 예방약 투여와 연 1회 심장사상충 항원 검사가 필수입니다.', checked: true }
+    { id: 'prev_vax', text: '• [강아지 종합예방접종 & 항체가 관리] 노령기 면역 저하 시 치명적인 전염병(홍역·파보·간염·켄넬코프·인플루엔자 등)을 막기 위해 정기 항체가 확인 및 연 1회 추가 접종을 유지해 주세요.', checked: true },
+    { id: 'prev_vax_cat', text: '• [고양이 종합예방접종 & 항체가 관리] 노령기 면역 저하 시 치명적인 전염병(범백, 허피스, 칼리시, 링웜)을 막기 위해 정기 항체가 확인 및 연 1회 추가 접종을 유지해 주세요.', checked: false },
+    { id: 'prev_hw', text: '• [심장사상충 & 내·외부 기생충 예방] 모기를 통한 심장사상충 감염은 치료가 매우 위험합니다. 매월 1회 정기 예방약 투여와 연 1회 심장사상충 항원 검사가 필수입니다. 외부기생충은 브라벡토, 프론트라인을 통한 진드기, 이, 벼룩 예방이 반드시 필요합니다. 살인진드기나 모낭충 노출 시 치명적인 결과를 초래합니다.', checked: true }
   ];
 
   // 문제 검사 항목 카드 렌더링
@@ -1967,7 +1985,7 @@
     }
   }
 
-  // [수정 완료] 스크롤 잘림 없는 독립 클론 렌더링 방식 JPG 이미지 저장
+  // 스크롤 잘림 없는 독립 클론 렌더링 방식 JPG 이미지 저장
   async function saveAsJPG() {
     if (typeof html2canvas === 'undefined') {
       alert('이미지 변환 라이브러리를 불러오는 중입니다. 잠시 후 다시 눌러주세요.');
@@ -1982,7 +2000,6 @@
     const date = (document.getElementById('examDate').value || '검진결과');
     const sheetIds = ['a4Page1', 'a4Page2', 'a4Page3'];
 
-    // 화면 밖 독립 렌더링 스테이지 생성 (overflow/스크롤 영향 완전 차단)
     const stage = document.createElement('div');
     stage.style.position = 'fixed';
     stage.style.left = '-9999px';
@@ -2002,7 +2019,6 @@
         stage.innerHTML = '';
         stage.appendChild(clone);
 
-        // 폰트 및 레이아웃 안정화 대기
         await new Promise(res => setTimeout(res, 120));
 
         const fullHeight = Math.max(clone.scrollHeight, clone.offsetHeight, 1123);
