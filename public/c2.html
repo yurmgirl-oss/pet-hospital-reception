@@ -450,7 +450,7 @@
 
   <!-- [5] 집중 ICU존 (2베드: 블루 1번 · 그린 2번) -->
   <section class="frame zone-icu">
-    <div class="frame-head"><span>🏥 5. 집중 ICU존 (2베드)</span><span style="font-size:11px;color:#64748b">아이콘기록 · TXT저장</span></div>
+    <div class="frame-head"><span>🏥 5. 집중 ICU존 (2베드)</span><span id="icuSaveStatus" style="font-size:11px;color:#15803d">💾 자동저장 준비</span></div>
     <div class="v-stack-2" id="icuStack"></div>
   </section>
 
@@ -1051,6 +1051,7 @@ function renderIcuStack() {
         <button class="btn" style="padding:2px 6px;font-size:11px" onclick="copyIcu(${idx})">복사</button>
         <button class="btn ${idx === 0 ? 'active' : 'green'}" style="padding:2px 7px;font-size:11px" onclick="saveIcuTxt(${idx})">TXT저장</button>
         <button class="btn amber" style="padding:2px 7px;font-size:11px" onclick="saveIcuImage(${idx})">🖼️ 이미지</button>
+        <button class="btn red" style="padding:2px 7px;font-size:11px" onclick="dischargeAndClearIcu(${idx})">🏁 퇴원·초기화</button>
       </div>
 
       <div class="gauges-4">
@@ -1089,6 +1090,7 @@ function selectAndLogIcon(idx, fullLabel, btnEl) {
   const noteInput = $('icuNote' + idx);
   noteInput.placeholder = `[${fullLabel}] 선택됨 — 수치/내용 입력 후 Enter`;
   noteInput.focus();
+  if (typeof saveIcuState === 'function') saveIcuState();
 }
 
 function submitSelectedIconNote(idx) {
@@ -1114,6 +1116,7 @@ function appendIcuLine(idx, tag, detail = '') {
   const previous = area.value.replace(/[\r\n]+$/, '');
   area.value = (previous ? previous + '\r\n' : '') + `[${nowStr}] ${plainTag}${plainDetail ? ': ' + plainDetail : ''}\r\n`;
   area.scrollTop = area.scrollHeight;
+  if (typeof saveIcuState === 'function') saveIcuState();
 }
 
 function buildIcuReport(idx) {
@@ -1200,6 +1203,89 @@ function saveIcuImage(idx){
   saveImageCapture(el,`ICU${idx+1}_${pt}`);
 }
 
+
+/* ==================== ICU 자동저장 / 새로고침 복구 ==================== */
+const ICU_STORAGE_KEY = '23si_C2_ICU_autosave_v1';
+function collectIcuState(idx) {
+  return {
+    patient: $('icuPt' + idx).value,
+    log: $('icuLog' + idx).value,
+    note: $('icuNote' + idx).value,
+    gauges: ['F','W','V','L'].map(k => {
+      const el = document.querySelector(`#icuStack .icu-box:nth-child(${idx+1}) input[type="range"]`);
+      return el ? Array.from(document.querySelectorAll(`#icuStack .icu-box:nth-child(${idx+1}) input[type="range"]`)).map(x => x.value) : [];
+    })[0],
+    selectedIcon: selectedIcuIcon[idx] || ''
+  };
+}
+function saveIcuState() {
+  try {
+    const data = [0,1].map(collectIcuState);
+    localStorage.setItem(ICU_STORAGE_KEY, JSON.stringify(data));
+    const status = $('icuSaveStatus');
+    if(status) status.textContent = '💾 ICU 자동저장 완료';
+  } catch(e) {
+    const status = $('icuSaveStatus');
+    if(status) status.textContent = '⚠️ 자동저장 실패';
+  }
+}
+function restoreIcuState() {
+  try {
+    const raw = localStorage.getItem(ICU_STORAGE_KEY);
+    if(!raw) return;
+    const data = JSON.parse(raw);
+    data.forEach((d,idx) => {
+      if(!d) return;
+      $('icuPt'+idx).value = d.patient || '';
+      $('icuLog'+idx).value = d.log || '';
+      $('icuNote'+idx).value = d.note || '';
+      const ranges = document.querySelectorAll(`#icuStack .icu-box:nth-child(${idx+1}) input[type="range"]`);
+      (d.gauges || []).forEach((v,i) => {
+        if(ranges[i]) {
+          ranges[i].value = v;
+          const label = ranges[i].parentElement.querySelector('span[id]');
+          if(label) label.textContent = v + '%';
+        }
+      });
+      selectedIcuIcon[idx] = d.selectedIcon || '';
+      if(d.selectedIcon) {
+        const btns = $('icoGrid'+idx).querySelectorAll('.ico-btn');
+        btns.forEach(b => { if(b.textContent.trim() === d.selectedIcon.replace(/^.*? /,'')) b.classList.add('selected'); });
+        $('icuNote'+idx).placeholder = `[${d.selectedIcon}] 선택됨 — 수치/내용 입력 후 Enter`;
+      }
+    });
+    const status = $('icuSaveStatus');
+    if(status) status.textContent = '♻️ 이전 ICU 기록 복구됨';
+  } catch(e) { console.warn('ICU 복구 실패',e); }
+}
+function dischargeAndClearIcu(idx) {
+  const pt = $('icuPt'+idx).value.trim() || `ICU${idx+1}`;
+  if(!confirm(`ICU ${idx+1}번 ${pt} 기록을 TXT로 백업한 뒤 화면에서 초기화할까요?\n퇴원 또는 차트 이관이 완료된 경우에만 진행하세요.`)) return;
+  saveIcuTxt(idx); // 먼저 TXT 백업 다운로드
+  $('icuPt'+idx).value = '';
+  $('icuLog'+idx).value = '';
+  $('icuNote'+idx).value = '';
+  const ranges = document.querySelectorAll(`#icuStack .icu-box:nth-child(${idx+1}) input[type="range"]`);
+  const defaults = [50,50,50,100];
+  ranges.forEach((r,i) => {
+    r.value = defaults[i];
+    const label = r.parentElement.querySelector('span[id]');
+    if(label) label.textContent = defaults[i] + '%';
+  });
+  selectedIcuIcon[idx] = '';
+  $('icoGrid'+idx).querySelectorAll('.ico-btn').forEach(b=>b.classList.remove('selected'));
+  saveIcuState();
+  alert(`ICU ${idx+1}번 화면을 초기화했습니다. TXT 백업 파일을 확인하세요.`);
+}
+document.addEventListener('input', e => {
+  if(e.target.closest('#icuStack')) saveIcuState();
+});
+document.addEventListener('change', e => {
+  if(e.target.closest('#icuStack')) saveIcuState();
+});
+
+restoreIcuState();
+saveIcuState();
 </script>
 </body>
 </html>
