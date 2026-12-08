@@ -690,7 +690,42 @@ const chronoThemes = [
   { num: '2', colorName: '청록', main: '#0891b2', bg: '#ecfeff', border: '#67e8f9', placeholder: '청록 2번 (마취)' },
   { num: '3', colorName: '초록', main: '#16a34a', bg: '#f0fdf4', border: '#86efac', placeholder: '초록 3번 (수액/처치)' }
 ];
+const CHRONO_STORAGE_KEY = '23si_C2_chronos_autosave_v1';
 const chronos = Array.from({ length: 3 }, (_, i) => ({ id: i, running: false, startMs: 0, accumSec: 0 }));
+
+function saveChronoState() {
+  try {
+    const data = chronos.map(c => ({
+      running: c.running,
+      startMs: c.startMs,
+      accumSec: c.accumSec,
+      name: $('cName' + c.id)?.value || ''
+    }));
+    localStorage.setItem(CHRONO_STORAGE_KEY, JSON.stringify(data));
+  } catch (e) { console.warn('경과시간존 저장 실패', e); }
+}
+
+function restoreChronoState() {
+  try {
+    const raw = localStorage.getItem(CHRONO_STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    chronos.forEach((c, i) => {
+      const saved = data[i];
+      if (!saved) return;
+      c.running = !!saved.running;
+      c.startMs = Number(saved.startMs) || 0;
+      c.accumSec = Number(saved.accumSec) || 0;
+      const nameEl = $('cName' + i);
+      if (nameEl) nameEl.value = saved.name || '';
+      const btn = $('cBtn' + i);
+      if (btn) {
+        btn.textContent = c.running ? '⏸ 정지' : (c.accumSec > 0 ? '▶ 재개' : '▶ 시작');
+        btn.className = c.running ? 'btn amber' : 'btn green';
+      }
+    });
+  } catch (e) { console.warn('경과시간존 복구 실패', e); }
+}
 
 function renderChronos() {
   $('chronoGrid').innerHTML = chronos.map(c => {
@@ -723,6 +758,8 @@ function renderChronos() {
   `}).join('');
 }
 renderChronos();
+restoreChronoState();
+document.querySelectorAll('[id^="cName"]').forEach(el => el.addEventListener('input', saveChronoState));
 
 function toggleChrono(id) {
   const c = chronos[id];
@@ -733,15 +770,17 @@ function toggleChrono(id) {
     c.accumSec += Math.floor((Date.now() - c.startMs) / 1000); c.running = false;
     $('cBtn' + id).textContent = '▶ 재개'; $('cBtn' + id).className = 'btn green';
   }
+  saveChronoState();
 }
 
 function resetChrono(id) {
   const c = chronos[id];
-  c.running = false; c.accumSec = 0;
+  c.running = false; c.startMs = 0; c.accumSec = 0;
   $('cTxt' + id).textContent = '00:00:00';
   $('cSec' + id).setAttribute('transform', 'rotate(0 70 70)');
   $('cMin' + id).setAttribute('transform', 'rotate(0 70 70)');
   $('cBtn' + id).textContent = '▶ 시작'; $('cBtn' + id).className = 'btn green';
+  saveChronoState();
 }
 
 setInterval(() => {
@@ -755,7 +794,8 @@ setInterval(() => {
     $('cSec' + c.id).setAttribute('transform', `rotate(${(sec % 60) * 6} 70 70)`);
     $('cMin' + c.id).setAttribute('transform', `rotate(${((sec / 60) % 60) * 6} 70 70)`);
   });
-}, 500);
+  saveChronoState();
+}, 1000);
 
 /* ==================== [3] 터치존 2개 (주황 1번 · 청록 2번) ==================== */
 const touchThemes = [
