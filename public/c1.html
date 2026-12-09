@@ -1,1768 +1,558 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>23시 하단오거리 동물병원 - 응급 중증도 평가 및 약물 교정 대시보드</title>
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>C1 · 빠른 탈수/수액/임계 임상 평가</title>
 <style>
-  :root {
-    --f1-bg: #f0f9ff;
-    --f1-head: #0369a1;
-    --f2-bg: #fffbeb;
-    --f2-head: #b45309;
-    --f3-bg: #fdf2f8;
-    --f3-head: #be185d;
-    --border: #cbd5e1;
-    --text: #0f172a;
-    --muted: #475569;
-  }
-  * { box-sizing: border-box; font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif; }
-  html, body {
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    background: #0f172a;
-    color: var(--text);
-    overflow: hidden;
-    line-height: 1.25;
-  }
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#17243a;font-family:Arial,'Malgun Gothic',sans-serif;padding:7px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px;gap:12px}
+h1{font-size:25px;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sync-pill{display:none;font-size:13px;font-weight:800;background:#dbeafe;color:#1e40af;padding:3px 9px;border-radius:999px}
+.k1-link{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;text-decoration:none;font-size:15.5px;font-weight:800;box-shadow:0 2px 6px #dc262633;white-space:nowrap;transition:.15s}
+.k1-link:hover{background:linear-gradient(135deg,#b91c1c,#991b1b);transform:translateY(-1px)}
+.layout{display:grid;grid-template-columns:minmax(175px,.65fr) minmax(305px,1.18fr) minmax(335px,1.3fr) minmax(235px,.88fr) minmax(265px,1.02fr) minmax(310px,1.2fr);gap:12px;align-items:stretch;min-width:1680px;min-height:calc(100vh - 58px)}
+.frame{border:1px solid #d6e1f0;border-radius:10px;padding:12px;box-shadow:0 2px 8px #20334a08;min-width:0;background:#fff;display:flex;flex-direction:column;min-height:calc(100vh - 58px);gap:10px}
+.framehead{font-size:19.5px;font-weight:800;margin:0 0 7px;color:#203c60;display:flex;justify-content:space-between;align-items:center}
+.input-groups{display:grid;grid-template-columns:1fr;gap:9px;flex:1;align-content:space-evenly}
+.input-group{border-radius:8px;padding:9px 8px;border:1px solid transparent;display:grid;grid-template-columns:56px 1fr;align-items:center;gap:7px;min-width:0}
+.input-group .gtitle{font-size:17px;font-weight:800;white-space:nowrap}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;min-width:0}
+.fields.patient{grid-template-columns:1fr .82fr .75fr .85fr}.fields.vital{grid-template-columns:repeat(4,minmax(0,1fr))}.fields.electro{grid-template-columns:1fr 1fr}.fields.hct{grid-template-columns:1fr 1fr}.fields.chem{grid-template-columns:repeat(5,minmax(0,1fr))}
+.field{min-width:0} .field label{display:block;font-size:14px;color:#526882;margin-bottom:2px;white-space:nowrap;font-weight:700}
+.field input,.field select{width:100%;padding:2px 5px;border:1px solid #cbd9eb;border-radius:6px;font-size:17.5px;background:#fff;color:#14243b;min-width:0;height:34px}
+.patientgrp{background:#eaf3ff;border-color:#c6dcff}.vitalgrp{background:#fff1f2;border-color:#fecdd3}.electrogrp{background:#e9fbf4;border-color:#b8ead6}.hctgrp{background:#fff3e7;border-color:#ffd6ad}.chemgrp{background:#f4edff;border-color:#d9c7ff}.flaggrp{background:#fefce8;border-color:#fef08a}
+.chk-wrap{display:flex;flex-wrap:wrap;gap:6px;font-size:14.5px;font-weight:700;color:#713f12}
+.chk-wrap label{display:flex;align-items:center;gap:3px;cursor:pointer}
+.chk-wrap input[type=checkbox]{width:15px;height:15px;accent-color:#dc2626}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto;padding-top:8px} .btn{border:0;border-radius:8px;padding:8px 9px;font-weight:bold;cursor:pointer;background:#2563eb;color:white;font-size:16px}.btn.secondary{background:#e5edf7;color:#1c3554}.btn.gemini{background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff}.btn.save{background:#059669;color:#fff}
+.panicbox{margin-bottom:7px;border-radius:8px;padding:8px;background:#fef2f2;border:2px solid #dc2626;color:#7f1d1d;font-size:15px;line-height:1.4;animation:pulseBorder 2s infinite}
+.panicbox h4{margin:0 0 4px;font-size:16.5px;color:#b91c1c;display:flex;align-items:center;gap:5px}
+@keyframes pulseBorder{0%,100%{box-shadow:0 0 0 0 #dc262633}50%{box-shadow:0 0 0 4px #dc262611}}
+.summary{padding:8px;border-radius:8px;margin-top:6px;font-weight:700;line-height:1.38;background:#eef4ff;border:1px solid #d5e2ff;font-size:15.5px}.summary.warn{background:#fff7e8;border-color:#f2d59a;color:#744800}.summary.danger{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}.summary.good{background:#eaf8f0;border-color:#b8e4c8;color:#14532d}
+.guardbox{margin-top:6px;border-radius:8px;padding:8px;background:#fffbeb;border:1px solid #fde68a;font-size:15px;line-height:1.38;color:#78350f}
+.guardbox h4{margin:0 0 4px;font-size:16.5px;color:#92400e}
+.recommend{margin-top:6px;border-radius:8px;padding:8px;background:#f8fafc;border:1px solid #dce5ef;line-height:1.38;font-size:15.5px}.recommend h3{font-size:17.5px;margin:0 0 4px;color:#1e3a5f}
+.monbox{margin-top:6px;border-radius:8px;padding:8px;background:#f0fdf4;border:1px solid #bbf7d0;line-height:1.38;font-size:15px;color:#14532d}.monbox h3{font-size:17.5px;margin:0 0 4px;color:#166534}
+.smallnote{font-size:13.5px;color:#71839a;line-height:1.3;margin-top:5px}
+.image-box{border:2.5px dashed #8daed3;border-radius:10px;background:#f3f8ff;padding:7px;display:flex;flex-direction:column;gap:5px;flex:1;min-height:0;justify-content:center;align-items:center;text-align:center;position:relative;transition:.15s}.image-box.dragover{background:#dcecff;border-color:#2563eb;box-shadow:0 0 0 4px #2563eb22}.dropzone-label{font-size:16px;font-weight:800;color:#315577;line-height:1.3}.dropzone-sub{font-size:12.5px;color:#627c98}.image-box input[type=file]{width:100%;font-size:12px;max-width:100%;cursor:pointer}.image-preview{width:100%;height:100%;min-height:0;object-fit:contain;border-radius:8px;background:#fff;display:none}.image-frame-content{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}.image-box.has-image .dropzone-label,.image-box.has-image .dropzone-sub,.image-box.has-image input[type=file]{display:none}.image-box.has-image{padding:5px}.image-box.has-image .image-preview{display:block}.image-box .clear-image{flex-shrink:0}
+.gemini-box{display:flex;flex-direction:column;gap:7px;flex:1;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;padding:8px}
+.gemini-prompt,.memo-area{width:100%;flex:1;border:1px solid #cbd5e1;border-radius:7px;padding:8px;font-size:14.5px;line-height:1.42;font-family:'Malgun Gothic',Arial,sans-serif;resize:none;background:#fff;color:#1e293b}
+.memo-area{background:#fffef5;border-color:#fde68a}
+.badge{display:inline-block;padding:1.5px 5px;border-radius:5px;font-size:13px;font-weight:800}
+.b-ok{background:#dcfce7;color:#166534}.b-warn{background:#fef3c7;color:#92400e}.b-high{background:#fee2e2;color:#991b1b}.b-panic{background:#dc2626;color:#fff}
+@media print{body{background:white;padding:4px}.frame,.recommend,.monbox,.guardbox,.panicbox{box-shadow:none;animation:none}.k1-link,.sync-pill{display:none}}
+</style></head><body>
+<div class="topbar">
+  <h1>
+    💧 빠른 탈수 · 수액 · 임계 임상 평가 C1
+    <span style="font-size:15.5px;font-weight:600;color:#475569">| 이미지 · 입력(쇼크/임계) · 오스몰/견제 · 제미나이 · 메모저장 · 수액모니터링</span>
+    <span id="c1-sync-pill" class="sync-pill">🔗 K1 수정수치 반영됨</span>
+  </h1>
+  <a href="k1.html" class="k1-link" onclick="goToK1(event)" title="응급 중증도 및 위험성 평가 대시보드(K1)로 이동">🚨 위험성 평가 (K1 바로가기) ➔</a>
+</div>
+<div class="layout">
 
-  /* 16:9 단일 뷰포트(100vh) 꽉 채움 컨테이너 */
-  .dashboard {
-    width: 100vw;
-    height: 100vh;
-    background: #fff;
-    padding: 6px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    overflow: hidden;
-  }
-
-  /* 상단 헤더 & 환자 기본 정보 */
-  .top-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 2px solid #0f172a;
-    padding-bottom: 5px;
-    flex-shrink: 0;
-    gap: 8px;
-  }
-  .top-title { font-size: 1.02rem; font-weight: 900; color: #0f172a; white-space: nowrap; }
-  .sync-badge {
-    display: none;
-    font-size: 0.72rem;
-    font-weight: 800;
-    background: #dbeafe;
-    color: #1e40af;
-    padding: 2px 7px;
-    border-radius: 999px;
-    margin-left: 6px;
-    vertical-align: middle;
-  }
-  .patient-strip {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: #f1f5f9;
-    padding: 3px 8px;
-    border-radius: 5px;
-    border: 1px solid #cbd5e1;
-    flex-wrap: nowrap;
-  }
-  .p-field { display: flex; align-items: center; gap: 3px; font-size: 0.76rem; font-weight: 800; white-space: nowrap; }
-  .p-field input, .p-field select {
-    padding: 2px 5px;
-    border: 1px solid #94a3b8;
-    border-radius: 4px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    background: #fff;
-  }
-  .wt-highlight { border: 2px solid #dc2626 !important; background: #fef2f2 !important; color: #991b1b; width: 62px; text-align: right; }
-
-  /* 스핀 버튼 숨김 */
-  input[type="number"]::-webkit-inner-spin-button,
-  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-  input[type="number"] { -moz-appearance: textfield; }
-
-  /* 3-Frame 16:9 Grid */
-  .three-frames {
-    flex: 1;
-    min-height: 0;
-    display: grid;
-    grid-template-columns: minmax(320px, 1.02fr) minmax(380px, 1.18fr) minmax(560px, 1.8fr);
-    gap: 8px;
-    align-items: stretch;
-  }
-  @media (max-width: 1150px) {
-    html, body { overflow: auto; height: auto; }
-    .dashboard { height: auto; overflow: visible; }
-    .three-frames { grid-template-columns: 1fr; }
-  }
-
-  .frame {
-    border: 2px solid var(--border);
-    border-radius: 7px;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    height: 100%;
-    overflow: hidden;
-  }
-  .frame-1 { background: var(--f1-bg); border-color: #7dd3fc; }
-  .frame-2 { background: var(--f2-bg); border-color: #fcd34d; }
-  .frame-3 { background: var(--f3-bg); border-color: #f9a8d4; }
-
-  .frame-head {
-    padding: 4px 10px;
-    color: #fff;
-    font-weight: 800;
-    font-size: 0.84rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-shrink: 0;
-    white-space: nowrap;
-  }
-  .frame-1 .frame-head { background: var(--f1-head); }
-  .frame-2 .frame-head { background: var(--f2-head); }
-  .frame-3 .frame-head { background: var(--f3-head); }
-
-  .frame-body {
-    padding: 6px 8px;
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    overflow-y: auto;
-  }
-
-  /* Frame 1: 입력 테이블 */
-  .sub-label { font-size: 0.72rem; font-weight: 800; color: #0369a1; background: #e0f2fe; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; }
-  .in-table { width: 100%; border-collapse: collapse; background: #fff; font-size: 0.75rem; }
-  .in-table th, .in-table td { border: 1px solid #cbd5e1; padding: 2px 5px; height: 22px; }
-  .in-table th { background: #f8fafc; font-weight: 800; text-align: center; color: #334155; font-size: 0.72rem; }
-  .lab-priority td { background: #dbeafe; color: #1e3a8a; font-weight: 900; font-size: 0.7rem; padding: 2px 6px; border-top: 1.5px solid #93c5fd; }
-  .in-num {
-    width: 62px;
-    padding: 1px 4px;
-    border: 1.5px solid #94a3b8;
-    border-radius: 3px;
-    font-size: 0.76rem;
-    font-weight: 800;
-    text-align: right;
-    background: #fff;
-  }
-  .in-num:focus { outline: none; border-color: #0284c7; background: #f0f9ff; }
-  .in-num.synced-field { border-color: #2563eb; background: #eff6ff; }
-  .in-sel {
-    width: 100%;
-    padding: 1px 3px;
-    border: 1.5px solid #94a3b8;
-    border-radius: 3px;
-    font-size: 0.73rem;
-    font-weight: 700;
-    background: #fff;
-  }
-  .st-pill {
-    display: inline-block;
-    padding: 1px 4px;
-    border-radius: 3px;
-    font-size: 0.67rem;
-    font-weight: 800;
-    text-align: center;
-    min-width: 50px;
-  }
-  .st-none { background: #f1f5f9; color: #94a3b8; }
-  .st-0 { background: #dcfce7; color: #166534; }
-  .st-1 { background: #fef9c3; color: #854d0e; }
-  .st-2 { background: #ffedd5; color: #9a3412; }
-  .st-3 { background: #fee2e2; color: #991b1b; }
-
-  /* Frame 2: 결과 판독 & 위험구간 사전설정 & 위험도 평가 */
-  .risk-hero {
-    background: #fff;
-    border: 2px solid #cbd5e1;
-    border-radius: 6px;
-    padding: 6px 8px;
-    flex-shrink: 0;
-  }
-  .risk-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 4px; }
-  .risk-score-txt { font-size: 0.88rem; font-weight: 900; }
-  .risk-score-txt span { font-size: 1.15rem; color: #b45309; }
-  .risk-badge { padding: 3px 8px; border-radius: 999px; font-weight: 800; font-size: 0.75rem; white-space: nowrap; }
-  .progress-wrap { width: 100%; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; margin-bottom: 4px; }
-  .progress-bar { height: 100%; width: 0%; transition: width 0.25s, background 0.25s; }
-  .survival-txt { font-size: 0.74rem; font-weight: 800; color: #1e293b; }
-
-  .card-box { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 8px; }
-  .card-title { font-size: 0.76rem; font-weight: 800; color: #92400e; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
-
-  .thresh-table { width: 100%; border-collapse: collapse; font-size: 0.7rem; }
-  .thresh-table th, .thresh-table td { border: 1px solid #e2e8f0; padding: 2px 3px; text-align: center; }
-  .thresh-table th { background: #fef3c7; color: #78350f; font-weight: 800; }
-  .threshold-details { padding: 4px 8px; flex-shrink: 0; }
-  .threshold-summary { cursor: pointer; list-style: none; margin-bottom: 0; }
-  .threshold-summary::-webkit-details-marker { display: none; }
-  .summary-actions { display: flex; align-items: center; gap: 6px; }
-  .fold-hint { font-size: 0.68rem; color: #92400e; font-weight: 800; }
-  .threshold-details[open] .threshold-summary { margin-bottom: 5px; }
-  .threshold-note { font-size: 0.68rem; color: #475569; background: #fffbeb; padding: 3px 5px; border-radius: 4px; margin: 4px 0; }
-  .th-in { width: 42px; padding: 1px 2px; border: 1px solid #cbd5e1; border-radius: 3px; text-align: center; font-weight: 700; font-size: 0.7rem; }
-
-  .interp-box { flex: 1; min-height: 90px; display: flex; flex-direction: column; }
-  .interp-list { margin: 0; padding-left: 14px; font-size: 0.74rem; line-height: 1.32; font-weight: 600; color: #1e293b; overflow-y: auto; flex: 1; }
-  .interp-list li { margin-bottom: 2px; }
-  .crit-txt { color: #b91c1c; font-weight: 800; }
-
-  /* Frame 3: 1차 목표 설정 & 약물별 주사용량 계산 (역할별 컬러 코딩) */
-  .goal-box { background: #fff; border: 1.5px solid #f472b6; border-radius: 6px; padding: 5px 8px; flex-shrink: 0; }
-  .goal-textarea {
-    width: 100%;
-    border: 1px solid #fbcfe8;
-    border-radius: 4px;
-    padding: 4px 6px;
-    font-size: 0.74rem;
-    font-weight: 700;
-    color: #1e293b;
-    background: #fffdfd;
-    resize: none;
-    height: 50px;
-  }
-  .drug-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 5px 6px; }
-  .drug-table-scroll { flex: 1; min-height: 0; overflow-y: auto; }
-  .drug-table { width: 100%; border-collapse: collapse; background: #fff; font-size: 0.73rem; table-layout: fixed; }
-  .drug-table th, .drug-table td { border: 1px solid #e2e8f0; padding: 3px 5px; vertical-align: middle; }
-  .drug-table th { font-weight: 900; text-align: center; font-size: 0.72rem; position: sticky; top: 0; z-index: 1; }
-  .drug-table td:last-child { font-size: 0.7rem; line-height: 1.24; word-break: keep-all; color: #334155; }
-  .drug-active { background: #fefce8 !important; }
-
-  .th-drug { background: #e0e7ff !important; color: #1e1b4b !important; }
-  .th-dose { background: #fef3c7 !important; color: #78350f !important; }
-  .th-inj  { background: #d1fae5 !important; color: #064e3b !important; }
-  .th-ind  { background: #fce7f3 !important; color: #831843 !important; }
-
-  .drug-name-txt { font-weight: 900; color: #1e1b4b; font-size: 0.76rem; }
-  .conc-row { display: flex; align-items: center; gap: 3px; margin-top: 2px; }
-  .conc-badge { font-size: 0.63rem; font-weight: 800; color: #1d4ed8; background: #dbeafe; padding: 1px 4px; border-radius: 3px; }
-  .conc-in {
-    width: 48px;
-    padding: 1px 3px;
-    border: 1.5px solid #60a5fa;
-    border-radius: 3px;
-    text-align: right;
-    font-weight: 800;
-    font-size: 0.72rem;
-    color: #1e40af;
-    background: #eff6ff;
-  }
-  .conc-in:focus { outline: none; border-color: #1d4ed8; background: #dbeafe; }
-  .conc-unit { font-size: 0.65rem; font-weight: 700; color: #1d4ed8; }
-
-  .dose-cell { background: #fffdf5; text-align: center; }
-  .dose-rate-in {
-    width: 48px;
-    padding: 2px 4px;
-    border: 1.5px solid #f59e0b;
-    border-radius: 3px;
-    text-align: right;
-    font-weight: 900;
-    font-size: 0.76rem;
-    color: #b45309;
-    background: #fffbeb;
-  }
-  .dose-rate-in:focus { outline: none; border-color: #d97706; background: #fef3c7; }
-  .dose-unit-txt { font-size: 0.66rem; font-weight: 800; color: #92400e; display: inline-block; margin-left: 2px; }
-
-  .inj-cell { background: #f4fbf8; text-align: center; }
-  .inj-vol-out {
-    width: 78px;
-    padding: 2px 5px;
-    border: 1.8px solid #10b981;
-    border-radius: 4px;
-    text-align: right;
-    font-weight: 900;
-    font-size: 0.8rem;
-    color: #047857;
-    background: #ecfdf5;
-  }
-  .inj-vol-out:focus { outline: none; border-color: #059669; background: #d1fae5; }
-
-  .legend-pills { display: flex; gap: 6px; align-items: center; font-size: 0.67rem; font-weight: 800; }
-  .lg-pill { padding: 1px 6px; border-radius: 4px; }
-
-  .btn-bar { display: flex; gap: 4px; }
-  button, .btn-link { padding: 3px 8px; border: none; border-radius: 4px; font-weight: 800; font-size: 0.73rem; cursor: pointer; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; }
-  .btn-c1 { background: #2563eb; color: #fff; }
-  .btn-sample { background: #0284c7; color: #fff; }
-  .btn-reset { background: #64748b; color: #fff; }
-  .btn-print { background: #0f172a; color: #fff; }
-
-  @media print {
-    @page { size: A3 landscape; margin: 5mm; }
-    html, body { height: auto; overflow: visible; background: #fff; }
-    .dashboard { height: auto; overflow: visible; padding: 0; }
-    .three-frames { overflow: visible; }
-    .frame, .frame-body, .drug-table-scroll, .interp-list { overflow: visible !important; height: auto !important; }
-    .btn-bar { display: none; }
-  }
-</style>
-</head>
-<body>
-<div class="dashboard">
-  <!-- 상단 바 -->
-  <div class="top-bar">
-    <div class="top-title">
-      23시 하단오거리 동물병원 · 응급 중증도 평가 및 약물 교정 대시보드
-      <span class="sync-badge" id="sync-badge">🔗 C1 검사수치 연동됨</span>
+<!-- 1번 프레임: 검사 이미지 2단 분할 -->
+<section class="frame" id="imageFrame1">
+  <div class="framehead">🖼️ 검사 이미지 (2단)</div>
+  <div class="image-frame-content">
+    <div class="image-box" id="dropZone1" onclick="if(event.target.tagName!=='BUTTON') document.getElementById('labImageFile1').click()">
+      <div class="dropzone-label">📂 검사 이미지 ①<br>상단 / 전반부</div>
+      <div class="dropzone-sub">드래그 또는 파일 선택</div>
+      <input id="labImageFile1" type="file" accept="image/*" onchange="loadLabImage(event,1)" onclick="event.stopPropagation()">
+      <img id="labImagePreview1" class="image-preview" alt="검사 이미지 상단">
+      <button type="button" class="btn secondary clear-image" style="padding:5px 10px;font-size:13px" onclick="event.stopPropagation();clearLabImage(1)">① 이미지 제거</button>
     </div>
-    <div class="patient-strip">
-      <div class="p-field">환자명: <input id="p-name" oninput="syncToSharedStorage()" placeholder="예: 초코" style="width:74px;" type="text"/></div>
-      <div class="p-field">축종: 
-        <select id="p-species" onchange="applySpeciesPreset(); syncToSharedStorage();">
-          <option value="dog">개 (Canine)</option>
-          <option value="cat">고양이 (Feline)</option>
-        </select>
-      </div>
-      <div class="p-field">체중(kg): <input class="wt-highlight" id="p-weight" oninput="onWeightInput()" step="0.1" type="number" value="5.0"/></div>
-      <div class="p-field">주증상: <input id="p-cc" placeholder="예: 요도폐색/쇼크" style="width:120px;" type="text"/></div>
-      <div class="btn-bar">
-        <a class="btn-link btn-c1" href="c1.html" onclick="goBackToC1(event)">💧 C1 수액평가</a>
-        <button class="btn-sample" onclick="loadSampleCase()" type="button">응급 예시값</button>
-        <button class="btn-reset" onclick="resetAll()" type="button">초기화</button>
-        <button class="btn-print" onclick="window.print()" type="button">인쇄 / PDF</button>
-        <button class="btn-print" data-html2canvas-ignore="true" onclick="saveDashboardImage()" type="button">이미지 저장</button>
+    <div class="image-box" id="dropZone2" onclick="if(event.target.tagName!=='BUTTON') document.getElementById('labImageFile2').click()">
+      <div class="dropzone-label">📂 검사 이미지 ②<br>하단 / 후반부</div>
+      <div class="dropzone-sub">드래그 또는 파일 선택</div>
+      <input id="labImageFile2" type="file" accept="image/*" onchange="loadLabImage(event,2)" onclick="event.stopPropagation()">
+      <img id="labImagePreview2" class="image-preview" alt="검사 이미지 하단">
+      <button type="button" class="btn secondary clear-image" style="padding:5px 10px;font-size:13px" onclick="event.stopPropagation();clearLabImage(2)">② 이미지 제거</button>
+    </div>
+  </div>
+</section>
+
+<!-- 2번 프레임: 검사 입력 -->
+<section class="frame" id="inputFrame">
+  <div class="framehead">① 검사 · 바이탈 입력</div>
+  <div class="input-groups">
+    <div class="input-group patientgrp"><div class="gtitle">환자</div><div class="fields patient">
+      <div class="field"><label>이름</label><input id="name" placeholder="환자명"></div>
+      <div class="field"><label>종</label><select id="species"><option>개</option><option>고양이</option><option>토끼</option><option>기니피그</option><option>햄스터</option><option>데구</option><option>친칠라</option><option>페럿</option><option>앵무새</option><option>파충류</option><option>기타</option></select></div>
+      <div class="field"><label>체중 kg</label><input id="wt" type="number" step="0.001" placeholder="kg"></div>
+      <div class="field"><label>연령군</label><select id="ageGroup"><option value="adult">성체</option><option value="senior">노령(7세↑)</option><option value="young">어림(1세↓)</option></select></div>
+    </div></div>
+
+    <div class="input-group vitalgrp"><div class="gtitle">쇼크/산</div><div class="fields vital">
+      <div class="field"><label>HR (회/분)</label><input id="hr" type="number" step="1" placeholder="심박수"></div>
+      <div class="field"><label>SBP (mmHg)</label><input id="sbp" type="number" step="1" placeholder="수축기압"></div>
+      <div class="field"><label>Lactate</label><input id="lactate" type="number" step="0.1" placeholder="mmol/L"></div>
+      <div class="field"><label>혈액 pH</label><input id="ph" type="number" step="0.01" placeholder="7.35~7.45"></div>
+    </div></div>
+
+    <div class="input-group electrogrp"><div class="gtitle">전해질</div><div class="fields electro">
+      <div class="field"><label>Na mEq/L</label><input id="na" type="number" step="0.1" placeholder="140~150"></div>
+      <div class="field"><label>K mEq/L</label><input id="k" type="number" step="0.1" placeholder="3.5~5.5"></div>
+    </div></div>
+
+    <div class="input-group hctgrp"><div class="gtitle">혈구</div><div class="fields hct">
+      <div class="field"><label>HCT %</label><input id="hct" type="number" step="0.1" placeholder="개37-55/묘30-45"></div>
+      <div class="field"><label>Hb g/dL</label><input id="hb" type="number" step="0.1" placeholder="12~18"></div>
+    </div></div>
+
+    <div class="input-group chemgrp"><div class="gtitle">생화학</div><div class="fields chem">
+      <div class="field"><label>Glucose</label><input id="glu" type="number" step="0.1" placeholder="mg/dL"></div>
+      <div class="field"><label>BUN</label><input id="bun" type="number" step="0.1" placeholder="mg/dL"></div>
+      <div class="field"><label>Creat</label><input id="cre" type="number" step="0.01" placeholder="mg/dL"></div>
+      <div class="field"><label>TP</label><input id="tp" type="number" step="0.01" placeholder="g/dL"></div>
+      <div class="field"><label>Albumin</label><input id="alb" type="number" step="0.01" placeholder="g/dL"></div>
+    </div></div>
+
+    <div class="input-group flaggrp"><div class="gtitle">임상소견</div>
+      <div class="chk-wrap">
+        <label><input type="checkbox" id="chkDiarrhea">만성설사/체중감소(PLE)</label>
+        <label><input type="checkbox" id="chkCardiac">심잡음/심장병력</label>
+        <label><input type="checkbox" id="chkShock">점막창백·건조/CRT지연</label>
       </div>
     </div>
   </div>
-
-  <!-- 3개 메인 프레임 -->
-  <div class="three-frames">
-    <!-- ==================== 프레임 1: 계산 입력 영역 ==================== -->
-    <div class="frame frame-1">
-      <div class="frame-head">
-        <span>[프레임 1] 신체검진 및 혈액·전해질 입력</span>
-        <span style="font-size:0.7rem; font-weight:600;">입력 즉시 우측 연동</span>
-      </div>
-      <div class="frame-body">
-        <div class="sub-label">1-A. 신체검진 및 생체활력징후 (Vital Signs)</div>
-        <table class="in-table">
-          <thead>
-            <tr>
-              <th style="width:23%;">지표</th>
-              <th style="width:49%;">측정값 / 상태 선택</th>
-              <th style="width:15%;">판정</th>
-              <th style="width:13%;">점수</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>의식 상태</strong></td>
-              <td>
-                <select class="in-sel" id="in-ment" onchange="recalcAll()">
-                  <option value="0">명료함 (Alert)</option>
-                  <option value="1">경미한 침울 (Depressed)</option>
-                  <option value="2">혼미 (Stupor - 통증만 반응)</option>
-                  <option value="3">혼수 (Coma) / 지속적 발작</option>
-                </select>
-              </td>
-              <td style="text-align:center;"><span class="st-pill st-0" id="st-ment">정상</span></td>
-              <td id="sc-ment" style="text-align:center; font-weight:800;">0점</td>
-            </tr>
-            <tr>
-              <td><strong>호흡 상태</strong></td>
-              <td>
-                <select class="in-sel" id="in-resp" onchange="recalcAll()">
-                  <option value="0">정상 호흡수·양상</option>
-                  <option value="1">경미한 빈호흡 (노력 없음)</option>
-                  <option value="2">뚜렷한 호흡곤란 / 복식·개구호흡</option>
-                  <option value="3">극심한 호흡부전 / 청색증 / 헐떡임</option>
-                </select>
-              </td>
-              <td style="text-align:center;"><span class="st-pill st-0" id="st-resp">정상</span></td>
-              <td id="sc-resp" style="text-align:center; font-weight:800;">0점</td>
-            </tr>
-            <tr>
-              <td><strong>점막 / CRT</strong></td>
-              <td>
-                <select class="in-sel" id="in-mm" onchange="recalcAll()">
-                  <option value="0">선홍색 (Pink), CRT 1~2초</option>
-                  <option value="1">충혈(Brick red) / 창백기미</option>
-                  <option value="2">창백(Pale) / 점상출혈, CRT 2~3초</option>
-                  <option value="3">백색/청색/진흙색, CRT &gt;3초</option>
-                </select>
-              </td>
-              <td style="text-align:center;"><span class="st-pill st-0" id="st-mm">정상</span></td>
-              <td id="sc-mm" style="text-align:center; font-weight:800;">0점</td>
-            </tr>
-            <tr>
-              <td><strong>출혈 / 외상</strong></td>
-              <td>
-                <select class="in-sel" id="in-trauma" onchange="recalcAll()">
-                  <option value="0">출혈 없음 / 탈수 &lt;5%</option>
-                  <option value="1">경미 출혈(지혈됨) / 탈수 5~7%</option>
-                  <option value="2">지속 출혈 / 탈수 8~10% / 개방골절</option>
-                  <option value="3">대량 출혈 / 탈수 &gt;10% / 흉복강관통</option>
-                </select>
-              </td>
-              <td style="text-align:center;"><span class="st-pill st-0" id="st-trauma">정상</span></td>
-              <td id="sc-trauma" style="text-align:center; font-weight:800;">0점</td>
-            </tr>
-            <tr>
-              <td><strong>심박수 (HR)</strong></td>
-              <td><input class="in-num" id="in-hr" oninput="recalcAll()" placeholder="회/분" type="number"/> <span style="font-size:0.7rem;">회/분</span></td>
-              <td style="text-align:center;"><span class="st-pill st-none" id="st-hr">미입력</span></td>
-              <td id="sc-hr" style="text-align:center; font-weight:800;">-</td>
-            </tr>
-            <tr>
-              <td><strong>직장 체온</strong></td>
-              <td><input class="in-num" id="in-temp" oninput="recalcAll()" placeholder="℃" step="0.1" type="number"/> <span style="font-size:0.7rem;">℃</span></td>
-              <td style="text-align:center;"><span class="st-pill st-none" id="st-temp">미입력</span></td>
-              <td id="sc-temp" style="text-align:center; font-weight:800;">-</td>
-            </tr>
-            <tr>
-              <td><strong>수축기 혈압</strong></td>
-              <td><input class="in-num" id="in-sbp" oninput="recalcAll()" placeholder="mmHg" type="number"/> <span style="font-size:0.7rem;">mmHg</span></td>
-              <td style="text-align:center;"><span class="st-pill st-none" id="st-sbp">미입력</span></td>
-              <td id="sc-sbp" style="text-align:center; font-weight:800;">-</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div class="sub-label">1-B. 응급 혈액·전해질·생화학 수치 입력 (Lab Values)</div>
-        <table class="in-table">
-          <thead>
-            <tr>
-              <th style="width:23%;">혈액 항목</th>
-              <th style="width:49%;">검사 결과 수치</th>
-              <th style="width:15%;">판정</th>
-              <th style="width:13%;">점수</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="lab-priority"><td colspan="4">🔴 P1 · 즉시 생명위협 / 즉시 교정 판단</td></tr>
-            <tr>
-              <td><strong>K⁺ (칼륨)</strong></td>
-              <td><input class="in-num" id="in-k" oninput="recalcAll()" placeholder="mEq/L" step="0.1" type="number"/> <span style="font-size:0.7rem;">mEq/L</span></td>
-              <td style="text-align:center;"><span class="st-pill st-none" id="st-k">미입력</span></td>
-              <td id="sc-k" style="text-align:center; font-weight:800;">-</td>
-            </tr>
-            <tr>
-              <td><strong>Glucose</strong></td>
-              <td><input class="in-num" id="in-glu" oninput="recalcAll()" placeholder="mg/dL" step="1" type="number"/> <span style="font-size:0.7rem;">mg/dL</span></td>
-              <td style="text-align:center;"><span class="st-pill st-none" id="st-glu">미입력</span></td>
-              <td id="sc-glu" style="text-align:center; font-weight:800;">-</td>
-            </tr>
-            <tr>
-              <td><strong>혈액 pH</strong></td>
-              <td><input class="in-num" id="in-ph" oninput="recalcAll()" placeholder="7.40" step="0.01" type="number"/> <span style="font-size:0.7rem;">(가스)</span></td>
-              <td style="text-align:center;"><span class="st-pill st-none" id="st-ph">미입력</span></td>
-              <td id="sc-ph" style="text-align:center; font-weight:800;">-</td>
-            </tr>
-            <tr>
-              <td><strong>HCO₃⁻ / TCO₂</strong></td>
-              <td><input class="in-num" id="in-hco3" oninput="recalcAll()" placeholder="HCO₃" step="0.1" style="width:52px;" type="number"/> <input class="in-num" id="in-tco2" oninput="recalcAll()" placeholder="TCO₂" step="0.1" style="width:52px;" type="number"/></td>
-              <td style="text-align:center;"><span class="st-pill st-none" id="st-hco3">-</span> <span class="st-pill st-none" id="st-tco2">-</span></td>
-              <td style="text-align:center; font-weight:800; font-size:0.68rem;"><span id="sc-hco3">-</span>/<span id="sc-tco2">-</span></td>
-            </tr>
-            <tr>
-              <td><strong>BE / pCO₂</strong></td>
-              <td><input class="in-num" id="in-be" oninput="recalcAll()" placeholder="BE" step="0.1" style="width:52px;" type="number"/> <input class="in-num" id="in-pco2" oninput="recalcAll()" placeholder="pCO₂" step="0.1" style="width:52px;" type="number"/></td>
-              <td style="text-align:center;"><span class="st-pill st-none" id="st-be">-</span> <span class="st-pill st-none" id="st-pco2">-</span></td>
-              <td style="text-align:center; font-weight:800; font-size:0.68rem;"><span id="sc-be">-</span>/<span id="sc-pco2">-</span></td>
-            </tr>
-            <tr>
-              <td><strong>Lactate</strong></td>
-              <td><input class="in-num" id="in-lac" oninput="recalcAll()" placeholder="mmol/L" step="0.1" type="number"/> <span style="font-size:0.7rem;">mmol/L</span></td>
-              <td style="text-align:center;"><span class="st-pill st-none" id="st-lac">미입력</span></td>
-              <td id="sc-lac" style="text-align:center; font-weight:800;">-</td>
-            </tr>
-            <tr>
-              <td><strong>iCa / SpO₂</strong></td>
-              <td><input class="in-num" id="in-ica" oninput="recalcAll()" placeholder="iCa" step="0.01" style="width:52px;" type="number"/> <input class="in-num" id="in-spo2" oninput="recalcAll()" placeholder="SpO₂%" step="1" style="width:52px;" type="number"/></td>
-              <td style="text-align:center;"><span class="st-pill st-none" id="st-ica">-</span> <span class="st-pill st-none" id="st-spo2">-</span></td>
-              <td style="text-align:center; font-weight:800; font-size:0.68rem;"><span id="sc-ica">-</span>/<span id="sc-spo2">-</span></td>
-            </tr>
-
-            <tr class="lab-priority"><td colspan="4">🟠 P2 · 쇼크·순환 / 주요 전해질 및 산소화</td></tr>
-            <tr>
-              <td><strong>Na⁺ / Cl⁻</strong></td>
-              <td><input class="in-num" id="in-na" oninput="recalcAll()" placeholder="Na" step="1" style="width:52px;" type="number"/> <input class="in-num" id="in-cl" oninput="recalcAll()" placeholder="Cl" step="1" style="width:52px;" type="number"/></td>
-              <td style="text-align:center;"><span class="st-pill st-none" id="st-na">-</span> <span class="st-pill st-none" id="st-cl">-</span></td>
-              <td style="text-align:center; font-weight:800; font-size:0.68rem;"><span id="sc-na">-</span>/<span id="sc-cl">-</span></td>
-            </tr>
-            <tr>
-              <td><strong>HCT</strong></td>
-              <td><input class="in-num" id="in-hct" oninput="recalcAll()" placeholder="%" step="0.1" type="number"/> <span style="font-size:0.7rem;">%</span></td>
-              <td style="text-align:center;"><span class="st-pill st-none" id="st-hct">미입력</span></td>
-              <td id="sc-hct" style="text-align:center; font-weight:800;">-</td>
-            </tr>
-            <tr>
-              <td><strong>TP (총단백)</strong></td>
-              <td><input class="in-num" id="in-tp" oninput="recalcAll()" placeholder="g/dL" step="0.1" type="number"/> <span style="font-size:0.7rem;">g/dL</span></td>
-              <td style="text-align:center;"><span class="st-pill st-none" id="st-tp">미입력</span></td>
-              <td id="sc-tp" style="text-align:center; font-weight:800;">-</td>
-            </tr>
-            <tr>
-              <td><strong>BUN</strong></td>
-              <td><input class="in-num" id="in-bun" oninput="recalcAll()" placeholder="mg/dL" step="1" type="number"/> <span style="font-size:0.7rem;">mg/dL</span></td>
-              <td style="text-align:center;"><span class="st-pill st-none" id="st-bun">미입력</span></td>
-              <td id="sc-bun" style="text-align:center; font-weight:800;">-</td>
-            </tr>
-            <tr>
-              <td><strong>Creatinine</strong></td>
-              <td><input class="in-num" id="in-crea" oninput="recalcAll()" placeholder="mg/dL" step="0.1" type="number"/> <span style="font-size:0.7rem;">mg/dL</span></td>
-              <td style="text-align:center;"><span class="st-pill st-none" id="st-crea">미입력</span></td>
-              <td id="sc-crea" style="text-align:center; font-weight:800;">-</td>
-            </tr>
-
-            <tr class="lab-priority"><td colspan="4">🟡 P3 · 장기손상 / 대사·심장 보조지표</td></tr>
-            <tr>
-              <td><strong>ALB (알부민)</strong></td>
-              <td><input class="in-num" id="in-alb" oninput="recalcAll()" placeholder="g/dL" step="0.1" type="number"/> <span style="font-size:0.7rem;">g/dL</span></td>
-              <td style="text-align:center;"><span class="st-pill st-none" id="st-alb">미입력</span></td>
-              <td id="sc-alb" style="text-align:center; font-weight:800;">-</td>
-            </tr>
-            <tr>
-              <td><strong>Phosphorus</strong></td>
-              <td><input class="in-num" id="in-phos" oninput="recalcAll()" placeholder="mg/dL" step="0.1" type="number"/> <span style="font-size:0.7rem;">mg/dL</span></td>
-              <td style="text-align:center;"><span class="st-pill st-none" id="st-phos">미입력</span></td>
-              <td id="sc-phos" style="text-align:center; font-weight:800;">-</td>
-            </tr>
-            <tr>
-              <td><strong>CK / LDH</strong></td>
-              <td><input class="in-num" id="in-ck" oninput="recalcAll()" placeholder="CK" step="10" style="width:52px;" type="number"/> <input class="in-num" id="in-ldh" oninput="recalcAll()" placeholder="LDH" step="10" style="width:52px;" type="number"/></td>
-              <td style="text-align:center;"><span class="st-pill st-none" id="st-ck">-</span> <span class="st-pill st-none" id="st-ldh">-</span></td>
-              <td style="text-align:center; font-weight:800; font-size:0.68rem;"><span id="sc-ck">-</span>/<span id="sc-ldh">-</span></td>
-            </tr>
-            <tr>
-              <td><strong>BNP</strong></td>
-              <td>
-                <input class="in-num" id="in-bnp" oninput="recalcAll()" placeholder="수치" step="1" style="width:48px;" type="number"/>
-                <input id="in-bnp-unit" style="width:44px;font-size:0.68rem;padding:1px 2px;" type="text" value="pg/mL"/>
-                <select id="bnp-type" onchange="recalcAll()" style="font-size:0.68rem;padding:1px;">
-                  <option value="BNP">BNP</option>
-                  <option value="NTproBNP">NT-proBNP</option>
-                </select>
-              </td>
-              <td style="text-align:center;"><span class="st-pill st-none" id="st-bnp">미입력</span></td>
-              <td id="sc-bnp" style="text-align:center; font-weight:800; font-size:0.68rem;">참고</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ==================== 프레임 2: 결과판독, 위험구간 사전설정 및 위험도 평가 ==================== -->
-    <div class="frame frame-2">
-      <div class="frame-head">
-        <span>[프레임 2] 결과 판독 · 기준치 설정 · 위험도 평가</span>
-        <span style="font-size:0.7rem; font-weight:600;">기준치 수정 시 즉시 반영</span>
-      </div>
-      <div class="frame-body">
-        <!-- 2-1. 종합 위험도 평가 게이지 -->
-        <div class="risk-hero" id="risk-hero-box">
-          <div class="risk-top">
-            <div class="risk-score-txt">이상소견 점수: <span id="tot-score">0</span> / <span id="max-score">12</span>점 (<span id="risk-pct">0</span>%)</div>
-            <div class="risk-badge" id="risk-badge" style="background:#dcfce7; color:#166534;">1단계: 안정 (Low Risk)</div>
-          </div>
-          <div class="progress-wrap">
-            <div class="progress-bar" id="risk-bar" style="width:0%; background:#16a34a;"></div>
-          </div>
-          <div class="survival-txt" id="survival-txt">주의: 비검증 참고지표입니다. 개별 응급징후가 점수보다 우선합니다.</div>
-        </div>
-
-        <!-- 2-2. 위험구간 사전설정 (접이식) -->
-        <details class="card-box threshold-details">
-          <summary class="card-title threshold-summary">
-            <span>⚙️ 위험구간 사전설정 / 참고 기준치</span>
-            <span class="summary-actions">
-              <button onclick="event.preventDefault(); applySpeciesPreset()" style="background:#f59e0b; color:#fff; padding:1px 6px; font-size:0.68rem;" type="button">기본값 복원</button>
-              <span class="fold-hint">펼치기 ▾</span>
-            </span>
-          </summary>
-          <div class="threshold-note">개·고양이 성체 대략적 참고값입니다. 장비/종/연령에 맞춰 수정하세요.</div>
-          <table class="thresh-table">
-            <thead>
-              <tr>
-                <th>항목</th>
-                <th>위독(하한)</th>
-                <th>정상 하한</th>
-                <th>정상 상한</th>
-                <th>위독(상한)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>HR</strong></td>
-                <td><input class="th-in" id="th-hr-cmin" oninput="recalcAll()" type="number" value="60"/></td>
-                <td><input class="th-in" id="th-hr-nmin" oninput="recalcAll()" type="number" value="70"/></td>
-                <td><input class="th-in" id="th-hr-nmax" oninput="recalcAll()" type="number" value="140"/></td>
-                <td><input class="th-in" id="th-hr-cmax" oninput="recalcAll()" type="number" value="200"/></td>
-              </tr>
-              <tr>
-                <td><strong>Temp</strong></td>
-                <td><input class="th-in" id="th-temp-cmin" oninput="recalcAll()" step="0.1" type="number" value="36.0"/></td>
-                <td><input class="th-in" id="th-temp-nmin" oninput="recalcAll()" step="0.1" type="number" value="37.8"/></td>
-                <td><input class="th-in" id="th-temp-nmax" oninput="recalcAll()" step="0.1" type="number" value="39.2"/></td>
-                <td><input class="th-in" id="th-temp-cmax" oninput="recalcAll()" step="0.1" type="number" value="40.8"/></td>
-              </tr>
-              <tr>
-                <td><strong>SBP</strong></td>
-                <td><input class="th-in" id="th-sbp-cmin" oninput="recalcAll()" type="number" value="75"/></td>
-                <td><input class="th-in" id="th-sbp-nmin" oninput="recalcAll()" type="number" value="100"/></td>
-                <td><input class="th-in" id="th-sbp-nmax" oninput="recalcAll()" type="number" value="160"/></td>
-                <td><input class="th-in" id="th-sbp-cmax" oninput="recalcAll()" type="number" value="200"/></td>
-              </tr>
-              <tr>
-                <td><strong>K⁺</strong></td>
-                <td><input class="th-in" id="th-k-cmin" oninput="recalcAll()" step="0.1" type="number" value="2.5"/></td>
-                <td><input class="th-in" id="th-k-nmin" oninput="recalcAll()" step="0.1" type="number" value="3.6"/></td>
-                <td><input class="th-in" id="th-k-nmax" oninput="recalcAll()" step="0.1" type="number" value="5.4"/></td>
-                <td><input class="th-in" id="th-k-cmax" oninput="recalcAll()" step="0.1" type="number" value="7.0"/></td>
-              </tr>
-              <tr>
-                <td><strong>HCT</strong></td>
-                <td><input class="th-in" id="th-hct-cmin" oninput="recalcAll()" type="number" value="20"/></td>
-                <td><input class="th-in" id="th-hct-nmin" oninput="recalcAll()" type="number" value="37"/></td>
-                <td><input class="th-in" id="th-hct-nmax" oninput="recalcAll()" type="number" value="55"/></td>
-                <td><input class="th-in" id="th-hct-cmax" oninput="recalcAll()" type="number" value="65"/></td>
-              </tr>
-              <tr>
-                <td><strong>TP</strong></td>
-                <td><input class="th-in" id="th-tp-cmin" oninput="recalcAll()" step="0.1" type="number" value="3.5"/></td>
-                <td><input class="th-in" id="th-tp-nmin" oninput="recalcAll()" step="0.1" type="number" value="5.4"/></td>
-                <td><input class="th-in" id="th-tp-nmax" oninput="recalcAll()" step="0.1" type="number" value="7.8"/></td>
-                <td><input class="th-in" id="th-tp-cmax" oninput="recalcAll()" step="0.1" type="number" value="9.5"/></td>
-              </tr>
-              <tr>
-                <td><strong>ALB</strong></td>
-                <td><input class="th-in" id="th-alb-cmin" oninput="recalcAll()" step="0.1" type="number" value="1.5"/></td>
-                <td><input class="th-in" id="th-alb-nmin" oninput="recalcAll()" step="0.1" type="number" value="2.5"/></td>
-                <td><input class="th-in" id="th-alb-nmax" oninput="recalcAll()" step="0.1" type="number" value="4.0"/></td>
-                <td><input class="th-in" id="th-alb-cmax" oninput="recalcAll()" step="0.1" type="number" value="5.0"/></td>
-              </tr>
-              <tr>
-                <td><strong>BUN / Crea</strong></td>
-                <td>-</td>
-                <td><input class="th-in" id="th-bun-nmax" oninput="recalcAll()" type="number" value="30"/> / <input class="th-in" id="th-crea-nmax" oninput="recalcAll()" step="0.1" type="number" value="1.6"/></td>
-                <td>-</td>
-                <td><input class="th-in" id="th-bun-cmax" oninput="recalcAll()" type="number" value="100"/> / <input class="th-in" id="th-crea-cmax" oninput="recalcAll()" step="0.1" type="number" value="4.5"/></td>
-              </tr>
-              <tr>
-                <td><strong>Phos</strong></td>
-                <td><input class="th-in" id="th-phos-cmin" oninput="recalcAll()" step="0.1" type="number" value="1.5"/></td>
-                <td><input class="th-in" id="th-phos-nmin" oninput="recalcAll()" step="0.1" type="number" value="2.5"/></td>
-                <td><input class="th-in" id="th-phos-nmax" oninput="recalcAll()" step="0.1" type="number" value="6.0"/></td>
-                <td><input class="th-in" id="th-phos-cmax" oninput="recalcAll()" step="0.1" type="number" value="10.0"/></td>
-              </tr>
-              <tr>
-                <td><strong>CK / LDH</strong></td>
-                <td>-</td>
-                <td><input class="th-in" id="th-ck-nmax" oninput="recalcAll()" type="number" value="300"/> / <input class="th-in" id="th-ldh-nmax" oninput="recalcAll()" type="number" value="400"/></td>
-                <td>-</td>
-                <td><input class="th-in" id="th-ck-cmax" oninput="recalcAll()" type="number" value="8000"/> / <input class="th-in" id="th-ldh-cmax" oninput="recalcAll()" type="number" value="2500"/></td>
-              </tr>
-              <tr>
-                <td><strong>pH / TCO₂</strong></td>
-                <td><input class="th-in" id="th-ph-cmin" oninput="recalcAll()" step="0.01" type="number" value="7.20"/> / <input class="th-in" id="th-tco2-cmin" oninput="recalcAll()" step="0.1" type="number" value="10"/></td>
-                <td><input class="th-in" id="th-ph-nmin" oninput="recalcAll()" step="0.01" type="number" value="7.30"/> / <input class="th-in" id="th-tco2-nmin" oninput="recalcAll()" step="0.1" type="number" value="18"/></td>
-                <td><input class="th-in" id="th-ph-nmax" oninput="recalcAll()" step="0.01" type="number" value="7.45"/> / <input class="th-in" id="th-tco2-nmax" oninput="recalcAll()" step="0.1" type="number" value="25"/></td>
-                <td><input class="th-in" id="th-ph-cmax" oninput="recalcAll()" step="0.01" type="number" value="7.60"/> / <input class="th-in" id="th-tco2-cmax" oninput="recalcAll()" step="0.1" type="number" value="35"/></td>
-              </tr>
-              <tr>
-                <td><strong>HCO₃/pCO₂/BE</strong></td>
-                <td><input class="th-in" id="th-hco3-cmin" oninput="recalcAll()" step="0.1" style="width:32px;" type="number" value="10"/> <input class="th-in" id="th-pco2-cmin" oninput="recalcAll()" step="0.1" style="width:32px;" type="number" value="20"/> <input class="th-in" id="th-be-cmin" oninput="recalcAll()" step="0.1" style="width:32px;" type="number" value="-15"/></td>
-                <td><input class="th-in" id="th-hco3-nmin" oninput="recalcAll()" step="0.1" style="width:32px;" type="number" value="18"/> <input class="th-in" id="th-pco2-nmin" oninput="recalcAll()" step="0.1" style="width:32px;" type="number" value="30"/> <input class="th-in" id="th-be-nmin" oninput="recalcAll()" step="0.1" style="width:32px;" type="number" value="-5"/></td>
-                <td><input class="th-in" id="th-hco3-nmax" oninput="recalcAll()" step="0.1" style="width:32px;" type="number" value="26"/> <input class="th-in" id="th-pco2-nmax" oninput="recalcAll()" step="0.1" style="width:32px;" type="number" value="45"/> <input class="th-in" id="th-be-nmax" oninput="recalcAll()" step="0.1" style="width:32px;" type="number" value="5"/></td>
-                <td><input class="th-in" id="th-hco3-cmax" oninput="recalcAll()" step="0.1" style="width:32px;" type="number" value="35"/> <input class="th-in" id="th-pco2-cmax" oninput="recalcAll()" step="0.1" style="width:32px;" type="number" value="70"/> <input class="th-in" id="th-be-cmax" oninput="recalcAll()" step="0.1" style="width:32px;" type="number" value="15"/></td>
-              </tr>
-              <tr>
-                <td><strong>Na / Cl / iCa</strong></td>
-                <td><input class="th-in" id="th-na-cmin" oninput="recalcAll()" style="width:34px;" type="number" value="120"/> <input class="th-in" id="th-cl-cmin" oninput="recalcAll()" style="width:32px;" type="number" value="80"/> <input class="th-in" id="th-ica-cmin" oninput="recalcAll()" step="0.01" style="width:36px;" type="number" value="0.75"/></td>
-                <td><input class="th-in" id="th-na-nmin" oninput="recalcAll()" style="width:34px;" type="number" value="140"/> <input class="th-in" id="th-cl-nmin" oninput="recalcAll()" style="width:32px;" type="number" value="105"/> <input class="th-in" id="th-ica-nmin" oninput="recalcAll()" step="0.01" style="width:36px;" type="number" value="1.10"/></td>
-                <td><input class="th-in" id="th-na-nmax" oninput="recalcAll()" style="width:34px;" type="number" value="155"/> <input class="th-in" id="th-cl-nmax" oninput="recalcAll()" style="width:32px;" type="number" value="120"/> <input class="th-in" id="th-ica-nmax" oninput="recalcAll()" step="0.01" style="width:36px;" type="number" value="1.35"/></td>
-                <td><input class="th-in" id="th-na-cmax" oninput="recalcAll()" style="width:34px;" type="number" value="175"/> <input class="th-in" id="th-cl-cmax" oninput="recalcAll()" style="width:32px;" type="number" value="140"/> <input class="th-in" id="th-ica-cmax" oninput="recalcAll()" step="0.01" style="width:36px;" type="number" value="1.65"/></td>
-              </tr>
-              <tr>
-                <td><strong>SpO₂</strong></td>
-                <td><input class="th-in" id="th-spo2-cmin" oninput="recalcAll()" type="number" value="85"/></td>
-                <td><input class="th-in" id="th-spo2-nmin" oninput="recalcAll()" type="number" value="95"/></td>
-                <td><input class="th-in" id="th-spo2-nmax" oninput="recalcAll()" type="number" value="100"/></td>
-                <td><input class="th-in" id="th-spo2-cmax" oninput="recalcAll()" type="number" value="100"/></td>
-              </tr>
-              <tr>
-                <td><strong>Lac / Glu</strong></td>
-                <td>Glu <input class="th-in" id="th-glu-cmin" oninput="recalcAll()" type="number" value="45"/></td>
-                <td>Glu <input class="th-in" id="th-glu-nmin" oninput="recalcAll()" type="number" value="70"/>~<input class="th-in" id="th-glu-nmax" oninput="recalcAll()" type="number" value="150"/></td>
-                <td>Lac &lt;<input class="th-in" id="th-lac-nmax" oninput="recalcAll()" step="0.1" type="number" value="2.5"/></td>
-                <td>Lac &gt;<input class="th-in" id="th-lac-cmax" oninput="recalcAll()" step="0.1" type="number" value="6.0"/></td>
-              </tr>
-            </tbody>
-          </table>
-        </details>
-
-        <!-- 2-3. 자동 결과 판독 및 임상 해석 -->
-        <div class="card-box interp-box">
-          <div class="card-title">📋 실시간 결과 판독 및 복합 패턴 분석</div>
-          <ul class="interp-list" id="interp-list">
-            <li>좌측 프레임에 수치를 입력하면 이상 항목과 복합 병태생리 패턴이 자동 판독됩니다.</li>
-          </ul>
-        </div>
-
-        <!-- 2-4. 임상 우선순위 및 Dobutamine CRI -->
-        <div class="card-box" id="clinical-workflow" style="border:1.5px solid #0f766e; flex: 1.1; min-height: 120px; display:flex; flex-direction:column;">
-          <div class="card-title" style="color:#0f766e;">🩺 임상 우선순위 · 검사 계획 · 최소 안정화</div>
-          <div id="workflow-alert" style="font-weight:900; color:#b91c1c; font-size:0.74rem; margin-bottom:3px;">수치 입력 후 즉시 위험 신호가 표시됩니다.</div>
-          <div style="overflow-y:auto; flex:1;">
-            <div style="font-size:0.72rem;font-weight:800;margin:2px 0;">▸ 우선 확인할 문제 / 추가 검사</div>
-            <ul class="interp-list" id="workflow-tests"><li>환자 상태와 입력값에 따라 검사 우선순위를 제안합니다.</li></ul>
-            <div style="font-size:0.72rem;font-weight:800;margin:3px 0 2px;">▸ 초기 안정화 · 재평가 계획</div>
-            <ul class="interp-list" id="workflow-stabilize"><li>ABC, 산소화, 관류, 체온, 혈당을 우선 평가하고 반응을 반복 확인합니다.</li></ul>
-          </div>
-
-          <!-- Dobutamine CRI preparation calculator -->
-          <div style="padding:4px 6px;background:#eff6ff;border:1px solid #93c5fd;border-radius:4px;margin-top:4px;flex-shrink:0;">
-            <div style="font-size:0.72rem;font-weight:900;color:#1d4ed8;margin-bottom:2px;">💉 Dobutamine CRI 조제 (5% Dextrose)</div>
-            <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:0.68rem;font-weight:700;margin-bottom:3px;">
-              <label>체중 <input id="dobu-weight" type="number" value="5" min="0.1" step="0.1" style="width:42px;padding:1px 2px;" oninput="calcDobutamineMix()">kg</label>
-              <label>목표 <input id="dobu-dose" type="number" value="5" min="0.1" step="0.1" style="width:40px;padding:1px 2px;" oninput="calcDobutamineMix()">mcg/kg/m</label>
-              <label>농도 <input id="dobu-stock" type="number" value="12.5" min="0.1" step="0.1" style="width:44px;padding:1px 2px;" oninput="calcDobutamineMix()">mg/mL</label>
-              <label>총량 <select id="dobu-final-volume" style="padding:1px;" onchange="calcDobutamineMix()"><option value="50">50mL</option><option value="100" selected>100mL</option><option value="250">250mL</option><option value="500">500mL</option></select></label>
-            </div>
-            <div id="dobu-mix-result" style="font-size:0.7rem;font-weight:900;color:#1e3a8a;background:#dbeafe;padding:3px 5px;border-radius:4px;">5 kg · 5 mcg/kg/min: 약물 12 mL (150 mg) + 5% Dex 88 mL → 100 mL (1 mL/hr)</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==================== 프레임 3: 1차 목표 설정 및 주사용량 산출 ==================== -->
-    <div class="frame frame-3">
-      <div class="frame-head">
-        <span>[프레임 3] 1차 교정 목표 및 응급약물 주사용량(mL) 산출</span>
-        <span style="font-size:0.7rem; font-weight:600;">좌측 결과값·체중 자동 연동</span>
-      </div>
-      <div class="frame-body">
-        <!-- 3-1. 1차 목표 설정 -->
-        <div class="goal-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
-            <span style="font-size:0.76rem; font-weight:800; color:#be185d;">🎯 1차 우선 교정 목표 (약물 선택 및 수치 타겟 · 직접 수정 가능)</span>
-            <button onclick="forceSyncGoals()" style="background:#be185d; color:#fff; padding:1px 6px; font-size:0.68rem;" type="button">목표 재동기화</button>
-          </div>
-          <textarea class="goal-textarea" id="primary-goal-text" placeholder="좌측 수치를 입력하면 1차 교정 약물과 목표 수치가 자동 작성됩니다."></textarea>
-        </div>
-
-        <!-- 3-2. 약물별 주사용량 계산 테이블 (약품명·농도 / 처방용량 / 주사용량 3색 구분) -->
-        <div class="card-box drug-wrap">
-          <div style="font-size:0.74rem; font-weight:800; color:#831843; margin-bottom:3px; display:flex; justify-content:space-between; align-items:center; flex-shrink:0;">
-            <div class="legend-pills">
-              <span class="lg-pill" style="background:#dbeafe; color:#1e40af;">■ 약품명 · 농도</span>
-              <span class="lg-pill" style="background:#fef3c7; color:#92400e;">■ 처방용량(/kg)</span>
-              <span class="lg-pill" style="background:#d1fae5; color:#065f46;">■ 주사용량(mL)</span>
-            </div>
-            <span style="font-size:0.68rem; color:#be185d;">노란줄 = 좌측 이상수치 추천</span>
-          </div>
-          <div class="drug-table-scroll">
-            <table class="drug-table">
-              <thead>
-                <tr>
-                  <th class="th-ind" style="width:24px;">선택</th>
-                  <th class="th-drug" style="width:25%;">응급 약품명 · 제품농도</th>
-                  <th class="th-dose" style="width:16%;">처방용량(/kg)</th>
-                  <th class="th-inj" style="width:14%;">주사용량</th>
-                  <th class="th-ind">1차 교정 적응증</th>
-                </tr>
-              </thead>
-              <tbody id="drug-tbody">
-                <tr id="dr-3nacl">
-                  <td style="text-align:center;"><input class="d-chk" type="checkbox"/></td>
-                  <td>
-                    <div class="drug-name-txt">3% NaCl (고장성)</div>
-                    <div class="conc-row"><span class="conc-badge">농도</span><input class="conc-in" id="conc-3nacl" oninput="calcDrugRow('3nacl')" step="0.01" type="number" value="1"/><span class="conc-unit" id="concunit-3nacl">mL/mL</span></div>
-                  </td>
-                  <td class="dose-cell"><input class="dose-rate-in" id="rate-3nacl" oninput="calcDrugRow('3nacl')" step="0.1" type="number" value="5.3"/><span class="dose-unit-txt">mL/kg</span></td>
-                  <td class="inj-cell"><input class="inj-vol-out" id="ml-3nacl" type="text"/></td>
-                  <td><strong>주의:</strong> 일반 탈수 교정 금지. 두부외상/뇌부종(15–20분 IV) 또는 증상성 저Na에서 개별 계획 하 투여 후 Na·삼투압 감시</td>
-                </tr>
-                <tr id="dr-fluid">
-                  <td style="text-align:center;"><input class="d-chk" type="checkbox"/></td>
-                  <td>
-                    <div class="drug-name-txt">등장성 정질액 <span style="font-size:0.64rem;font-weight:600;color:#475569;">(0.9% NaCl/LRS)</span></div>
-                    <div class="conc-row"><span class="conc-badge">농도</span><input class="conc-in" id="conc-fluid" oninput="calcDrugRow('fluid')" step="0.01" type="number" value="1"/><span class="conc-unit" id="concunit-fluid">mL/mL</span></div>
-                  </td>
-                  <td class="dose-cell"><input class="dose-rate-in" id="rate-fluid" oninput="calcDrugRow('fluid')" step="1" type="number" value="15"/><span class="dose-unit-txt">mL/kg</span></td>
-                  <td class="inj-cell"><input class="inj-vol-out" id="ml-fluid" type="text"/></td>
-                  <td>저혈압·탈수·혈액농축 볼루스 소생술 (투여 후 관류·청진 재평가)</td>
-                </tr>
-                <tr id="dr-cagluc">
-                  <td style="text-align:center;"><input class="d-chk" type="checkbox"/></td>
-                  <td>
-                    <div class="drug-name-txt">10% Ca-gluconate</div>
-                    <div class="conc-row"><span class="conc-badge">농도</span><input class="conc-in" id="conc-cagluc" oninput="calcDrugRow('cagluc')" step="0.01" type="number" value="100"/><span class="conc-unit" id="concunit-cagluc">mg/mL</span></div>
-                  </td>
-                  <td class="dose-cell"><input class="dose-rate-in" id="rate-cagluc" oninput="calcDrugRow('cagluc')" step="0.1" type="number" value="1.0"/><span class="dose-unit-txt">mL/kg</span></td>
-                  <td class="inj-cell"><input class="inj-vol-out" id="ml-cagluc" type="text"/></td>
-                  <td><strong>고칼륨(K⁺↑)</strong> 심근 독성 보호 (ECG 감시 하 10~15분 서서히 IV)</td>
-                </tr>
-                <tr id="dr-insulin">
-                  <td style="text-align:center;"><input class="d-chk" type="checkbox"/></td>
-                  <td>
-                    <div class="drug-name-txt">Regular Insulin <span style="font-size:0.64rem;font-weight:600;color:#475569;">(+50% Dex)</span></div>
-                    <div class="conc-row"><span class="conc-badge">농도</span><input class="conc-in" id="conc-insulin" oninput="calcDrugRow('insulin')" step="0.01" type="number" value="100"/><span class="conc-unit" id="concunit-insulin">U/mL</span></div>
-                  </td>
-                  <td class="dose-cell"><input class="dose-rate-in" id="rate-insulin" oninput="calcDrugRow('insulin')" step="0.05" type="number" value="0.25"/><span class="dose-unit-txt">U/kg</span></td>
-                  <td class="inj-cell"><input class="inj-vol-out" id="ml-insulin" type="text"/></td>
-                  <td><strong>고칼륨(K⁺≥6.5)</strong> 세포내 이동 (포도당 동시 투여 및 저혈당 추적)</td>
-                </tr>
-                <tr id="dr-kcl">
-                  <td style="text-align:center;"><input class="d-chk" type="checkbox"/></td>
-                  <td>
-                    <div class="drug-name-txt">KCl (염화칼륨)</div>
-                    <div class="conc-row"><span class="conc-badge">농도</span><input class="conc-in" id="conc-kcl" oninput="calcDrugRow('kcl')" step="0.01" type="number" value="2"/><span class="conc-unit" id="concunit-kcl">mEq/mL</span></div>
-                  </td>
-                  <td class="dose-cell"><input class="dose-rate-in" id="rate-kcl" oninput="calcDrugRow('kcl')" step="0.05" type="number" value="0.5"/><span class="dose-unit-txt">mEq/kg/h</span></td>
-                  <td class="inj-cell"><input class="inj-vol-out" id="ml-kcl" type="text"/></td>
-                  <td><strong>저칼륨(K⁺↓)</strong> 수액 혼합 보정 (Kmax ≤ 0.5 mEq/kg/hr 엄수, 시간당 첨가 mL)</td>
-                </tr>
-                <tr id="dr-dex">
-                  <td style="text-align:center;"><input class="d-chk" type="checkbox"/></td>
-                  <td>
-                    <div class="drug-name-txt">50% Dextrose <span style="font-size:0.64rem;font-weight:600;color:#475569;">(1:2~4 희석)</span></div>
-                    <div class="conc-row"><span class="conc-badge">농도</span><input class="conc-in" id="conc-dex" oninput="calcDrugRow('dex')" step="0.01" type="number" value="1"/><span class="conc-unit" id="concunit-dex">mL/mL</span></div>
-                  </td>
-                  <td class="dose-cell"><input class="dose-rate-in" id="rate-dex" oninput="calcDrugRow('dex')" step="0.1" type="number" value="0.5"/><span class="dose-unit-txt">mL/kg</span></td>
-                  <td class="inj-cell"><input class="inj-vol-out" id="ml-dex" type="text"/></td>
-                  <td><strong>증상성 저혈당</strong> 0.5–1 mL/kg 희석 후 2–5분 IV, 5–10분 내 혈당 재검</td>
-                </tr>
-                <tr id="dr-norepi">
-                  <td style="text-align:center;"><input class="d-chk" type="checkbox"/></td>
-                  <td>
-                    <div class="drug-name-txt">Norepinephrine <span style="font-size:0.64rem;font-weight:600;color:#475569;">(CRI)</span></div>
-                    <div class="conc-row"><span class="conc-badge">희석농도</span><input class="conc-in" id="conc-norepi" oninput="calcDrugRow('norepi')" placeholder="입력" step="0.1" type="number"/><span class="conc-unit" id="concunit-norepi">mcg/mL</span></div>
-                  </td>
-                  <td class="dose-cell"><input class="dose-rate-in" id="rate-norepi" oninput="calcDrugRow('norepi')" step="0.05" type="number" value="0.1"/><span class="dose-unit-txt">mcg/kg/m</span></td>
-                  <td class="inj-cell"><input class="inj-vol-out" id="ml-norepi" type="text"/></td>
-                  <td>수액 불응성 중증 저혈압 승압제 (희석액 기준 mL/hr 펌프 주입)</td>
-                </tr>
-                <tr id="dr-dobutamine">
-                  <td style="text-align:center;"><input class="d-chk" type="checkbox"/></td>
-                  <td>
-                    <div class="drug-name-txt">Dobutamine <span style="font-size:0.64rem;font-weight:600;color:#475569;">(CRI)</span></div>
-                    <div class="conc-row"><span class="conc-badge">희석농도</span><input class="conc-in" id="conc-dobutamine" oninput="calcDrugRow('dobutamine')" step="1" type="number" value="1500"/><span class="conc-unit" id="concunit-dobutamine">mcg/mL</span></div>
-                  </td>
-                  <td class="dose-cell"><input class="dose-rate-in" id="rate-dobutamine" oninput="calcDrugRow('dobutamine')" step="0.5" type="number" value="2.5"/><span class="dose-unit-txt">mcg/kg/m</span></td>
-                  <td class="inj-cell"><input class="inj-vol-out" id="ml-dobutamine" type="text"/></td>
-                  <td>수축력 저하/저심박출성 저혈압 (혈압·ECG·관류 감시 CRI)</td>
-                </tr>
-                <tr id="dr-dopamine">
-                  <td style="text-align:center;"><input class="d-chk" type="checkbox"/></td>
-                  <td>
-                    <div class="drug-name-txt">Dopamine <span style="font-size:0.64rem;font-weight:600;color:#475569;">(CRI)</span></div>
-                    <div class="conc-row"><span class="conc-badge">희석농도</span><input class="conc-in" id="conc-dopamine" oninput="calcDrugRow('dopamine')" placeholder="입력" step="1" type="number"/><span class="conc-unit" id="concunit-dopamine">mcg/mL</span></div>
-                  </td>
-                  <td class="dose-cell"><input class="dose-rate-in" id="rate-dopamine" oninput="calcDrugRow('dopamine')" step="1" type="number" value="5"/><span class="dose-unit-txt">mcg/kg/m</span></td>
-                  <td class="inj-cell"><input class="inj-vol-out" id="ml-dopamine" type="text"/></td>
-                  <td>혈량 평가 후 지속 저혈압·심박출 지원 (부정맥·말초관류 감시)</td>
-                </tr>
-                <tr id="dr-vasopressin">
-                  <td style="text-align:center;"><input class="d-chk" type="checkbox"/></td>
-                  <td>
-                    <div class="drug-name-txt">Vasopressin <span style="font-size:0.64rem;font-weight:600;color:#475569;">(CRI)</span></div>
-                    <div class="conc-row"><span class="conc-badge">희석농도</span><input class="conc-in" id="conc-vasopressin" oninput="calcDrugRow('vasopressin')" placeholder="입력" step="1" type="number"/><span class="conc-unit" id="concunit-vasopressin">mU/mL</span></div>
-                  </td>
-                  <td class="dose-cell"><input class="dose-rate-in" id="rate-vasopressin" oninput="calcDrugRow('vasopressin')" step="0.5" type="number" value="1"/><span class="dose-unit-txt">mU/kg/m</span></td>
-                  <td class="inj-cell"><input class="inj-vol-out" id="ml-vasopressin" type="text"/></td>
-                  <td>불응성 혈관확장성/패혈성 쇼크 혈압 보조 (허혈·말초관류 감시)</td>
-                </tr>
-                <tr id="dr-atropine">
-                  <td style="text-align:center;"><input class="d-chk" type="checkbox"/></td>
-                  <td>
-                    <div class="drug-name-txt">Atropine</div>
-                    <div class="conc-row"><span class="conc-badge">농도</span><input class="conc-in" id="conc-atropine" oninput="calcDrugRow('atropine')" step="0.01" type="number" value="0.5"/><span class="conc-unit" id="concunit-atropine">mg/mL</span></div>
-                  </td>
-                  <td class="dose-cell"><input class="dose-rate-in" id="rate-atropine" oninput="calcDrugRow('atropine')" step="0.01" type="number" value="0.02"/><span class="dose-unit-txt">mg/kg</span></td>
-                  <td class="inj-cell"><input class="inj-vol-out" id="ml-atropine" type="text"/></td>
-                  <td>심각한 미주신경성 서맥(HR↓) 교정 (고칼륨·저체온 배제 후 사용)</td>
-                </tr>
-                <tr id="dr-epi">
-                  <td style="text-align:center;"><input class="d-chk" type="checkbox"/></td>
-                  <td>
-                    <div class="drug-name-txt">Epinephrine</div>
-                    <div class="conc-row"><span class="conc-badge">농도</span><input class="conc-in" id="conc-epi" oninput="calcDrugRow('epi')" step="0.01" type="number" value="1"/><span class="conc-unit" id="concunit-epi">mg/mL</span></div>
-                  </td>
-                  <td class="dose-cell"><input class="dose-rate-in" id="rate-epi" oninput="calcDrugRow('epi')" step="0.01" type="number" value="0.01"/><span class="dose-unit-txt">mg/kg</span></td>
-                  <td class="inj-cell"><input class="inj-vol-out" id="ml-epi" type="text"/></td>
-                  <td>심정지(CPR) 저용량 0.01 mg/kg IV / 아나필락시스 쇼크</td>
-                </tr>
-                <tr id="dr-txa">
-                  <td style="text-align:center;"><input class="d-chk" type="checkbox"/></td>
-                  <td>
-                    <div class="drug-name-txt">Tranexamic acid</div>
-                    <div class="conc-row"><span class="conc-badge">농도</span><input class="conc-in" id="conc-txa" oninput="calcDrugRow('txa')" step="0.01" type="number" value="100"/><span class="conc-unit" id="concunit-txa">mg/mL</span></div>
-                  </td>
-                  <td class="dose-cell"><input class="dose-rate-in" id="rate-txa" oninput="calcDrugRow('txa')" step="1" type="number" value="10"/><span class="dose-unit-txt">mg/kg</span></td>
-                  <td class="inj-cell"><input class="inj-vol-out" id="ml-txa" type="text"/></td>
-                  <td>외상성/활동성 출혈 항섬유소용해 지혈 보조 (서서히 IV)</td>
-                </tr>
-                <tr id="dr-furo">
-                  <td style="text-align:center;"><input class="d-chk" type="checkbox"/></td>
-                  <td>
-                    <div class="drug-name-txt">Furosemide</div>
-                    <div class="conc-row"><span class="conc-badge">농도</span><input class="conc-in" id="conc-furo" oninput="calcDrugRow('furo')" step="0.01" type="number" value="10"/><span class="conc-unit" id="concunit-furo">mg/mL</span></div>
-                  </td>
-                  <td class="dose-cell"><input class="dose-rate-in" id="rate-furo" oninput="calcDrugRow('furo')" step="0.5" type="number" value="2.0"/><span class="dose-unit-txt">mg/kg</span></td>
-                  <td class="inj-cell"><input class="inj-vol-out" id="ml-furo" type="text"/></td>
-                  <td>심인성 폐수종 / 혈량 회복 후 핍뇨성 AKI 이뇨 유도</td>
-                </tr>
-                <tr id="dr-mannitol">
-                  <td style="text-align:center;"><input class="d-chk" type="checkbox"/></td>
-                  <td>
-                    <div class="drug-name-txt">Mannitol (20%)</div>
-                    <div class="conc-row"><span class="conc-badge">농도</span><input class="conc-in" id="conc-mannitol" oninput="calcDrugRow('mannitol')" step="0.01" type="number" value="0.2"/><span class="conc-unit" id="concunit-mannitol">g/mL</span></div>
-                  </td>
-                  <td class="dose-cell"><input class="dose-rate-in" id="rate-mannitol" oninput="calcDrugRow('mannitol')" step="0.1" type="number" value="0.5"/><span class="dose-unit-txt">g/kg</span></td>
-                  <td class="inj-cell"><input class="inj-vol-out" id="ml-mannitol" type="text"/></td>
-                  <td>두개내압 상승(뇌부종) / 핍뇨·무뇨성 신손상 삼투성 이뇨</td>
-                </tr>
-                <tr id="dr-midaz">
-                  <td style="text-align:center;"><input class="d-chk" type="checkbox"/></td>
-                  <td>
-                    <div class="drug-name-txt">Midazolam</div>
-                    <div class="conc-row"><span class="conc-badge">농도</span><input class="conc-in" id="conc-midaz" oninput="calcDrugRow('midaz')" step="0.01" type="number" value="5"/><span class="conc-unit" id="concunit-midaz">mg/mL</span></div>
-                  </td>
-                  <td class="dose-cell"><input class="dose-rate-in" id="rate-midaz" oninput="calcDrugRow('midaz')" step="0.05" type="number" value="0.2"/><span class="dose-unit-txt">mg/kg</span></td>
-                  <td class="inj-cell"><input class="inj-vol-out" id="ml-midaz" type="text"/></td>
-                  <td>응급 발작·경련 중첩증(Status epilepticus) 즉각 차단</td>
-                </tr>
-                <tr id="dr-blood">
-                  <td style="text-align:center;"><input class="d-chk" type="checkbox"/></td>
-                  <td>
-                    <div class="drug-name-txt">pRBC / Plasma</div>
-                    <div class="conc-row"><span class="conc-badge">농도</span><input class="conc-in" id="conc-blood" oninput="calcDrugRow('blood')" step="0.01" type="number" value="1"/><span class="conc-unit" id="concunit-blood">mL/mL</span></div>
-                  </td>
-                  <td class="dose-cell"><input class="dose-rate-in" id="rate-blood" oninput="calcDrugRow('blood')" step="1" type="number" value="15"/><span class="dose-unit-txt">mL/kg</span></td>
-                  <td class="inj-cell"><input class="inj-vol-out" id="ml-blood" type="text"/></td>
-                  <td>중증 빈혈(HCT↓) 산소운반 보충 / 저알부민·응고인자 보충</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
+  <div class="btns">
+    <button type="button" class="btn" onclick="evaluateNow()">⚡ 빠른 평가 실행</button>
+    <button type="button" class="btn secondary" onclick="resetForm()">초기화</button>
+    <button type="button" class="btn secondary" onclick="saveAssessmentImage()">🖼️ 화면 이미지 저장</button>
+    <button type="button" class="btn secondary" onclick="window.print()">🖨️ 인쇄</button>
   </div>
+</section>
+
+<!-- 3번 프레임: 오스몰·진단 및 임계/견제 평가 -->
+<section class="frame" id="assessmentFrame">
+  <div class="framehead">② 오스몰 · 임계 알람 및 견제</div>
+  <div class="panicbox" id="panicBox" style="display:none"></div>
+  <table style="width:100%;border-collapse:collapse;font-size:15px">
+    <thead><tr><th style="text-align:left;border-bottom:1.5px solid #ccd8e8;padding:3.5px">지표</th><th style="text-align:left;border-bottom:1.5px solid #ccd8e8;padding:3.5px">수치</th><th style="text-align:left;border-bottom:1.5px solid #ccd8e8;padding:3.5px">임상 해석</th></tr></thead>
+    <tbody id="assessmentRows"><tr><td colspan="3" style="padding:8px;color:#64748b">검사값 입력 후 빠른 평가를 누르세요.</td></tr></tbody>
+  </table>
+  <div class="summary" id="summary">환자와 검사값을 입력하고 빠른 평가를 누르세요.</div>
+  <div class="guardbox" id="guardrailBox" style="display:none"></div>
+</section>
+
+<!-- 4번 프레임: 제미나이 홈페이지 검색 및 질의 연동 -->
+<section class="frame" id="geminiFrame">
+  <div class="framehead">🤖 제미나이 검색</div>
+  <div class="gemini-box">
+    <div style="font-size:14px;color:#4c1d95;font-weight:700;line-height:1.35">
+      임계 수치·감별 포인트를 자동 정리해 제미나이에 바로 질문합니다.
+    </div>
+    <textarea id="geminiPrompt" class="gemini-prompt" placeholder="빠른 평가 실행 시 환자 수치·임계 위험도 기반 질문 프롬프트가 자동 생성됩니다."></textarea>
+    <div style="display:grid;grid-template-columns:1fr;gap:6px">
+      <button type="button" class="btn gemini" onclick="openGeminiSearch()">✨ 질문 복사 + 제미나이 열기</button>
+      <button type="button" class="btn secondary" style="font-size:14.5px" onclick="copyText('geminiPrompt','질문 프롬프트가 복사되었습니다.')">📋 질문 텍스트만 복사</button>
+    </div>
+    <div class="smallnote" style="margin-top:0">※ 제미나이 새 창이 열리면 입력창에 Ctrl+V로 즉시 붙여넣기 하세요.</div>
+  </div>
+</section>
+
+<!-- 5번 프레임: 자료 가공 및 메모장(.txt) 저장 -->
+<section class="frame" id="memoFrame">
+  <div class="framehead">📝 차트 메모 · 저장</div>
+  <textarea id="clinicalMemo" class="memo-area" placeholder="빠른 평가 실행 시 차트 기록용 요약이 자동 입력됩니다. 수정 후 복사하거나 메모장(.txt)으로 저장하세요."></textarea>
+  <div class="btns" style="margin-top:7px">
+    <button type="button" class="btn secondary" onclick="copyText('clinicalMemo','차트 메모가 클립보드에 복사되었습니다.')">📋 차트 복사</button>
+    <button type="button" class="btn save" onclick="downloadMemoTxt()">💾 메모장(.txt) 저장</button>
+  </div>
+  <div class="smallnote">※ 파일명: <b>환자명_날짜_임상평가.txt</b></div>
+</section>
+
+<!-- 6번 프레임: 수액 처방 · 정상화 목표 및 모니터링 -->
+<section class="frame" id="fluidFrame">
+  <div class="framehead">③ 수액 처방 · 모니터링</div>
+  <div class="fields" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:4px">
+    <div class="field"><label>탈수율 %</label><input id="dehydPct" type="number" step="0.5" value="0"></div>
+    <div class="field"><label>유지량 mL/kg/d</label><input id="maintRate2" type="number" value="50"></div>
+    <div class="field"><label>지속손실 mL/d</label><input id="ongoingLoss" type="number" value="0"></div>
+    <div class="field"><label>수액 선택 (Na)</label><select id="fluidNa"><option value="130">하트만/LRS (130)</option><option value="140">Plasma-Lyte (140)</option><option value="154">0.9% NS (154)</option><option value="0">D5W (Free water)</option><option value="custom">직접 입력</option></select></div>
+    <div class="field" id="customNaWrap" style="display:none"><label>직접 Na</label><input id="customNa2" type="number" value="0"></div>
+    <div class="field"><label>목표시간(hr)</label><input id="calcHours" type="number" value="24"></div>
+  </div>
+  <div class="recommend" id="fluid"><h3>1. 수액 제제 및 정상화 전략</h3>검사 입력 후 평가를 실행하세요.</div>
+  <div class="recommend" id="amount"><h3>2. 투여량 및 속도 계획</h3>평가 후 계산됩니다.</div>
+  <div class="monbox" id="monitoring"><h3>3. 필수 관찰 및 모니터링</h3>평가 후 맞춤형 모니터링 기준이 표시됩니다.</div>
+</section>
+
 </div>
 
 <script>
-  const SHARED_STORAGE_KEY = 'vet_shared_emergency_case';
+const $=id=>document.getElementById(id),num=id=>parseFloat($(id).value),val=id=>$(id).value;
+const SHARED_STORAGE_KEY='vet_shared_emergency_case';
 
-  const drugConfig = [
-    { id: '3nacl', unit: 'mL', concUnit: 'mL/mL', directMl: true },
-    { id: 'fluid', unit: 'mL', concUnit: 'mL/mL' },
-    { id: 'cagluc', unit: 'mL', concUnit: 'mg/mL', directMl: true },
-    { id: 'insulin', unit: 'U', concUnit: 'U/mL' },
-    { id: 'kcl', unit: 'mEq/h', concUnit: 'mEq/mL', perHour: true },
-    { id: 'dex', unit: 'mL', concUnit: 'mL/mL', directMl: true },
-    { id: 'norepi', unit: 'mcg/min', concUnit: 'mcg/mL', cri: true },
-    { id: 'dobutamine', unit: 'mcg/min', concUnit: 'mcg/mL', cri: true },
-    { id: 'dopamine', unit: 'mcg/min', concUnit: 'mcg/mL', cri: true },
-    { id: 'vasopressin', unit: 'mU/min', concUnit: 'mU/mL', cri: true },
-    { id: 'atropine', unit: 'mg', concUnit: 'mg/mL' },
-    { id: 'epi', unit: 'mg', concUnit: 'mg/mL' },
-    { id: 'txa', unit: 'mg', concUnit: 'mg/mL' },
-    { id: 'furo', unit: 'mg', concUnit: 'mg/mL' },
-    { id: 'mannitol', unit: 'g', concUnit: 'g/mL' },
-    { id: 'midaz', unit: 'mg', concUnit: 'mg/mL' },
-    { id: 'blood', unit: 'mL', concUnit: 'mL/mL', directMl: true }
-  ];
+function getSharedPayload(){
+  return {
+    name:val('name').trim(),
+    species:val('species')==='고양이'?'cat':'dog',
+    wt:val('wt'),
+    hr:val('hr'),
+    sbp:val('sbp'),
+    lac:val('lactate'),
+    ph:val('ph'),
+    na:val('na'),
+    k:val('k'),
+    hct:val('hct'),
+    glu:val('glu'),
+    bun:val('bun'),
+    crea:val('cre'),
+    tp:val('tp'),
+    alb:val('alb'),
+    updatedAt:Date.now()
+  };
+}
 
-  let goalManualEdited = false;
-  document.getElementById('primary-goal-text').addEventListener('input', function() {
-    goalManualEdited = true;
+function saveSharedData(){
+  try{
+    localStorage.setItem(SHARED_STORAGE_KEY,JSON.stringify(getSharedPayload()));
+  }catch(e){}
+}
+
+function goToK1(e){
+  e.preventDefault();
+  const payload=getSharedPayload();
+  saveSharedData();
+  const params=new URLSearchParams();
+  Object.entries(payload).forEach(([k,v])=>{
+    if(k!=='updatedAt' && v!==undefined && v!=='') params.set(k,v);
   });
+  const query=params.toString();
+  window.location.href=query?`k1.html?${query}`:'k1.html';
+}
 
-  function onWeightInput() {
-    const wt = document.getElementById('p-weight').value;
-    const dobuWt = document.getElementById('dobu-weight');
-    if (dobuWt && wt) {
-      dobuWt.value = wt;
-      calcDobutamineMix();
+function loadSharedDataToC1(){
+  const params=new URLSearchParams(window.location.search);
+  let data={};
+  let fromK1=false;
+  try{
+    const raw=localStorage.getItem(SHARED_STORAGE_KEY);
+    if(raw){
+      const parsed=JSON.parse(raw);
+      if(parsed && (!parsed.updatedAt || Date.now()-parsed.updatedAt < 3*60*60*1000)){
+        data={...parsed};
+      }
     }
-    recalcAll();
+  }catch(e){}
+  const keys=['name','species','wt','hr','sbp','lac','ph','na','k','hct','glu','bun','crea','tp','alb'];
+  keys.forEach(k=>{
+    if(params.has(k) && params.get(k)!==''){
+      data[k]=params.get(k);
+      fromK1=true;
+    }
+  });
+  if(data.name) $('name').value=data.name;
+  if(data.species==='cat') $('species').value='고양이';
+  else if(data.species==='dog') $('species').value='개';
+  if(data.wt) $('wt').value=data.wt;
+  const map={hr:'hr',sbp:'sbp',lac:'lactate',ph:'ph',na:'na',k:'k',hct:'hct',glu:'glu',bun:'bun',crea:'cre',tp:'tp',alb:'alb'};
+  Object.entries(map).forEach(([src,dst])=>{
+    if(data[src]!==undefined && data[src]!=='') $(dst).value=data[src];
+  });
+  if(fromK1) $('c1-sync-pill').style.display='inline-block';
+  if(Number($('wt').value)>0 && Number($('na').value)>0){
+    evaluateNow(true);
   }
+}
 
-  // C1 <-> K1 공통 항목 자동 양방향 저장
-  function syncToSharedStorage() {
-    try {
-      const payload = {
-        name: document.getElementById('p-name').value.trim(),
-        species: document.getElementById('p-species').value,
-        wt: document.getElementById('p-weight').value,
-        hr: document.getElementById('in-hr').value,
-        sbp: document.getElementById('in-sbp').value,
-        lac: document.getElementById('in-lac').value,
-        ph: document.getElementById('in-ph').value,
-        na: document.getElementById('in-na').value,
-        k: document.getElementById('in-k').value,
-        hct: document.getElementById('in-hct').value,
-        glu: document.getElementById('in-glu').value,
-        bun: document.getElementById('in-bun').value,
-        crea: document.getElementById('in-crea').value,
-        tp: document.getElementById('in-tp').value,
-        alb: document.getElementById('in-alb').value,
-        updatedAt: Date.now()
-      };
-      localStorage.setItem(SHARED_STORAGE_KEY, JSON.stringify(payload));
-    } catch (e) {}
-  }
+['name','species','wt','hr','sbp','lactate','ph','na','k','hct','glu','bun','cre','tp','alb'].forEach(id=>{
+  $(id).addEventListener('input',saveSharedData);
+  $(id).addEventListener('change',saveSharedData);
+});
 
-  // URL 파라미터 또는 localStorage로부터 C1 입력값 자동 수신
-  function applySharedDataOnLoad() {
-    const params = new URLSearchParams(window.location.search);
-    let data = {};
-    let sourceLabel = '';
+function loadLabImage(event,slot){const file=event.target.files?.[0];if(!file)return;showLabImage(file,slot);}
+function showLabImage(file,slot){const preview=$('labImagePreview'+slot),zone=$('dropZone'+slot);if(preview.src)URL.revokeObjectURL(preview.src);preview.src=URL.createObjectURL(file);zone.classList.add('has-image');}
+[1,2].forEach(slot=>{const zone=$('dropZone'+slot);['dragenter','dragover'].forEach(type=>zone.addEventListener(type,e=>{e.preventDefault();e.stopPropagation();zone.classList.add('dragover')}));['dragleave','drop'].forEach(type=>zone.addEventListener(type,e=>{e.preventDefault();e.stopPropagation();zone.classList.remove('dragover')}));zone.addEventListener('drop',e=>{const file=e.dataTransfer.files?.[0];if(!file||!file.type.startsWith('image/'))return;const input=$('labImageFile'+slot);try{const dt=new DataTransfer();dt.items.add(file);input.files=dt.files;}catch{}showLabImage(file,slot);});});
+function clearLabImage(slot){const preview=$('labImagePreview'+slot);if(preview.src)URL.revokeObjectURL(preview.src);preview.removeAttribute('src');preview.style.display='none';$('labImageFile'+slot).value='';$('dropZone'+slot).classList.remove('has-image');}
 
-    // 1) localStorage 확인 (3시간 이내 데이터)
-    try {
-      const raw = localStorage.getItem(SHARED_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && (!parsed.updatedAt || Date.now() - parsed.updatedAt < 3 * 60 * 60 * 1000)) {
-          data = { ...parsed };
-          sourceLabel = '저장된 검사수치 연동됨';
-        }
-      }
-    } catch (e) {}
+function evaluateNow(fromInput=false){
+ saveSharedData();
+ const species=val('species'),name=val('name').trim(),w=num('wt'),na=num('na'),k=num('k'),hb=num('hb'),hct=num('hct'),glu=num('glu'),bun=num('bun'),cre=num('cre'),tp=num('tp'),alb=num('alb');
+ const hr=num('hr'), sbp=num('sbp'), lactate=num('lactate'), ph=num('ph');
+ const ageGroup=val('ageGroup'), ageLabel=$('ageGroup').options[$('ageGroup').selectedIndex].text;
+ const chkDiarrhea=$('chkDiarrhea').checked, chkCardiac=$('chkCardiac').checked, chkShock=$('chkShock').checked;
+ if(!(w>0)||!(na>0)){if(!fromInput)alert('체중과 Na는 필수입니다.');return}
 
-    // 2) URL 파라미터가 있으면 최우선 덮어쓰기 (C1 바로가기 클릭 시)
-    const keys = ['name', 'species', 'wt', 'hr', 'sbp', 'lac', 'ph', 'na', 'k', 'hct', 'glu', 'bun', 'crea', 'tp', 'alb'];
-    let hasQueryParam = false;
-    keys.forEach(k => {
-      if (params.has(k) && params.get(k) !== '') {
-        data[k] = params.get(k);
-        hasQueryParam = true;
-      }
-    });
-    if (hasQueryParam) sourceLabel = '🔗 C1 검사수치 자동연동됨';
+ const calc=2*na+(glu>0?glu/18:0)+(bun>0?bun/2.8:0);
+ const eff=2*na+(glu>0?glu/18:0);
+ const corrNa=glu>100?na+1.6*((glu-100)/100):na;
+ const shockIdx = (hr>0 && sbp>0) ? (hr / sbp) : null;
+ const osmStatus = calc<285?'저삼투압(세포부종 주의)':calc<=310?'정상 삼투압(등장성)':'고삼투압(세포탈수 유도)';
+ const effStatus = eff>315?'유효삼투압↑(세포내 탈수)':eff<280?'유효삼투압↓(뇌부종 위험)':'세포내외 균형 범위';
 
-    const fieldMap = {
-      hr: 'in-hr',
-      sbp: 'in-sbp',
-      lac: 'in-lac',
-      ph: 'in-ph',
-      na: 'in-na',
-      k: 'in-k',
-      hct: 'in-hct',
-      glu: 'in-glu',
-      bun: 'in-bun',
-      crea: 'in-crea',
-      tp: 'in-tp',
-      alb: 'in-alb'
-    };
+ const hctRefHigh = species==='고양이'?45 : species==='개'?55 : 50;
+ const hctRefLow  = species==='고양이'?30 : species==='개'?37 : 33;
+ const hctPanic   = species==='고양이'?15 : 18;
+ const hbRefLow   = species==='고양이'?9.5 : 12.0;
+ const tpRefHigh  = species==='고양이'?8.2 : 7.8;
+ const tpRefLow   = species==='고양이'?5.7 : 5.4;
+ const albRefHigh = species==='고양이'?3.9 : 4.0;
+ const albRefLow  = species==='고양이'?2.4 : 2.5;
 
-    let syncedCount = 0;
-    if (data.name) { document.getElementById('p-name').value = data.name; syncedCount++; }
-    if (data.species === 'cat' || data.species === 'dog') {
-      document.getElementById('p-species').value = data.species;
-      applySpeciesPreset(true);
-      syncedCount++;
-    }
-    if (data.wt) {
-      document.getElementById('p-weight').value = data.wt;
-      document.getElementById('dobu-weight').value = data.wt;
-      syncedCount++;
-    }
+ const hctHigh = hct>hctRefHigh, hctLow = hct>0 && hct<hctRefLow;
+ const hbLow   = hb>0 && hb<hbRefLow;
+ const tpHigh  = tp>tpRefHigh,   tpLow  = tp>0 && tp<tpRefLow;
+ const albHigh = alb>albRefHigh, albLow = alb>0 && alb<albRefLow;
 
-    Object.entries(fieldMap).forEach(([paramKey, inputId]) => {
-      if (data[paramKey] !== undefined && data[paramKey] !== '') {
-        const el = document.getElementById(inputId);
-        if (el) {
-          el.value = data[paramKey];
-          el.classList.add('synced-field');
-          syncedCount++;
-        }
-      }
-    });
+ const naTxt = na<135?'저Na혈증':na<=150?'정상':na<=160?'경도 고Na':'중등도↑ 고Na';
+ const kHigh = k>=5.8, kLow = k>0 && k<3.5;
+ const renalFlag = (bun>=35)||(cre>=1.8);
+ const bunCreRatio = (bun>0 && cre>0) ? (bun/cre) : 0;
 
-    if (syncedCount > 0 && sourceLabel) {
-      const badge = document.getElementById('sync-badge');
-      badge.textContent = `${sourceLabel} (${syncedCount}개 항목)`;
-      badge.style.display = 'inline-block';
-    }
-  }
+ let concScore = (hctHigh?1:0) + (tpHigh?1:0) + (albHigh?1:0) + (chkShock?1:0) + (shockIdx&&shockIdx>1.0?1:0);
+ let estimatedPct = concScore>=3?7 : concScore===2?5 : concScore===1?3.5 : (chkShock?5:0);
+ if(!fromInput){
+   $('dehydPct').value = estimatedPct;
+   $('maintRate2').value = species==='고양이'?45 : species==='개'?60 : 50;
+ }
+ const dPct = Math.max(0, Number($('dehydPct').value)||0);
 
-  function goBackToC1(e) {
-    e.preventDefault();
-    syncToSharedStorage();
-    const params = new URLSearchParams();
-    const map = {
-      name: document.getElementById('p-name').value.trim(),
-      species: document.getElementById('p-species').value,
-      wt: document.getElementById('p-weight').value,
-      hr: document.getElementById('in-hr').value,
-      sbp: document.getElementById('in-sbp').value,
-      lac: document.getElementById('in-lac').value,
-      ph: document.getElementById('in-ph').value,
-      na: document.getElementById('in-na').value,
-      k: document.getElementById('in-k').value,
-      hct: document.getElementById('in-hct').value,
-      glu: document.getElementById('in-glu').value,
-      bun: document.getElementById('in-bun').value,
-      crea: document.getElementById('in-crea').value,
-      tp: document.getElementById('in-tp').value,
-      alb: document.getElementById('in-alb').value
-    };
-    Object.entries(map).forEach(([k, v]) => { if (v) params.set(k, v); });
-    const q = params.toString();
-    window.location.href = q ? `c1.html?${q}` : 'c1.html';
-  }
+ const panics = [];
+ const plainPanics = [];
+ if(k>=6.5){
+   panics.push(`<b>[고칼륨혈증 위기 K ${k} mEq/L]</b> 심정지 임박. 즉시 <b>10% Ca-Gluconate</b>(0.5~1.5 mL/kg IV 서서히, ECG감시) 투여 후 Insulin+Dextrose 고려. 하트만 금지, 0.9% NS 전환.`);
+   plainPanics.push(`고칼륨혈증 위기(K ${k}) - 심근보호(Ca-Gluconate) 및 무칼륨 수액 즉시 조치`);
+ } else if(k>0 && k<=2.5){
+   panics.push(`<b>[중증 저칼륨혈증 K ${k} mEq/L]</b> 호흡근 마비·심실부정맥 위험. 배뇨 확인 후 적극적 KCl 보충(최대 0.5 mEq/kg/hr 이하 속도 준수).`);
+   plainPanics.push(`중증 저칼륨혈증(K ${k}) - 호흡근 마비/부정맥 주의`);
+ }
+ if(na>165 || eff>340){
+   panics.push(`<b>[고삼투압/고Na 위기 Na ${na}, EffOsm ${eff.toFixed(0)}]</b> 뇌세포 탈수·뇌출혈 위험. 시간당 Na 하강폭 <b>0.5 mEq/L 이하</b>(24hr당 10~12 이내)로 매우 서서히 교정.`);
+   plainPanics.push(`고삼투압/고Na 위기(Na ${na}, EffOsm ${eff.toFixed(0)})`);
+ } else if(na<120 || (eff>0 && eff<255)){
+   panics.push(`<b>[중증 저Na/저삼투압 위기 Na ${na}]</b> 급성 뇌부종·뇌간 탈출 위험. 신경증상 동반 시 3% 고장식염수 소량(2~4 mL/kg) 제한 투여 및 시간당 0.5 mEq/L 이하 상승 유지.`);
+   plainPanics.push(`중증 저Na 위기(Na ${na}) - 뇌부종 주의`);
+ }
+ if(hct>0 && hct<hctPanic){
+   panics.push(`<b>[중증 빈혈 임계 HCT ${hct}%]</b> 조직 산소전달(DO2) 붕괴. 수액에 의한 추가 혈액 희석을 피하고 <b>pRBC 또는 전혈 수혈</b> 즉시 준비.`);
+   plainPanics.push(`중증 빈혈 임계(HCT ${hct}%) - 수혈 즉시 준비`);
+ }
+ if((alb>0 && alb<=1.5) || (tp>0 && tp<=3.5)){
+   panics.push(`<b>[중증 저알부민/교질삼투압 붕괴 Alb ${alb||'—'}, TP ${tp||'—'}]</b> 혈관 내 수분 유지 불가로 폐부종·흉수 급발생 위험. 정질액 50% 이상 감량 및 알부민/FFP/교질액 병행.`);
+   plainPanics.push(`교질삼투압 붕괴(Alb ${alb||'—'}) - 정질액 감량 및 교질 보충`);
+ }
+ if(glu>0 && glu<45){
+   panics.push(`<b>[저혈당 쇼크 임계 Glu ${glu} mg/dL]</b> 뇌 에너지 고갈·경련 위험. 즉시 <b>50% Dextrose</b>(0.5~1 mL/kg를 1:3~1:4 희석 IV 볼루스) 후 2.5~5% 포도당 수액 CRI.`);
+   plainPanics.push(`저혈당 위기(Glu ${glu}) - 50% Dextrose 희석 볼루스 즉시 투여`);
+ }
+ if(lactate>5.0 || (ph>0 && ph<7.15)){
+   panics.push(`<b>[중증 저관류/대사성 산증 위기 ${lactate>5?`Lactate ${lactate}`:''} ${ph>0&&ph<7.15?`pH ${ph}`:''}]</b> 세포 호흡 붕괴 및 심근 수축력 저하. 쇼크 볼루스(10~20 mL/kg, 15~20분)로 관류 즉각 회복 후 1~2시간 내 Lactate 50% 하강 확인.`);
+   plainPanics.push(`중증 저관류/산증 위기(Lactate ${lactate||'-'}, pH ${ph||'-'})`);
+ }
+ if((sbp>0 && sbp<80) || (shockIdx && shockIdx>=1.3)){
+   panics.push(`<b>[비보상성 쇼크 징후 SBP ${sbp||'—'}, 쇼크지수 ${shockIdx?shockIdx.toFixed(2):'—'}]</b> 말초 순환 붕괴. 즉각 정맥로 확보 및 쇼크 소생 수액 볼루스 투여 필요.`);
+   plainPanics.push(`비보상성 쇼크(SBP ${sbp||'-'}, SI ${shockIdx?shockIdx.toFixed(2):'-'})`);
+ }
 
-  function forceSyncGoals() {
-    goalManualEdited = false;
-    recalcAll();
-  }
+ const guards = [];
+ const plainGuards = [];
+ if(shockIdx && shockIdx>1.0 && shockIdx<1.3 && (!sbp || sbp>=90)){
+   guards.push(`<b>[보상성 쇼크 사전감지 (쇼크지수 ${shockIdx.toFixed(2)})]</b> 수축기 혈압(${sbp} mmHg)은 정상으로 유지되고 있으나 심박수(${hr})가 상승한 보상성 쇼크 초기입니다. 혈압이 떨어지기 전에 선제적 수액 소생이 필요합니다.`);
+   plainGuards.push(`보상성 쇼크 감지(SI ${shockIdx.toFixed(2)}) - 혈압 하강 전 선제 대응`);
+ }
+ if((tpHigh || albHigh || bun>=30 || chkShock) && hct>0 && hct<=hctRefLow+5 && !hctLow){
+   guards.push(`<b>[마스킹된 빈혈 의심]</b> TP/Alb 상승·질소혈증 등 탈수 정황 대비 HCT(${hct}%)가 정상 하한선 부근입니다. ${ageGroup==='senior'?'노령동물의 만성/잠혈성 빈혈이 탈수로 정상수치화 되었을 가능성이 높습니다.':'수액 교정 시 HCT가 정상치 이하로 급락할 수 있습니다.'}`);
+   plainGuards.push(`마스킹된 빈혈 의심 (탈수 정황 대비 HCT ${hct}% 정상 하한선)`);
+ } else if(ageGroup==='senior' && hct>0 && hct<hctRefLow+4 && !hctLow){
+   guards.push(`<b>[노령동물 경계 HCT 경고]</b> 현재 HCT(${hct}%)는 정상 내이나 수액 희석 후 빈혈이 드러날 수 있는 경계 수치입니다.`);
+   plainGuards.push(`노령동물 경계 HCT(${hct}%) - 수액 후 빈혈 노출 주의`);
+ }
+ if(hctLow || hbLow){
+   guards.push(`<b>[빈혈 동반]</b> 현재 상태에서도 빈혈(HCT ${hct||'—'}%, Hb ${hb||'—'})이 확인됩니다. 탈수 교정 시 혈액 희석으로 산소운반능이 급감하므로 수혈 기준(개 HCT<18~20%, 고양이 <15%)을 대비하세요.`);
+   plainGuards.push(`빈혈 동반(HCT ${hct||'—'}%) - 수액 희석에 따른 수혈 대비`);
+ }
+ if((albLow || tpLow) || (chkDiarrhea && alb>0 && alb<=albRefLow+0.4)){
+   guards.push(`<b>[PLE / 저알부민혈증 경고]</b> ${albLow||tpLow?'실제 저알부민/저단백혈증이 확인됩니다.':'만성 설사/체중감소 병력에 알부민이 낮아 탈수로 가려진 PLE 가능성이 높습니다.'} 일반 정질액 빠른 다량 투여 시 교질삼투압 저하로 <b>복수·흉수·폐부종</b> 위험이 큽니다.`);
+   plainGuards.push(`PLE/저알부민혈증(Alb ${alb||'—'}) - 교질삼투압 저하로 복수/부종 주의`);
+ } else if(hctHigh && alb>0 && alb<=albRefLow+0.3){
+   guards.push(`<b>[HCT-Albumin 해리 감지]</b> HCT(${hct}%)는 농축되었으나 Albumin(${alb} g/dL)은 낮거나 경계입니다. 위장관(PLE)·신장(PLN)·간 단백 소실이 탈수로 마스킹되었는지 확인하세요.`);
+   plainGuards.push(`HCT-Alb 해리 (HCT ${hct}% vs Alb ${alb}) - 잠재적 단백 소실 확인`);
+ }
+ if(bun>=35 && cre>0 && cre<1.6 && bunCreRatio>25){
+   guards.push(`<b>[BUN/Creatinine 해리 (비율 ${bunCreRatio.toFixed(0)})]</b> 신전성 탈수 외에 <b>상부 위장관 출혈(흑변/잠혈)</b>에 의한 혈액 단백 흡수 및 빈혈 동반 가능성을 감별하세요.`);
+   plainGuards.push(`BUN 단독 상승(BUN/Cre ${bunCreRatio.toFixed(0)}) - 상부 GI 출혈 감별`);
+ }
 
-  function applySpeciesPreset(skipRecalc = false) {
-    const sp = document.getElementById('p-species').value;
-    if (sp === 'dog') {
-      document.getElementById('th-hr-cmin').value = 60;
-      document.getElementById('th-hr-nmin').value = 70;
-      document.getElementById('th-hr-nmax').value = 140;
-      document.getElementById('th-hr-cmax').value = 200;
-      document.getElementById('th-hct-cmin').value = 20;
-      document.getElementById('th-hct-nmin').value = 37;
-      document.getElementById('th-hct-nmax').value = 55;
-      document.getElementById('th-hct-cmax').value = 65;
-      document.getElementById('rate-fluid').value = 15;
-    } else {
-      document.getElementById('th-hr-cmin').value = 130;
-      document.getElementById('th-hr-nmin').value = 140;
-      document.getElementById('th-hr-nmax').value = 200;
-      document.getElementById('th-hr-cmax').value = 240;
-      document.getElementById('th-hct-cmin').value = 15;
-      document.getElementById('th-hct-nmin').value = 30;
-      document.getElementById('th-hct-nmax').value = 45;
-      document.getElementById('th-hct-cmax').value = 58;
-      document.getElementById('rate-fluid').value = 10;
-    }
-    if (!skipRecalc) recalcAll();
-  }
+ let postHctEst = null;
+ if(hct>0 && dPct>0){
+   const bv = species==='고양이'?60 : 80;
+   const expansionRatio = bv / (bv + (dPct * 10 * 0.45));
+   postHctEst = hct * expansionRatio;
+   if(postHctEst < hctRefLow){
+     guards.push(`<b>[수액 교정 후 예상 희석 HCT: 약 ${postHctEst.toFixed(1)}%]</b> 탈수(${dPct}%) 교정 후 혈액 희석으로 HCT가 종별 정상 하한선(${hctRefLow}%) 미만으로 떨어질 것으로 예측됩니다.`);
+     plainGuards.push(`수액 후 예상 희석 HCT 약 ${postHctEst.toFixed(1)}% (정상 하한 미만 하락 예측)`);
+   }
+ }
 
-  function calcDrugRow(id) {
-    const wt = parseFloat(document.getElementById('p-weight').value);
-    const rate = parseFloat(document.getElementById('rate-' + id).value);
-    const cfg = drugConfig.find(d => d.id === id);
-    const concEl = document.getElementById('conc-' + id);
-    const mlEl = document.getElementById('ml-' + id);
-    const concUnitEl = document.getElementById('concunit-' + id);
-    if (concUnitEl && cfg) concUnitEl.textContent = cfg.concUnit || '단위/mL';
+ const alerts=[];
+ if(kHigh && k<6.5) alerts.push('고칼륨혈증 경향(K '+k+'): 하트만(K 함유) 피하고 0.9% NS 우선 고려 및 ECG/배뇨 확인.');
+ if(kLow && k>2.5) alerts.push('저칼륨혈증(K '+k+'): 배뇨 확인 후 수액 내 KCl 보충 계획 필요.');
+ if(glu>=250) alerts.push(`고혈당(${glu}): 유효 오스몰(${eff.toFixed(0)}) 상승 기여. 교정 Na는 <b>${corrNa.toFixed(1)} mEq/L</b>로 평가해야 함.`);
+ if(na>150 && na<=165) alerts.push(`고나트륨혈증(${na}): 급속 교정 시 뇌부종 위험(24hr당 10~12 mEq/L 이하 하강).`);
+ if(na<135 && na>=120) alerts.push(`저나트륨혈증(${na}): 급속 상승 시 삼투성 탈수초화(ODS) 위험(시간당 0.5 mEq/L 이하).`);
+ if(chkCardiac) alerts.push('심잡음/심장병력: 수액 속도 30~50% 감량 분할 투여 및 호흡수 집중 감시.');
+ if(renalFlag) alerts.push('질소혈증 동반: 소변량(1.5~2 mL/kg/hr) 미확인 시 무리한 볼루스 주의.');
 
-    if (!mlEl) return;
-    if (!isNaN(wt) && wt > 0 && !isNaN(rate)) {
-      const total = wt * rate;
-      const conc = parseFloat(concEl.value);
-      if (cfg.directMl) {
-        mlEl.value = total.toFixed(2).replace(/\.?0+$/, '') + ' mL';
-      } else if (!isNaN(conc) && conc > 0) {
-        if (cfg.cri) {
-          const volHr = (total / conc) * 60;
-          mlEl.value = volHr.toFixed(2).replace(/\.?0+$/, '') + ' mL/hr';
-        } else if (cfg.perHour) {
-          const volHr = total / conc;
-          mlEl.value = volHr.toFixed(2).replace(/\.?0+$/, '') + ' mL/hr';
-        } else {
-          const vol = total / conc;
-          mlEl.value = vol.toFixed(2).replace(/\.?0+$/, '') + ' mL';
-        }
-      } else {
-        mlEl.value = '농도입력';
-      }
-    } else {
-      mlEl.value = '';
-    }
-  }
+ if(panics.length>0){
+   $('panicBox').style.display='block';
+   $('panicBox').innerHTML=`<h4>🚨 생명 위협 임계 수치 (PANIC VALUE · ${panics.length}건)</h4>` + panics.map(p=>`<div style="margin-bottom:3px">• ${p}</div>`).join('');
+ } else {
+   $('panicBox').style.display='none';
+ }
 
-  function calcAllDrugs() {
-    drugConfig.forEach(d => calcDrugRow(d.id));
-  }
+ const rows=[
+   ['계산 / 유효 오스몰', `${calc.toFixed(1)} / ${eff.toFixed(1)}`, `<span class="badge ${eff>340||eff<255?'b-panic':eff>315||eff<280?'b-high':'b-ok'}">${effStatus}</span>`],
+   ['Na / K (교정Na)', `${na.toFixed(1)} / ${k>0?k.toFixed(1):'—'}`, `${naTxt}${glu>150?` (교정Na ${corrNa.toFixed(1)})`:''} · ${k>=6.5||(k>0&&k<=2.5)?'<span class="badge b-panic">K임계</span>':kHigh?'⚠고K':kLow?'⚠저K':'정상'}`],
+   ['HCT / Hb', `${hct>0?hct+'%':'—'} / ${hb>0?hb:'—'}`, hct>0&&hct<hctPanic?'<span class="badge b-panic">수혈임계</span>':hctHigh?'혈액농축 의심':hctLow?'빈혈 확인':(postHctEst&&postHctEst<hctRefLow?`정상(희석후 ~${postHctEst.toFixed(0)}%)`:'범위내(마스킹 확인)')],
+   ['TP / Albumin', `${tp>0?tp.toFixed(2):'—'} / ${alb>0?alb.toFixed(2):'—'}`, (alb>0&&alb<=1.5)||(tp>0&&tp<=3.5)?'<span class="badge b-panic">COP붕괴</span>':(tpLow||albLow)?'<span class="badge b-high">저단백/PLE</span>':(tpHigh||albHigh)?'단백농축':'범위내'],
+   ['BUN / Creat', `${bun>0?bun.toFixed(1):'—'} / ${cre>0?cre.toFixed(2):'—'}`, renalFlag?'관류저하/신손상 감별':'정상 범위'],
+   ['쇼크지수 / Lactate', `${shockIdx?shockIdx.toFixed(2):'—'} / ${lactate>0?lactate:'—'}`, (lactate>5||(shockIdx&&shockIdx>=1.3))?'<span class="badge b-panic">쇼크임계</span>':(shockIdx&&shockIdx>1.0)?'<span class="badge b-warn">보상성쇼크</span>':ph>0&&ph<7.15?'<span class="badge b-panic">중증산증</span>':'참고/정상']
+ ];
+ $('assessmentRows').innerHTML=rows.map(r=>`<tr><td style="border-bottom:1px solid #e2e8f0;padding:3.5px;font-weight:700">${r[0]}</td><td style="border-bottom:1px solid #e2e8f0;padding:3.5px">${r[1]}</td><td style="border-bottom:1px solid #e2e8f0;padding:3.5px">${r[2]}</td></tr>`).join('');
 
-  function setStatus(key, score, labelText) {
-    const stEl = document.getElementById('st-' + key);
-    const scEl = document.getElementById('sc-' + key);
-    if (score === null) {
-      stEl.className = 'st-pill st-none';
-      stEl.textContent = '미입력';
-      scEl.textContent = '-';
-      return 0;
-    }
-    stEl.className = 'st-pill st-' + score;
-    stEl.textContent = labelText;
-    scEl.textContent = score + '점';
-    return score;
-  }
+ let diagTitle = concScore>=2 ? `탈수/혈액농축 의심 (추정 ${estimatedPct}%)` : concScore===1 ? `경도 탈수 가능성 (추정 ${estimatedPct}%)` : `명백한 혈액농축 소견 약함`;
+ if(panics.length>0) diagTitle = `🚨 임계 위기 동반 · ` + diagTitle;
+ else if(guards.length>0) diagTitle += ' + 잠재 기저질환 견제 필요';
+ $('summary').className = 'summary ' + (panics.length||alerts.length||guards.length ? 'danger' : concScore>=1 ? 'warn' : 'good');
+ $('summary').innerHTML = `<b>${name?name+' · ':''}종합 진단: ${diagTitle}</b>` + (alerts.length?'<br>'+alerts.map(a=>'• '+a).join('<br>'):'<br>• 추가 일반 경고 없음');
 
-  function evalTwoWay(val, cmin, nmin, nmax, cmax) {
-    if (isNaN(val)) return null;
-    if (val <= cmin) return { score: 3, label: '위독(저하)' };
-    if (val >= cmax) return { score: 3, label: '위독(상승)' };
-    if (val < nmin) {
-      const mid = (cmin + nmin) / 2;
-      return val <= mid ? { score: 2, label: '중등 저하' } : { score: 1, label: '경미 저하' };
-    }
-    if (val > nmax) {
-      const mid = (nmax + cmax) / 2;
-      return val >= mid ? { score: 2, label: '중등 상승' } : { score: 1, label: '경미 상승' };
-    }
-    return { score: 0, label: '정상' };
-  }
+ if(guards.length>0){
+   $('guardrailBox').style.display='block';
+   $('guardrailBox').innerHTML = `<h4>🛡️ 사전감지 · 임상 견제장치 (${guards.length}건)</h4>` + guards.map(g=>`<div style="margin-bottom:3px">▸ ${g}</div>`).join('');
+ } else {
+   $('guardrailBox').style.display='none';
+ }
 
-  function evalHighOnly(val, nmax, cmax) {
-    if (isNaN(val)) return null;
-    if (val >= cmax) return { score: 3, label: '위독(고도)' };
-    if (val > nmax) {
-      const mid = (nmax + cmax) / 2;
-      return val >= mid ? { score: 2, label: '중등 상승' } : { score: 1, label: '경미 상승' };
-    }
-    return { score: 0, label: '정상' };
-  }
+ let fluidChoice = '';
+ let fluidShort = '하트만(LRS) 또는 Plasma-Lyte';
+ if(kHigh) { fluidChoice = '<b>1차 권장: 0.9% NS (생리식염수)</b> — 고칼륨혈증 교정 및 K 부하 회피 목적.'; fluidShort='0.9% NS'; }
+ else if(na>152) { fluidChoice = '<b>1차 권장: 0.9% NS 또는 Plasma-Lyte</b>로 관류 안정화 후 0.45% NS/D5W로 자유수 서서히 보충.'; fluidShort='0.9% NS 후 저장액 전환'; }
+ else if(albLow || tpLow || chkDiarrhea) { fluidChoice = '<b>1차 권장: 하트만(LRS) 또는 Plasma-Lyte (감량 속도)</b> — 교질삼투압 저하로 일반 속도의 50~70% 보수적 투여, 알부민/FFP 병행 검토.'; fluidShort='하트만/Plasma-Lyte (50~70% 감량)'; }
+ else { fluidChoice = '<b>1차 권장: 등장성 평형정질액 (하트만/LRS 또는 Plasma-Lyte)</b> — 세포외액 탈수 및 산염기 균형 정상화.'; }
 
-  function setDrugHighlight(id, active) {
-    const row = document.getElementById('dr-' + id);
-    if (!row) return;
-    const chk = row.querySelector('.d-chk');
-    if (active) {
-      row.classList.add('drug-active');
-      if (chk) chk.checked = true;
-    } else {
-      row.classList.remove('drug-active');
-      if (chk) chk.checked = false;
-    }
-  }
+ $('fluid').innerHTML = `<h3>1. 수액 제제 및 정상화 전략</h3>${fluidChoice}<br><b>정상화 목표:</b> 유효 오스몰 290~310 유지, 쇼크지수 &lt;1.0 회복, 기저 빈혈/저알부민 노출 대비.`;
 
-  function recalcAll() {
-    calcAllDrugs();
-    syncToSharedStorage();
+ const rate2=Math.max(0,Number($('maintRate2').value)||50), loss2=Math.max(0,Number($('ongoingLoss').value)||0), hours2=Math.max(1,Number($('calcHours').value)||24);
+ const def2 = w * dPct / 100 * 1000;
+ const maintDay = w * rate2;
+ const periodMaint = maintDay * hours2 / 24;
+ const periodLoss = loss2 * hours2 / 24;
+ const total2 = def2 + periodMaint + periodLoss;
+ const hourlyRate = total2 / hours2;
+ const first4hRate = (def2*0.25 + maintDay*4/24)/4;
+ const nextRate = hours2>4 ? (total2 - (def2*0.25 + maintDay*4/24))/(hours2-4) : hourlyRate;
+ const shockBolus = species==='고양이' ? `${(w*10).toFixed(0)}~${(w*15).toFixed(0)} mL` : `${(w*15).toFixed(0)}~${(w*20).toFixed(0)} mL`;
+ const splitGuide = (shockIdx&&shockIdx>1.0) || (sbp>0&&sbp<90) || lactate>3.0
+   ? `<br><span style="color:#b91c1c;font-weight:700">쇼크 소생 우선:</span> 먼저 <b>${shockBolus}</b>를 15~20분간 볼루스 투여 후 혈압·HR·Lactate 재평가!`
+   : (hours2>=12 ? `<br><b>분할 투여 팁:</b> 초반 4시간 <b>${first4hRate.toFixed(1)} mL/hr</b> 투여 후 1차 재평가, 이후 <b>${nextRate.toFixed(1)} mL/hr</b> 감속 유지.` : '');
 
-    let totalScore = 0;
-    let maxScore = 12;
-    let interps = [];
-    let goals = [];
-    let hasCritical = false;
+ $('amount').innerHTML = `<h3>2. 투여량 및 목표 시간 (${hours2}시간 기준)</h3>
+   • <b>탈수 부족량:</b> ${def2.toFixed(0)} mL (${dPct}% × ${w}kg)<br>
+   • <b>유지량 + 지속손실:</b> ${periodMaint.toFixed(0)} mL + ${periodLoss.toFixed(0)} mL<br>
+   • <b>총량 / 평균 속도:</b> <span style="font-size:17.5px;color:#1d4ed8;font-weight:800">${total2.toFixed(0)} mL (${hourlyRate.toFixed(1)} mL/hr)</span>${splitGuide}`;
 
-    const ment = parseInt(document.getElementById('in-ment').value, 10);
-    const resp = parseInt(document.getElementById('in-resp').value, 10);
-    const mm = parseInt(document.getElementById('in-mm').value, 10);
-    const trauma = parseInt(document.getElementById('in-trauma').value, 10);
+ const mons = [
+   `<b>PCV/TS 추적 (2~4시간 후):</b> 희석 폭 확인. ${postHctEst&&postHctEst<hctRefLow?`<span style="color:#b91c1c;font-weight:700">예상 희석 HCT(${postHctEst.toFixed(0)}%) 도달 감시!</span>`:'급격한 HCT/TP 하락 시 기저 빈혈·PLE 확정.'}`,
+   `<b>과수액 감시 (매 2~4시간):</b> 안정 호흡수(SRR 30회/분 이하), 흉부 수포음, 결막 부종, <b>체중 증가(1일 +5~7% 이내)</b>.`,
+   `<b>배뇨량(UOP) 및 관류:</b> 목표 소변량 <b>${(w*1.5).toFixed(1)}~${(w*2).toFixed(1)} mL/hr</b>, 점막 습윤도, CRT &lt; 2초.`
+ ];
+ if(na>150 || na<135) mons.push(`<b>전해질(Na) 재검 (4~6시간):</b> 시간당 Na 변동 <b>0.5 mEq/L</b> 이하 유지.`);
+ if(albLow || tpLow || chkDiarrhea) mons.push(`<b>PLE/저알부민 감시:</b> 복수 발생 여부 및 말초 사지 부종 촉진.`);
+ if(lactate>2.5 || (shockIdx&&shockIdx>1.0)) mons.push(`<b>쇼크 회복 평가 (1~2시간):</b> Lactate 50% 이상 감소 및 SBP &gt; 90 mmHg 유지 여부 확인.`);
 
-    const lblMap = ['정상', '경증 이상', '중등도', '위독(3점)'];
-    totalScore += setStatus('ment', ment, lblMap[ment]);
-    totalScore += setStatus('resp', resp, lblMap[resp]);
-    totalScore += setStatus('mm', mm, lblMap[mm]);
-    totalScore += setStatus('trauma', trauma, lblMap[trauma]);
+ $('monitoring').innerHTML = `<h3>3. 필수 관찰 및 모니터링</h3>` + mons.map(m=>`<div style="margin-bottom:3px">✓ ${m}</div>`).join('');
 
-    if (ment === 3 || resp === 3 || mm === 3 || trauma === 3) hasCritical = true;
+ const today = new Date().toISOString().slice(0,10);
+ const labLine = `Na ${na}(교정Na ${corrNa.toFixed(1)}), K ${k||'-'}, HCT ${hct||'-'}%, Hb ${hb||'-'}, Glu ${glu||'-'}, BUN ${bun||'-'}, Cre ${cre||'-'}, TP ${tp||'-'}, Alb ${alb||'-'}`;
+ const vitalLine = `HR ${hr||'-'}, SBP ${sbp||'-'}(SI ${shockIdx?shockIdx.toFixed(2):'-'}), Lactate ${lactate||'-'}, pH ${ph||'-'}`;
+ const flagsList = [chkDiarrhea?'만성설사/PLE의심':'', chkCardiac?'심잡음/심장병력':'', chkShock?'점막창백·건조/CRT지연':''].filter(Boolean).join(', ') || '특이 체크 없음';
 
-    drugConfig.forEach(d => setDrugHighlight(d.id, false));
+ $('geminiPrompt').value = `[수의학 임계/응급 감별 및 수액 처치 자문 요청]
+- 환자: ${species} (${ageLabel}), 체중 ${w}kg
+- 바이탈/관류: ${vitalLine}
+- 혈액검사: ${labLine}
+- 오스몰: 계산 ${calc.toFixed(1)} / 유효 ${eff.toFixed(1)} mOsm/kg
+- 임상소견: ${flagsList}
+- 평가 요약: ${diagTitle}
+${plainPanics.length ? '- 임계 위험 경고: ' + plainPanics.join(' / ') + '\n' : ''}${plainGuards.length ? '- 사전감지/견제 포인트: ' + plainGuards.join(' / ') + '\n' : ''}
+위 환자에서 생명을 위협하는 임계 수치 보완 조치와 탈수로 인해 마스킹된 빈혈·PLE 배제를 위한 추가 감별 검사, 안전한 수액 속도 조절 프로토콜을 정리해 주세요.`;
 
-    if (ment === 3) {
-      interps.push('<span class="crit-txt">[위독] 의식 혼수/지속 발작:</span> 뇌압 상승 및 저혈당·전해질 이상 감별 필수');
-      goals.push('발작 시 Midazolam 즉시 투여, 두부외상 의심 시 Mannitol 고려');
-      setDrugHighlight('midaz', true);
-    }
-    if (resp >= 2) {
-      interps.push('<span class="crit-txt">[위험] 호흡곤란/청색증:</span> 즉시 산소 공급 및 흉수·기흉·폐수종 감별');
-      goals.push('산소 케이지/플로우바이 투여 (목표 SpO₂ > 95%), 폐수종 의심 시 Furosemide');
-    }
-    if (trauma >= 2) {
-      interps.push('[출혈/탈수] 중등도 이상 출혈·탈수 소견');
-      goals.push('압박 지혈 및 Tranexamic acid 투여, 정질액 볼루스 교정');
-      setDrugHighlight('txa', true);
-      setDrugHighlight('fluid', true);
-    }
+ if(!fromInput || !$('clinicalMemo').value.trim()){
+   $('clinicalMemo').value = `[${today}] ${name||'환자'} (${species}, ${ageLabel}, ${w}kg) 임상·수액 평가
+1. 바이탈/검사: ${vitalLine}
+   - 혈액: ${labLine}
+   - 오스몰: 계산 ${calc.toFixed(1)} / 유효 ${eff.toFixed(1)} mOsm/kg (${osmStatus})
+2. 종합 평가: ${diagTitle}
+${plainPanics.length ? '   - [임계 위기]: ' + plainPanics.join('; ') + '\n' : ''}${plainGuards.length ? '   - [사전감지/견제]: ' + plainGuards.join('; ') + '\n' : ''}${alerts.length ? '   - [주의사항]: ' + alerts.map(a=>a.replace(/<[^>]*>/g,'')).join('; ') + '\n' : ''}3. 수액 계획 (${hours2}hr 기준):
+   - 제제: ${fluidShort}
+   - 총량: ${total2.toFixed(0)} mL (평균 ${hourlyRate.toFixed(1)} mL/hr | 탈수 ${dPct}%=${def2.toFixed(0)}mL + 유지 ${periodMaint.toFixed(0)}mL + 손실 ${periodLoss.toFixed(0)}mL)
+   - 분할: 초반 4hr ${first4hRate.toFixed(1)} mL/hr 투여 후 재평가 → 이후 ${nextRate.toFixed(1)} mL/hr
+4. 모니터링: 2~4hr 후 PCV/TS 재검${postHctEst&&postHctEst<hctRefLow?'(희석예상 HCT '+postHctEst.toFixed(0)+'%)':''}, 호흡수(SRR<30), 흉부청진, 목표 UOP ${(w*1.5).toFixed(1)}~${(w*2).toFixed(1)} mL/hr`;
+ }
+}
 
-    const hrVal = parseFloat(document.getElementById('in-hr').value);
-    const hrRes = evalTwoWay(hrVal,
-      parseFloat(document.getElementById('th-hr-cmin').value),
-      parseFloat(document.getElementById('th-hr-nmin').value),
-      parseFloat(document.getElementById('th-hr-nmax').value),
-      parseFloat(document.getElementById('th-hr-cmax').value)
-    );
-    if (hrRes) {
-      maxScore += 3;
-      totalScore += setStatus('hr', hrRes.score, hrRes.label);
-      if (hrRes.score === 3) hasCritical = true;
-      if (hrRes.score >= 2) {
-        interps.push(`HR 이상 (${hrVal} 회/분 - ${hrRes.label}): 부정맥/쇼크/통증 평가`);
-        if (hrVal <= parseFloat(document.getElementById('th-hr-cmin').value)) {
-          goals.push(`심각한 서맥(HR ${hrVal}) 교정: ECG 확인 후 Atropine 투여 고려`);
-          setDrugHighlight('atropine', true);
-        }
-      }
-    } else setStatus('hr', null);
+function copyText(elId, msg){
+ const el=$(elId);
+ if(!el.value.trim()){alert('복사할 내용이 없습니다.');return;}
+ navigator.clipboard.writeText(el.value).then(()=>alert(msg)).catch(()=>{el.select();document.execCommand('copy');alert(msg);});
+}
 
-    const tempVal = parseFloat(document.getElementById('in-temp').value);
-    const tempRes = evalTwoWay(tempVal,
-      parseFloat(document.getElementById('th-temp-cmin').value),
-      parseFloat(document.getElementById('th-temp-nmin').value),
-      parseFloat(document.getElementById('th-temp-nmax').value),
-      parseFloat(document.getElementById('th-temp-cmax').value)
-    );
-    if (tempRes) {
-      maxScore += 3;
-      totalScore += setStatus('temp', tempRes.score, tempRes.label);
-      if (tempRes.score === 3) hasCritical = true;
-      if (tempRes.score >= 2) {
-        interps.push(`체온 이상 (${tempVal}℃ - ${tempRes.label})`);
-        goals.push(tempVal < 37 ? `저체온(${tempVal}℃) 능동 가온 (목표 37.8℃ 이상)` : `고열(${tempVal}℃) 냉각 처치 (39.5℃ 도달 시 중단)`);
-      }
-    } else setStatus('temp', null);
+function openGeminiSearch(){
+ const txt = $('geminiPrompt').value.trim();
+ if(txt){
+   navigator.clipboard.writeText(txt).catch(()=>{});
+ }
+ window.open('https://gemini.google.com/app', 'geminiSearchWin', 'width=1100,height=850,noopener,noreferrer');
+}
 
-    const sbpVal = parseFloat(document.getElementById('in-sbp').value);
-    const sbpRes = evalTwoWay(sbpVal,
-      parseFloat(document.getElementById('th-sbp-cmin').value),
-      parseFloat(document.getElementById('th-sbp-nmin').value),
-      parseFloat(document.getElementById('th-sbp-nmax').value),
-      parseFloat(document.getElementById('th-sbp-cmax').value)
-    );
-    if (sbpRes) {
-      maxScore += 3;
-      totalScore += setStatus('sbp', sbpRes.score, sbpRes.label);
-      if (sbpRes.score === 3) hasCritical = true;
-      if (sbpRes.score >= 2 && sbpVal < 100) {
-        interps.push(`<span class="crit-txt">[저혈압] SBP ${sbpVal} mmHg:</span> 조직 저관류 및 급성신손상 위험`);
-        goals.push(`저혈압(SBP ${sbpVal}) 교정: 등장성 정질액 볼루스 투여 (목표 SBP ≥ 100 mmHg), 불응 시 Norepinephrine`);
-        setDrugHighlight('fluid', true);
-        if (sbpRes.score === 3) setDrugHighlight('norepi', true);
-      }
-    } else setStatus('sbp', null);
+function downloadMemoTxt(){
+ const content = $('clinicalMemo').value;
+ if(!content.trim()){alert('저장할 메모 내용이 없습니다.');return;}
+ const patient = val('name').trim() || '환자';
+ const dateStr = new Date().toISOString().slice(0,10);
+ const blob = new Blob([content], {type: 'text/plain;charset=utf-8'});
+ const url = URL.createObjectURL(blob);
+ const a = document.createElement('a');
+ a.href = url;
+ a.download = `${patient}_${dateStr}_임상평가.txt`;
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(url), 1500);
+}
 
-    const kVal = parseFloat(document.getElementById('in-k').value);
-    const kRes = evalTwoWay(kVal,
-      parseFloat(document.getElementById('th-k-cmin').value),
-      parseFloat(document.getElementById('th-k-nmin').value),
-      parseFloat(document.getElementById('th-k-nmax').value),
-      parseFloat(document.getElementById('th-k-cmax').value)
-    );
-    if (kRes) {
-      maxScore += 3;
-      totalScore += setStatus('k', kRes.score, kRes.label);
-      if (kRes.score === 3) hasCritical = true;
-      if (kRes.score >= 1) {
-        if (kVal > parseFloat(document.getElementById('th-k-nmax').value)) {
-          interps.push(`<span class="crit-txt">[고칼륨혈증] K⁺ ${kVal} mEq/L:</span> 서맥·심정지 위험 (요도폐색/무뇨/부신피질저하증 감별)`);
-          goals.push(`고칼륨(K⁺ ${kVal}) 교정: 0.9% NaCl 수액 + 10% Ca-gluconate 심근보호, K⁺≥6.5 시 Regular Insulin+Dex 투여 (목표 K⁺ < 5.5)`);
-          setDrugHighlight('cagluc', true);
-          setDrugHighlight('fluid', true);
-          if (kVal >= 6.5) setDrugHighlight('insulin', true);
-        } else {
-          interps.push(`[저칼륨혈증] K⁺ ${kVal} mEq/L: 전신 근무력·장폐색 유발`);
-          goals.push(`저칼륨(K⁺ ${kVal}) 보정: 수액 내 KCl 혼합 투여 (최대속도 ≤0.5 mEq/kg/hr 준수, 목표 K⁺ 3.8~4.5)`);
-          setDrugHighlight('kcl', true);
-        }
-      }
-    } else setStatus('k', null);
+async function saveAssessmentImage(){
+ const evaluated=($('summary').textContent||'').includes('종합 진단:');
+ if(!evaluated){alert('먼저 빠른 평가를 실행해주세요.');return;}
+ const target=document.querySelector('.layout');
+ const patient=`${val('name').trim()||'환자'}_${val('species')}_${val('wt')||'체중미입력'}kg`;
+ try{
+   if(!window.html2canvas){await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc);});}
+   const canvas=await html2canvas(target,{scale:2,backgroundColor:'#f3f6fb',useCORS:true,logging:false,windowWidth:Math.max(document.documentElement.clientWidth,target.scrollWidth)});
+   canvas.toBlob(blob=>{if(!blob){alert('이미지 생성에 실패했습니다.');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`C1_${patient}_${new Date().toISOString().slice(0,10)}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);},'image/png');
+ }catch(err){console.error(err);alert('이미지 저장에 실패했습니다.');}
+}
 
-    const hctVal = parseFloat(document.getElementById('in-hct').value);
-    const hctRes = evalTwoWay(hctVal,
-      parseFloat(document.getElementById('th-hct-cmin').value),
-      parseFloat(document.getElementById('th-hct-nmin').value),
-      parseFloat(document.getElementById('th-hct-nmax').value),
-      parseFloat(document.getElementById('th-hct-cmax').value)
-    );
-    if (hctRes) {
-      maxScore += 3;
-      totalScore += setStatus('hct', hctRes.score, hctRes.label);
-      if (hctRes.score === 3) hasCritical = true;
-      if (hctRes.score >= 2) {
-        if (hctVal < 30) {
-          interps.push(`<span class="crit-txt">[빈혈] HCT ${hctVal}%:</span> 산소운반능 저하`);
-          goals.push(`빈혈(HCT ${hctVal}%) 교정: pRBC/전혈 수혈 고려 (목표 HCT 25~30% 이상)`);
-          setDrugHighlight('blood', true);
-        } else {
-          interps.push(`[혈액농축] HCT ${hctVal}%: 심한 탈수·비장수축 평가`);
-          goals.push(`혈액농축(HCT ${hctVal}%) 교정: 수액 결손량 보충 (목표 HCT < 55%)`);
-          setDrugHighlight('fluid', true);
-        }
-      }
-    } else setStatus('hct', null);
+$('fluidNa').addEventListener('change',()=>{$('customNaWrap').style.display=$('fluidNa').value==='custom'?'block':'none';});
+['dehydPct','maintRate2','ongoingLoss','calcHours','customNa2'].forEach(id=>$(id).addEventListener('input',()=>{if($('summary').textContent.includes('종합 진단:'))evaluateNow(true);}));
 
-    const tpVal = parseFloat(document.getElementById('in-tp').value);
-    const tpRes = evalTwoWay(tpVal,
-      parseFloat(document.getElementById('th-tp-cmin').value),
-      parseFloat(document.getElementById('th-tp-nmin').value),
-      parseFloat(document.getElementById('th-tp-nmax').value),
-      parseFloat(document.getElementById('th-tp-cmax').value)
-    );
-    if (tpRes) {
-      maxScore += 3;
-      totalScore += setStatus('tp', tpRes.score, tpRes.label);
-      if (tpRes.score === 3) hasCritical = true;
-    } else setStatus('tp', null);
+function resetForm(){
+ document.querySelectorAll('input[type=text],input[type=number],input:not([type])').forEach(i=>i.value='');
+ document.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=false);
+ clearLabImage(1);
+ clearLabImage(2);
+ try{localStorage.removeItem(SHARED_STORAGE_KEY);}catch(e){}
+ $('c1-sync-pill').style.display='none';
+ $('dehydPct').value=0;$('maintRate2').value=50;$('ongoingLoss').value=0;$('calcHours').value=24;$('fluidNa').value='130';$('species').selectedIndex=0;$('ageGroup').selectedIndex=0;
+ $('assessmentRows').innerHTML='<tr><td colspan="3" style="padding:8px;color:#64748b">검사값 입력 후 빠른 평가를 누르세요.</td></tr>';
+ $('summary').innerHTML='환자와 검사값을 입력하고 빠른 평가를 누르세요.';$('summary').className='summary';
+ $('panicBox').style.display='none';
+ $('guardrailBox').style.display='none';
+ $('geminiPrompt').value='';
+ $('clinicalMemo').value='';
+ $('fluid').innerHTML='<h3>1. 수액 제제 및 정상화 전략</h3>검사 입력 후 평가를 실행하세요.';
+ $('amount').innerHTML='<h3>2. 투여량 및 속도 계획</h3>평가 후 계산됩니다.';
+ $('monitoring').innerHTML='<h3>3. 필수 관찰 및 모니터링</h3>평가 후 맞춤형 모니터링 기준이 표시됩니다.';
+}
 
-    if (!isNaN(hctVal) && !isNaN(tpVal)) {
-      if (hctVal >= 56 && tpVal >= 8.0) {
-        interps.push('<span class="crit-txt">[복합패턴] HCT↑ + TP↑ 동시 상승:</span> 심한 혈액농축(탈수) 상태 — 가려진 빈혈·단백소실 주의');
-      } else if (hctVal <= 28 && tpVal <= 5.0) {
-        interps.push('<span class="crit-txt">[복합패턴] HCT↓ + TP↓ 동시 저하:</span> 급성 전혈 출혈 또는 위장관 동시 소실 시사');
-      }
-    }
-
-    const albVal = parseFloat(document.getElementById('in-alb').value);
-    const albRes = evalTwoWay(albVal,
-      parseFloat(document.getElementById('th-alb-cmin').value),
-      parseFloat(document.getElementById('th-alb-nmin').value),
-      parseFloat(document.getElementById('th-alb-nmax').value),
-      parseFloat(document.getElementById('th-alb-cmax').value)
-    );
-    if (albRes) {
-      maxScore += 3;
-      totalScore += setStatus('alb', albRes.score, albRes.label);
-      if (albRes.score === 3) hasCritical = true;
-      if (albRes.score >= 2 && albVal < 2.0) {
-        interps.push(`<span class="crit-txt">[저알부민혈증] ALB ${albVal} g/dL:</span> 교질삼투압 저하·부종/흉복수·사망률 상승 지표`);
-        goals.push(`저알부민(ALB ${albVal}) 보정: 신선동결혈장(FFP)/알부민 고려 (목표 ALB ≥ 2.0 g/dL)`);
-        setDrugHighlight('blood', true);
-      }
-    } else setStatus('alb', null);
-
-    const bunVal = parseFloat(document.getElementById('in-bun').value);
-    const bunRes = evalHighOnly(bunVal,
-      parseFloat(document.getElementById('th-bun-nmax').value),
-      parseFloat(document.getElementById('th-bun-cmax').value)
-    );
-    if (bunRes) {
-      maxScore += 3;
-      totalScore += setStatus('bun', bunRes.score, bunRes.label);
-      if (bunRes.score === 3) hasCritical = true;
-    } else setStatus('bun', null);
-
-    const creaVal = parseFloat(document.getElementById('in-crea').value);
-    const creaRes = evalHighOnly(creaVal,
-      parseFloat(document.getElementById('th-crea-nmax').value),
-      parseFloat(document.getElementById('th-crea-cmax').value)
-    );
-    if (creaRes) {
-      maxScore += 3;
-      totalScore += setStatus('crea', creaRes.score, creaRes.label);
-      if (creaRes.score === 3) hasCritical = true;
-      if (creaRes.score >= 2) {
-        interps.push(`<span class="crit-txt">[급성신손상] Creatinine ${creaVal} mg/dL:</span> 신장 관류 확보 및 요량(UOP ≥ 1~2 mL/kg/hr) 감시 필수`);
-        goals.push(`AKI(Crea ${creaVal}) 교정: 탈수 보정 후 핍뇨 시 Furosemide / Mannitol 투여`);
-        setDrugHighlight('furo', true);
-        setDrugHighlight('mannitol', true);
-      }
-    } else setStatus('crea', null);
-
-    if (!isNaN(bunVal) && !isNaN(creaVal) && bunVal > 45 && creaVal <= 1.6) {
-      interps.push('[복합패턴] BUN 단독 상승 (Crea 정상): 신전성 탈수, 고단백 식이 또는 상부 위장관 출혈 시사');
-    }
-
-    const phosVal = parseFloat(document.getElementById('in-phos').value);
-    const phosRes = evalTwoWay(phosVal,
-      parseFloat(document.getElementById('th-phos-cmin').value),
-      parseFloat(document.getElementById('th-phos-nmin').value),
-      parseFloat(document.getElementById('th-phos-nmax').value),
-      parseFloat(document.getElementById('th-phos-cmax').value)
-    );
-    if (phosRes) {
-      maxScore += 3;
-      totalScore += setStatus('phos', phosRes.score, phosRes.label);
-      if (phosRes.score === 3) hasCritical = true;
-      if (phosRes.score >= 2) {
-        interps.push(`인(Phosphorus) 이상 (${phosVal} mg/dL): ${phosVal > 6 ? '신장 배설 저하·조직괴사' : '용혈·재급식증후군 위험'}`);
-      }
-    } else setStatus('phos', null);
-
-    const ckVal = parseFloat(document.getElementById('in-ck').value);
-    const ckRes = evalHighOnly(ckVal,
-      parseFloat(document.getElementById('th-ck-nmax').value),
-      parseFloat(document.getElementById('th-ck-cmax').value)
-    );
-    if (ckRes) {
-      maxScore += 3;
-      totalScore += setStatus('ck', ckRes.score, ckRes.label);
-      if (ckRes.score === 3) hasCritical = true;
-      if (ckRes.score >= 2) {
-        interps.push(`CK 상승 (${ckVal} U/L): 광범위 근육 손상·허혈·횡문근융해 — 수액 이뇨로 신세뇨관 보호 필요`);
-      }
-    } else setStatus('ck', null);
-
-    const ldhVal = parseFloat(document.getElementById('in-ldh').value);
-    const ldhRes = evalHighOnly(ldhVal,
-      parseFloat(document.getElementById('th-ldh-nmax').value),
-      parseFloat(document.getElementById('th-ldh-cmax').value)
-    );
-    if (ldhRes) {
-      maxScore += 3;
-      totalScore += setStatus('ldh', ldhRes.score, ldhRes.label);
-      if (ldhRes.score === 3) hasCritical = true;
-      if (ldhRes.score >= 2) {
-        interps.push(`LDH 상승 (${ldhVal} U/L): 전신 세포 파괴·혈관내 용혈·저산소 조직손상`);
-      }
-    } else setStatus('ldh', null);
-
-    const lacVal = parseFloat(document.getElementById('in-lac').value);
-    const lacRes = evalHighOnly(lacVal,
-      parseFloat(document.getElementById('th-lac-nmax').value),
-      parseFloat(document.getElementById('th-lac-cmax').value)
-    );
-    if (lacRes) {
-      maxScore += 3;
-      totalScore += setStatus('lac', lacRes.score, lacRes.label);
-      if (lacRes.score === 3) hasCritical = true;
-      if (lacRes.score >= 2) {
-        interps.push(`<span class="crit-txt">[젖산산증] Lactate ${lacVal} mmol/L:</span> 전신 조직 저산소증/쇼크 — 2시간 내 50% 이상 감소 목표`);
-        goals.push(`젖산(${lacVal}) 교정: 쇼크 수액 소생술 및 산소 공급 (목표 Lactate < 2.5 mmol/L)`);
-        setDrugHighlight('fluid', true);
-      }
-    } else setStatus('lac', null);
-
-    const gluVal = parseFloat(document.getElementById('in-glu').value);
-    const gluRes = evalTwoWay(gluVal,
-      parseFloat(document.getElementById('th-glu-cmin').value),
-      parseFloat(document.getElementById('th-glu-nmin').value),
-      parseFloat(document.getElementById('th-glu-nmax').value),
-      350
-    );
-    if (gluRes) {
-      maxScore += 3;
-      totalScore += setStatus('glu', gluRes.score, gluRes.label);
-      if (gluRes.score === 3) hasCritical = true;
-      if (!isNaN(gluVal) && gluVal < parseFloat(document.getElementById('th-glu-nmin').value)) {
-        interps.push(`<span class="crit-txt">[저혈당] Glucose ${gluVal} mg/dL:</span> 패혈증·신생/소형견 저혈당 쇼크 위험`);
-        goals.push(`저혈당(${gluVal}) 즉시 교정: 50% Dextrose 1:2 희석 IV 투여 후 2.5~5% 포도당 수액 유지`);
-        setDrugHighlight('dex', true);
-      }
-    } else setStatus('glu', null);
-
-    const pct = Math.round((totalScore / maxScore) * 100);
-    document.getElementById('tot-score').textContent = totalScore;
-    document.getElementById('max-score').textContent = maxScore;
-    document.getElementById('risk-pct').textContent = pct;
-
-    const badge = document.getElementById('risk-badge');
-    const bar = document.getElementById('risk-bar');
-    const surv = document.getElementById('survival-txt');
-    const hero = document.getElementById('risk-hero-box');
-
-    bar.style.width = Math.min(100, pct) + '%';
-
-    if (pct <= 18 && !hasCritical) {
-      badge.textContent = '1단계: 안정 (Low Risk)';
-      badge.style.background = '#dcfce7'; badge.style.color = '#166534';
-      bar.style.background = '#16a34a';
-      hero.style.borderColor = '#86efac';
-      surv.textContent = '현재 입력값 기준: 낮은 경고 신호 수. 반복 평가가 필요합니다.';
-    } else if (pct <= 38) {
-      badge.textContent = '2단계: 주의 (Moderate Risk)';
-      badge.style.background = '#fef9c3'; badge.style.color = '#854d0e';
-      bar.style.background = '#eab308';
-      hero.style.borderColor = '#fde047';
-      surv.textContent = '현재 입력값 기준: 주의 신호가 있습니다. 원인 확인과 추세 관찰이 필요합니다.';
-    } else if (pct <= 60) {
-      badge.textContent = '3단계: 위급 (High Risk)';
-      badge.style.background = '#ffedd5'; badge.style.color = '#9a3412';
-      bar.style.background = '#f97316';
-      hero.style.borderColor = '#fdba74';
-      surv.textContent = '현재 입력값 기준: 중대한 이상 신호. 집중 모니터링과 신속한 원인 평가를 고려하세요.';
-    } else {
-      badge.textContent = '4단계: 최위급 (Critical Risk)';
-      badge.style.background = '#fee2e2'; badge.style.color = '#991b1b';
-      bar.style.background = '#dc2626';
-      hero.style.borderColor = '#fca5a5';
-      surv.textContent = '현재 입력값 기준: 다수/중증 이상 신호. 즉시 환자 재평가·응급 안정화가 우선입니다.';
-    }
-
-    function simpleFlag(id, value, low, high, label, unit) {
-      const st = document.getElementById('st-' + id), sc = document.getElementById('sc-' + id);
-      if (!st || !sc) return;
-      if (value === null || Number.isNaN(value)) { st.className='st-pill st-none'; st.textContent='-'; sc.textContent='-'; return; }
-      let text='정상', cls='st-0';
-      if (value < low) { text='저하'; cls='st-2'; }
-      else if (value > high) { text='상승'; cls='st-2'; }
-      st.className='st-pill '+cls; st.textContent=text; sc.textContent=value;
-      if (value < low || value > high) interps.push(`<span class="crit-txt">[확장검사 이상] ${label} ${value} ${unit}:</span> 임상상·검사실 기준 및 추세와 함께 확인`);
-    }
-    const ph=parseFloat(document.getElementById('in-ph').value), tco2=parseFloat(document.getElementById('in-tco2').value);
-    simpleFlag('ph', Number.isNaN(ph)?null:ph, parseFloat(document.getElementById('th-ph-nmin').value), parseFloat(document.getElementById('th-ph-nmax').value), 'pH', '');
-    simpleFlag('tco2', Number.isNaN(tco2)?null:tco2, parseFloat(document.getElementById('th-tco2-nmin').value), parseFloat(document.getElementById('th-tco2-nmax').value), 'TCO₂', 'mmol/L');
-    const hco3=parseFloat(document.getElementById('in-hco3').value), pco2=parseFloat(document.getElementById('in-pco2').value), be=parseFloat(document.getElementById('in-be').value);
-    simpleFlag('hco3', Number.isNaN(hco3)?null:hco3, parseFloat(document.getElementById('th-hco3-nmin').value), parseFloat(document.getElementById('th-hco3-nmax').value), 'HCO₃⁻', 'mmol/L');
-    simpleFlag('pco2', Number.isNaN(pco2)?null:pco2, parseFloat(document.getElementById('th-pco2-nmin').value), parseFloat(document.getElementById('th-pco2-nmax').value), 'pCO₂', 'mmHg');
-    simpleFlag('be', Number.isNaN(be)?null:be, parseFloat(document.getElementById('th-be-nmin').value), parseFloat(document.getElementById('th-be-nmax').value), 'Base excess', 'mmol/L');
-    const na=parseFloat(document.getElementById('in-na').value), cl=parseFloat(document.getElementById('in-cl').value), ica=parseFloat(document.getElementById('in-ica').value);
-    simpleFlag('na', Number.isNaN(na)?null:na, parseFloat(document.getElementById('th-na-nmin').value), parseFloat(document.getElementById('th-na-nmax').value), 'Na⁺', 'mmol/L');
-    simpleFlag('cl', Number.isNaN(cl)?null:cl, parseFloat(document.getElementById('th-cl-nmin').value), parseFloat(document.getElementById('th-cl-nmax').value), 'Cl⁻', 'mmol/L');
-    simpleFlag('ica', Number.isNaN(ica)?null:ica, parseFloat(document.getElementById('th-ica-nmin').value), parseFloat(document.getElementById('th-ica-nmax').value), 'iCa', 'mmol/L');
-    const spo2=parseFloat(document.getElementById('in-spo2').value);
-    simpleFlag('spo2', Number.isNaN(spo2)?null:spo2, parseFloat(document.getElementById('th-spo2-nmin').value), 100, 'SpO₂', '%');
-    const bnp=parseFloat(document.getElementById('in-bnp').value);
-    const bnpSt=document.getElementById('st-bnp'), bnpSc=document.getElementById('sc-bnp');
-    if (Number.isNaN(bnp)) { bnpSt.className='st-pill st-none'; bnpSt.textContent='미입력'; bnpSc.textContent='참고'; }
-    else { bnpSt.className='st-pill st-1'; bnpSt.textContent='참고'; bnpSc.textContent=bnp; interps.push(`[심장 바이오마커] ${document.getElementById('bnp-type').value} ${bnp} ${document.getElementById('in-bnp-unit').value}: 심장초음파/흉부영상 및 신장기능과 함께 해석`); }
-
-    const listEl = document.getElementById('interp-list');
-    if (interps.length > 0) {
-      listEl.innerHTML = interps.map(item => `<li>${item}</li>`).join('');
-    } else {
-      listEl.innerHTML = '<li style="color:#166534;">입력된 모든 지표가 설정된 정상 범위 내에 있습니다.</li>';
-    }
-
-    const mentNow = parseInt(document.getElementById('in-ment').value,10);
-    const respNow = parseInt(document.getElementById('in-resp').value,10);
-    const mmNow = parseInt(document.getElementById('in-mm').value,10);
-    const traumaNow = parseInt(document.getElementById('in-trauma').value,10);
-    const sbpNow = parseFloat(document.getElementById('in-sbp').value);
-    const kNow = parseFloat(document.getElementById('in-k').value);
-    const gluNow = parseFloat(document.getElementById('in-glu').value);
-    const lacNow = parseFloat(document.getElementById('in-lac').value);
-    const tempNow = parseFloat(document.getElementById('in-temp').value);
-    const hctNow = parseFloat(document.getElementById('in-hct').value);
-    const albNow = parseFloat(document.getElementById('in-alb').value);
-    const creaNow = parseFloat(document.getElementById('in-crea').value);
-    const tests = [];
-    const stabilize = [];
-    const urgent = [];
-    if (mentNow >= 2) { urgent.push('의식저하/혼미: 기도 보호·환기·혈당·체온·전해질 즉시 확인'); tests.push('POC glucose, 혈액가스/전해질, 신경학적 평가'); stabilize.push('기도 개방성 및 보호반사 확인, 흡인 관리, 산소화/혈압 모니터링'); }
-    if (respNow >= 2) { urgent.push('호흡곤란/청색증: 검사보다 산소화와 스트레스 최소화 우선'); tests.push('SpO₂, 흉부 POCUS, 안정화 후 흉부 방사선/혈액가스'); stabilize.push('최소 핸들링 산소 공급, 호흡노력/SpO₂ 지속 관찰'); }
-    if (mmNow >= 2 || traumaNow >= 2 || (!isNaN(sbpNow) && sbpNow < 90)) { urgent.push('비정상 점막/출혈/SBP 저하: 저관류/쇼크 평가'); tests.push('혈압 재측정, ECG, PCV/TP, lactate 추세, POCUS 체강액 확인'); stabilize.push('외부 출혈 직접 압박·IV/IO 확보·체온 유지; 소량 단계 수액 후 재평가'); }
-    if (!isNaN(kNow) && kNow >= 6.5) { urgent.push('고칼륨 ≥6.5 mEq/L: 부정맥 위험, 즉시 ECG와 재검'); tests.push('ECG, 전해질 재측정, 혈액가스·신장수치, 요도폐색/요량 평가'); stabilize.push('ECG·혈압 감시 아래 원인 교정 및 심근 보호/세포내 이동 치료'); }
-    if (!isNaN(gluNow) && gluNow < 60) { urgent.push('저혈당 <60 mg/dL: 즉시 재확인·교정'); tests.push('POC glucose 재측정, 패혈증/간질환/소형견 원인 평가'); stabilize.push('정맥 포도당 희석·분할 투여 후 짧은 간격으로 혈당 재측정'); }
-    if (!isNaN(lacNow) && lacNow >= 4) { urgent.push('젖산 ≥4 mmol/L: 저관류 원인 평가 및 추세 확인'); tests.push('동일 조건 lactate 재검, 혈압·점막·CRT·체온·요량 확인'); stabilize.push('쇼크 원인에 맞는 관류 개선 후 bolus 반응 재평가'); }
-    if (!isNaN(tempNow) && (tempNow < 35.5 || tempNow >= 40.5)) { urgent.push('극심한 저체온/고체온: 측정 재확인 및 동반 쇼크 평가'); tests.push('체온 연속 측정, 혈당·전해질·혈액가스'); stabilize.push(tempNow < 35.5 ? '점진적 능동 가온 및 ECG·혈압·혈당 감시' : '조절된 냉각과 관류 지원, 과냉각 방지'); }
-    if (!isNaN(hctNow) && hctNow < 20) { urgent.push('HCT <20%: 급성/만성 경과 및 산소운반능 평가'); tests.push('CBC/reticulocyte, smear, 혈액형·교차시험'); stabilize.push('산소 공급 및 임상 증상·추세 기반 수혈 판단'); }
-    if (!isNaN(albNow) && albNow < 1.5) { urgent.push('ALB <1.5 g/dL: 부종/흉복수 및 혈관내 용적 평가'); tests.push('UPC, 간 기능·응고, GI 단백소실 평가, 흉복수 POCUS'); stabilize.push('수액 과부하 및 체강액/부종 감시'); }
-    if (!isNaN(creaNow) && creaNow >= 4.5) { urgent.push('Creatinine ≥4.5 mg/dL: AKI/요로폐색 감별 및 요량 감시'); tests.push('요량·체중·수분균형, UA/USG, 신장·방광 초음파'); stabilize.push('수분결핍 교정 및 요로폐색 해소, 과수액 징후 감시'); }
-    if (!urgent.length) urgent.push('현재 입력에서 즉시 경고 기준 항목이 뚜렷하지 않습니다. 누락 검사와 임상상을 확인하세요.');
-    if (!tests.length) tests.push('환자 상태에 따라 CBC/생화학/전해질/혈액가스/혈압/ECG/POCUS 선택 시행');
-    if (!stabilize.length) stabilize.push('ABC, 체온, 혈당, 관류(멘탈·점막·CRT·혈압·요량) 확인 및 15–30분 간격 재평가');
-
-    const alertEl = document.getElementById('workflow-alert');
-    alertEl.textContent = urgent.length > 1 || hasCritical ? '🚨 즉시/우선 평가할 위험 신호가 감지됨 — 개별 항목 우선 확인' : '⚠️ 점수는 선별 참고용입니다. 임상적으로 불안정하면 즉시 안정화하세요.';
-
-    document.getElementById('workflow-tests').innerHTML = tests.map(x => `<li>${x}</li>`).join('');
-    document.getElementById('workflow-stabilize').innerHTML = stabilize.map(x => `<li>${x}</li>`).join('');
-
-    if (!goalManualEdited) {
-      const gEl = document.getElementById('primary-goal-text');
-      if (goals.length > 0) {
-        gEl.value = goals.map((g, i) => `${i + 1}. ${g}`).join('\n');
-      } else {
-        gEl.value = '1. 정맥 카테터 확보 및 기본 활력징후 안정 유지\n2. 2시간 간격 재평가 및 원인 질환 정밀 감별';
-      }
-    }
-  }
-
-  function loadSampleCase() {
-    document.getElementById('p-name').value = '콩이';
-    document.getElementById('p-species').value = 'cat';
-    document.getElementById('p-weight').value = '4.8';
-    document.getElementById('dobu-weight').value = '4.8';
-    document.getElementById('p-cc').value = '요도폐색 / 고칼륨·질소혈증';
-    applySpeciesPreset(true);
-
-    document.getElementById('in-ment').value = '2';
-    document.getElementById('in-resp').value = '1';
-    document.getElementById('in-mm').value = '2';
-    document.getElementById('in-trauma').value = '1';
-    document.getElementById('in-hr').value = '115';
-    document.getElementById('in-temp').value = '36.2';
-    document.getElementById('in-sbp').value = '80';
-
-    document.getElementById('in-k').value = '7.8';
-    document.getElementById('in-hct').value = '52';
-    document.getElementById('in-tp').value = '8.4';
-    document.getElementById('in-alb').value = '2.8';
-    document.getElementById('in-bun').value = '115';
-    document.getElementById('in-crea').value = '6.2';
-    document.getElementById('in-phos').value = '8.5';
-    document.getElementById('in-ck').value = '1800';
-    document.getElementById('in-ldh').value = '950';
-    document.getElementById('in-lac').value = '4.2';
-    document.getElementById('in-glu').value = '135';
-
-    goalManualEdited = false;
-    calcDobutamineMix();
-    recalcAll();
-  }
-
-  function resetAll() {
-    document.getElementById('p-name').value = '';
-    document.getElementById('p-cc').value = '';
-    document.getElementById('in-ment').value = '0';
-    document.getElementById('in-resp').value = '0';
-    document.getElementById('in-mm').value = '0';
-    document.getElementById('in-trauma').value = '0';
-    ['hr','temp','sbp','k','ph','hco3','tco2','be','pco2','ica','spo2','na','cl','hct','tp','alb','bun','crea','phos','ck','ldh','lac','glu','bnp'].forEach(id => {
-      const el = document.getElementById('in-' + id);
-      if (el) {
-        el.value = '';
-        el.classList.remove('synced-field');
-      }
-    });
-    document.getElementById('sync-badge').style.display = 'none';
-    try { localStorage.removeItem(SHARED_STORAGE_KEY); } catch (e) {}
-    goalManualEdited = false;
-    recalcAll();
-  }
-
-  function calcDobutamineMix() {
-    const weight = parseFloat(document.getElementById('dobu-weight').value);
-    const dose = parseFloat(document.getElementById('dobu-dose').value);
-    const stock = parseFloat(document.getElementById('dobu-stock').value);
-    const finalVol = parseFloat(document.getElementById('dobu-final-volume').value);
-    const out = document.getElementById('dobu-mix-result');
-    if (!(weight > 0 && dose > 0 && stock > 0 && finalVol > 0)) { out.textContent = '체중·용량·제품농도·최종 총량을 올바르게 입력하세요.'; return; }
-    const drugMg = dose * weight * 60 * finalVol / (1000 * 16.67);
-    const drugMl = drugMg / stock;
-    if (drugMl >= finalVol) { out.textContent = '약물 부피가 최종 용량보다 큽니다.'; return; }
-    const diluent = finalVol - drugMl;
-    const concMcgMl = drugMg * 1000 / finalVol;
-    const rateMlHr = dose * weight * 60 / concMcgMl;
-    out.textContent = `${weight} kg · ${dose} mcg/kg/min: 약물 ${drugMg.toFixed(2)} mg (${drugMl.toFixed(2)} mL) + 5% Dex ${diluent.toFixed(2)} mL → ${finalVol} mL (${concMcgMl.toFixed(0)} mcg/mL, ${rateMlHr.toFixed(2)} mL/hr)`;
-  }
-
-  // 페이지 로드 시 C1 전달값 자동 적용 후 전체 재계산
-  applySharedDataOnLoad();
-  calcDobutamineMix();
-  recalcAll();
-
-  async function saveDashboardImage() {
-    const btn = document.querySelector('button[onclick="saveDashboardImage()"]');
-    const originalText = btn.textContent;
-    btn.textContent = '저장 중…';
-    btn.disabled = true;
-    try {
-      if (typeof html2canvas === 'undefined') {
-        alert('이미지 저장 라이브러리를 불러오지 못했습니다.');
-        return;
-      }
-      const target = document.querySelector('.dashboard');
-      const canvas = await html2canvas(target, {
-        scale: 2,
-        backgroundColor: '#ffffff',
-        useCORS: true,
-        logging: false,
-        windowWidth: Math.max(document.documentElement.clientWidth, 1600)
-      });
-      const link = document.createElement('a');
-      const patient = (document.getElementById('p-name').value || '응급환자').trim().replace(/[\\/:*?"<>|]/g, '_');
-      const date = new Date().toISOString().slice(0, 10);
-      link.download = `응급중증도_${patient}_${date}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-    } catch (err) {
-      console.error(err);
-      alert('이미지 저장 중 오류가 발생했습니다.');
-    } finally {
-      btn.textContent = originalText;
-      btn.disabled = false;
-    }
-  }
-</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-</body>
-</html>
+loadSharedDataToC1();
+</script></body></html>
