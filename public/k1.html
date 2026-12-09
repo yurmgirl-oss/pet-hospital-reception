@@ -71,11 +71,11 @@
   /* 3-Frame Grid */
   .three-frames {
     display: grid;
-    grid-template-columns: minmax(0,1fr) minmax(0,1.6fr) minmax(0,1.2fr);
+    grid-template-columns: minmax(230px,0.8fr) minmax(500px,1.45fr) minmax(760px,2fr);
     gap: 12px;
     align-items: stretch;
   }
-  @media (max-width: 1350px) {
+  @media (max-width: 1550px) {
     .three-frames { grid-template-columns: 1fr; }
   }
 
@@ -201,8 +201,11 @@
   .drug-table th { background: #fce7f3; color: #831843; font-weight: 800; text-align: center; }
   .frame-3 .drug-table { font-size: 0.8rem; letter-spacing: 0.012em; }
   .frame-3 .drug-table th, .frame-3 .drug-table td { padding: 5px 6px; }
-  /* Frame 3: 1차 교정 적응증 칸을 약 5cm 폭으로 확보 */
-  .frame-3 .drug-table th:last-child, .frame-3 .drug-table td:last-child { width: 5cm; min-width: 5cm; }
+  /* Frame 3: 1차 교정 적응증 칸을 12cm 이상 확보해 설명이 한 줄에 가깝게 표시 */
+  .frame-3 .drug-table th:last-child, .frame-3 .drug-table td:last-child { width: 12cm; min-width: 12cm; }
+  .frame-3 .drug-table td:last-child { font-size: 0.72rem; line-height: 1.3; }
+  .frame-2, .frame-3 { height: 100%; min-height: 0; }
+  .frame-2 .frame-body, .frame-3 .frame-body { min-height: 0; }
   .drug-active { background: #fef9c3 !important; }
   .dose-rate-in {
     width: 54px;
@@ -549,9 +552,9 @@
 </table>
 </details>
 <!-- 2-3. 자동 결과 판독 및 임상 해석 -->
-<div class="card-box" style="flex:0 0 30%; min-height:95px;">
+<div class="card-box" style="flex:0 0 42%; min-height:170px;">
 <div class="card-title">📋 실시간 결과 판독 및 복합 패턴 분석</div>
-<ul class="interp-list" id="interp-list" style="max-height:100px;">
+<ul class="interp-list" id="interp-list" style="max-height:180px;">
 <li>좌측 프레임에 수치를 입력하면 이상 항목과 복합 병태생리 패턴이 자동 판독됩니다.</li>
 </ul>
 </div>
