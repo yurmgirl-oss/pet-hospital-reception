@@ -300,6 +300,34 @@ function evaluateNow(fromInput=false){
  const renalFlag = (bun>=35)||(cre>=1.8);
  const bunCreRatio = (bun>0 && cre>0) ? (bun/cre) : 0;
 
+ // BUN/Crea 비율 및 HCT/TP 균형 종합 해석
+ let ratioValTxt = bunCreRatio>0 ? `${bunCreRatio.toFixed(1)} : 1` : '—';
+ let ratioBadgeHtml = '<span class="badge b-ok">미산출</span>';
+ let ratioPlainTxt = '';
+ if(bunCreRatio>0){
+   if(bun>=35 && cre<1.6 && bunCreRatio>25){
+     ratioBadgeHtml = '<span class="badge b-high">신전성/상부GI출혈↑</span>';
+     ratioPlainTxt = `BUN/Crea ${bunCreRatio.toFixed(1)} (신전성 탈수 또는 상부 위장관 출혈 의심)`;
+   } else if(renalFlag && bunCreRatio>20){
+     ratioBadgeHtml = '<span class="badge b-warn">신전성 탈수 우세</span>';
+     ratioPlainTxt = `BUN/Crea ${bunCreRatio.toFixed(1)} (신전성 탈수 성분 우세 - 수액 반응 추적)`;
+   } else if(renalFlag && bunCreRatio<=20){
+     ratioBadgeHtml = '<span class="badge b-high">신성(AKI)/폐색 의심</span>';
+     ratioPlainTxt = `BUN/Crea ${bunCreRatio.toFixed(1)} (비례 상승 - 내인성 신손상/폐색 감별)`;
+   } else if(bunCreRatio<10){
+     ratioBadgeHtml = '<span class="badge b-warn">저비율(간/단백↓)</span>';
+     ratioPlainTxt = `BUN/Crea ${bunCreRatio.toFixed(1)} (요소합성 저하/간기능·이뇨 영향)`;
+   } else {
+     ratioBadgeHtml = '<span class="badge b-ok">비율 균형</span>';
+     ratioPlainTxt = `BUN/Crea ${bunCreRatio.toFixed(1)} (균형 범위)`;
+   }
+ }
+ const maskedAnemiaSuspect = (tpHigh || albHigh || bun>=30 || chkShock) && hct>0 && hct<=hctRefLow+5 && !hctLow;
+ if(maskedAnemiaSuspect){
+   ratioValTxt += ' · HCT/TP해리';
+   ratioBadgeHtml += ' <span class="badge b-warn">빈혈마스킹주의</span>';
+ }
+
  let concScore = (hctHigh?1:0) + (tpHigh?1:0) + (albHigh?1:0) + (chkShock?1:0) + (shockIdx&&shockIdx>1.0?1:0);
  let estimatedPct = concScore>=3?7 : concScore===2?5 : concScore===1?3.5 : (chkShock?5:0);
  if(!fromInput){
@@ -351,9 +379,9 @@ function evaluateNow(fromInput=false){
    guards.push(`<b>[보상성 쇼크 사전감지 (쇼크지수 ${shockIdx.toFixed(2)})]</b> 수축기 혈압(${sbp} mmHg)은 정상으로 유지되고 있으나 심박수(${hr})가 상승한 보상성 쇼크 초기입니다. 혈압이 떨어지기 전에 선제적 수액 소생이 필요합니다.`);
    plainGuards.push(`보상성 쇼크 감지(SI ${shockIdx.toFixed(2)}) - 혈압 하강 전 선제 대응`);
  }
- if((tpHigh || albHigh || bun>=30 || chkShock) && hct>0 && hct<=hctRefLow+5 && !hctLow){
-   guards.push(`<b>[마스킹된 빈혈 의심]</b> TP/Alb 상승·질소혈증 등 탈수 정황 대비 HCT(${hct}%)가 정상 하한선 부근입니다. ${ageGroup==='senior'?'노령동물의 만성/잠혈성 빈혈이 탈수로 정상수치화 되었을 가능성이 높습니다.':'수액 교정 시 HCT가 정상치 이하로 급락할 수 있습니다.'}`);
-   plainGuards.push(`마스킹된 빈혈 의심 (탈수 정황 대비 HCT ${hct}% 정상 하한선)`);
+ if(maskedAnemiaSuspect){
+   guards.push(`<b>[탈수로 가려진 빈혈(Masked Anemia) 의심]</b> TP/Alb 상승·질소혈증 등 탈수 농축 정황 대비 HCT(${hct}%)가 정상 하한선 부근에 머물러 있습니다. ${ageGroup==='senior'?'노령동물의 만성/잠혈성 빈혈이 탈수로 정상수치화 되었을 가능성이 높습니다.':'탈수 교정(혈장 희석) 시 숨어 있던 빈혈이 드러나 HCT가 정상치 이하로 급락할 수 있습니다.'}`);
+   plainGuards.push(`가려진 빈혈 의심 (탈수 농축 대비 HCT ${hct}% 정상 하한선 - 수액 후 빈혈 노출 주의)`);
  } else if(ageGroup==='senior' && hct>0 && hct<hctRefLow+4 && !hctLow){
    guards.push(`<b>[노령동물 경계 HCT 경고]</b> 현재 HCT(${hct}%)는 정상 내이나 수액 희석 후 빈혈이 드러날 수 있는 경계 수치입니다.`);
    plainGuards.push(`노령동물 경계 HCT(${hct}%) - 수액 후 빈혈 노출 주의`);
@@ -370,8 +398,11 @@ function evaluateNow(fromInput=false){
    plainGuards.push(`HCT-Alb 해리 (HCT ${hct}% vs Alb ${alb}) - 잠재적 단백 소실 확인`);
  }
  if(bun>=35 && cre>0 && cre<1.6 && bunCreRatio>25){
-   guards.push(`<b>[BUN/Creatinine 해리 (비율 ${bunCreRatio.toFixed(0)})]</b> 신전성 탈수 외에 <b>상부 위장관 출혈(흑변/잠혈)</b>에 의한 혈액 단백 흡수 및 빈혈 동반 가능성을 감별하세요.`);
-   plainGuards.push(`BUN 단독 상승(BUN/Cre ${bunCreRatio.toFixed(0)}) - 상부 GI 출혈 감별`);
+   guards.push(`<b>[BUN/Creatinine 해리 (비율 ${bunCreRatio.toFixed(1)} : 1)]</b> 세뇨관 요소 재흡수(신전성 탈수) 외에 <b>상부 위장관 출혈(흑변/잠혈)</b>에 의한 혈액 단백 소화·흡수 및 가려진 빈혈 동반 가능성을 반드시 감별하세요.`);
+   plainGuards.push(`BUN 단독 상승(BUN/Cre ${bunCreRatio.toFixed(1)}) - 신전성 탈수 및 상부 GI 출혈 감별`);
+ } else if(renalFlag && bunCreRatio>0 && bunCreRatio<=20){
+   guards.push(`<b>[BUN/Creatinine 비례 상승 (비율 ${bunCreRatio.toFixed(1)} : 1)]</b> 단순 탈수보다 <b>내인성 신실질 손상(AKI) 또는 요로 폐색</b> 가능성이 높습니다. 요비중(USG)과 수액 반응성 배뇨량(UOP)을 추적하세요.`);
+   plainGuards.push(`BUN/Cre 비례 상승(${bunCreRatio.toFixed(1)}) - 신실질 손상/폐색 감별 필요`);
  }
 
  let postHctEst = null;
@@ -407,6 +438,7 @@ function evaluateNow(fromInput=false){
    ['HCT / Hb', `${hct>0?hct+'%':'—'} / ${hb>0?hb:'—'}`, hct>0&&hct<hctPanic?'<span class="badge b-panic">수혈임계</span>':hctHigh?'혈액농축 의심':hctLow?'빈혈 확인':(postHctEst&&postHctEst<hctRefLow?`정상(희석후 ~${postHctEst.toFixed(0)}%)`:'범위내(마스킹 확인)')],
    ['TP / Albumin', `${tp>0?tp.toFixed(2):'—'} / ${alb>0?alb.toFixed(2):'—'}`, (alb>0&&alb<=1.5)||(tp>0&&tp<=3.5)?'<span class="badge b-panic">COP붕괴</span>':(tpLow||albLow)?'<span class="badge b-high">저단백/PLE</span>':(tpHigh||albHigh)?'단백농축':'범위내'],
    ['BUN / Creat', `${bun>0?bun.toFixed(1):'—'} / ${cre>0?cre.toFixed(2):'—'}`, renalFlag?'관류저하/신손상 감별':'정상 범위'],
+   ['BUN/Crea 비·해리', ratioValTxt, ratioBadgeHtml],
    ['쇼크지수 / Lactate', `${shockIdx?shockIdx.toFixed(2):'—'} / ${lactate>0?lactate:'—'}`, (lactate>5||(shockIdx&&shockIdx>=1.3))?'<span class="badge b-panic">쇼크임계</span>':(shockIdx&&shockIdx>1.0)?'<span class="badge b-warn">보상성쇼크</span>':ph>0&&ph<7.15?'<span class="badge b-panic">중증산증</span>':'참고/정상']
  ];
  $('assessmentRows').innerHTML=rows.map(r=>`<tr><td style="border-bottom:1px solid #e2e8f0;padding:3.5px;font-weight:700">${r[0]}</td><td style="border-bottom:1px solid #e2e8f0;padding:3.5px">${r[1]}</td><td style="border-bottom:1px solid #e2e8f0;padding:3.5px">${r[2]}</td></tr>`).join('');
@@ -464,7 +496,7 @@ function evaluateNow(fromInput=false){
  $('monitoring').innerHTML = `<h3>3. 필수 관찰 및 모니터링</h3>` + mons.map(m=>`<div style="margin-bottom:3px">✓ ${m}</div>`).join('');
 
  const today = new Date().toISOString().slice(0,10);
- const labLine = `Na ${na}(교정Na ${corrNa.toFixed(1)}), K ${k||'-'}, HCT ${hct||'-'}%, Hb ${hb||'-'}, Glu ${glu||'-'}, BUN ${bun||'-'}, Cre ${cre||'-'}, TP ${tp||'-'}, Alb ${alb||'-'}`;
+ const labLine = `Na ${na}(교정Na ${corrNa.toFixed(1)}), K ${k||'-'}, HCT ${hct||'-'}%, Hb ${hb||'-'}, Glu ${glu||'-'}, BUN ${bun||'-'}, Cre ${cre||'-'}${ratioPlainTxt?' ['+ratioPlainTxt+']':''}, TP ${tp||'-'}, Alb ${alb||'-'}`;
  const vitalLine = `HR ${hr||'-'}, SBP ${sbp||'-'}(SI ${shockIdx?shockIdx.toFixed(2):'-'}), Lactate ${lactate||'-'}, pH ${ph||'-'}`;
  const flagsList = [chkDiarrhea?'만성설사/PLE의심':'', chkCardiac?'심잡음/심장병력':'', chkShock?'점막창백·건조/CRT지연':''].filter(Boolean).join(', ') || '특이 체크 없음';
 
@@ -476,7 +508,7 @@ function evaluateNow(fromInput=false){
 - 임상소견: ${flagsList}
 - 평가 요약: ${diagTitle}
 ${plainPanics.length ? '- 임계 위험 경고: ' + plainPanics.join(' / ') + '\n' : ''}${plainGuards.length ? '- 사전감지/견제 포인트: ' + plainGuards.join(' / ') + '\n' : ''}
-위 환자에서 생명을 위협하는 임계 수치 보완 조치와 탈수로 인해 마스킹된 빈혈·PLE 배제를 위한 추가 감별 검사, 안전한 수액 속도 조절 프로토콜을 정리해 주세요.`;
+위 환자에서 생명을 위협하는 임계 수치 보완 조치와 BUN/Crea 비율 및 HCT·TP 불일치를 통한 탈수/신손상/가려진 빈혈·PLE 감별 검사, 안전한 수액 속도 조절 프로토콜을 정리해 주세요.`;
 
  if(!fromInput || !$('clinicalMemo').value.trim()){
    $('clinicalMemo').value = `[${today}] ${name||'환자'} (${species}, ${ageLabel}, ${w}kg) 임상·수액 평가

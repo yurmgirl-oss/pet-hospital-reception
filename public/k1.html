@@ -1223,6 +1223,7 @@
     let goals = [];
     let hasCritical = false;
 
+    const sp = document.getElementById('p-species').value;
     const ment = parseInt(document.getElementById('in-ment').value, 10);
     const resp = parseInt(document.getElementById('in-resp').value, 10);
     const mm = parseInt(document.getElementById('in-mm').value, 10);
@@ -1337,9 +1338,10 @@
     } else setStatus('k', null);
 
     const hctVal = parseFloat(document.getElementById('in-hct').value);
+    const hctNmin = parseFloat(document.getElementById('th-hct-nmin').value);
     const hctRes = evalTwoWay(hctVal,
       parseFloat(document.getElementById('th-hct-cmin').value),
-      parseFloat(document.getElementById('th-hct-nmin').value),
+      hctNmin,
       parseFloat(document.getElementById('th-hct-nmax').value),
       parseFloat(document.getElementById('th-hct-cmax').value)
     );
@@ -1361,10 +1363,11 @@
     } else setStatus('hct', null);
 
     const tpVal = parseFloat(document.getElementById('in-tp').value);
+    const tpNmax = parseFloat(document.getElementById('th-tp-nmax').value);
     const tpRes = evalTwoWay(tpVal,
       parseFloat(document.getElementById('th-tp-cmin').value),
       parseFloat(document.getElementById('th-tp-nmin').value),
-      parseFloat(document.getElementById('th-tp-nmax').value),
+      tpNmax,
       parseFloat(document.getElementById('th-tp-cmax').value)
     );
     if (tpRes) {
@@ -1373,19 +1376,12 @@
       if (tpRes.score === 3) hasCritical = true;
     } else setStatus('tp', null);
 
-    if (!isNaN(hctVal) && !isNaN(tpVal)) {
-      if (hctVal >= 56 && tpVal >= 8.0) {
-        interps.push('<span class="crit-txt">[복합패턴] HCT↑ + TP↑ 동시 상승:</span> 심한 혈액농축(탈수) 상태 — 가려진 빈혈·단백소실 주의');
-      } else if (hctVal <= 28 && tpVal <= 5.0) {
-        interps.push('<span class="crit-txt">[복합패턴] HCT↓ + TP↓ 동시 저하:</span> 급성 전혈 출혈 또는 위장관 동시 소실 시사');
-      }
-    }
-
     const albVal = parseFloat(document.getElementById('in-alb').value);
+    const albNmax = parseFloat(document.getElementById('th-alb-nmax').value);
     const albRes = evalTwoWay(albVal,
       parseFloat(document.getElementById('th-alb-cmin').value),
       parseFloat(document.getElementById('th-alb-nmin').value),
-      parseFloat(document.getElementById('th-alb-nmax').value),
+      albNmax,
       parseFloat(document.getElementById('th-alb-cmax').value)
     );
     if (albRes) {
@@ -1398,6 +1394,19 @@
         setDrugHighlight('blood', true);
       }
     } else setStatus('alb', null);
+
+    if (!isNaN(hctVal) && (!isNaN(tpVal) || !isNaN(albVal))) {
+      const proteinConc = (!isNaN(tpVal) && tpVal > tpNmax) || (!isNaN(albVal) && albVal > albNmax);
+      if (hctVal >= 56 && (!isNaN(tpVal) && tpVal >= 8.0)) {
+        interps.push('<span class="crit-txt">[복합패턴] HCT↑ + TP↑ 동시 상승:</span> 심한 혈액농축(탈수) 상태 — 수액 교정 시 가려진 기저질환 노출 감시');
+      } else if (hctVal <= 28 && (!isNaN(tpVal) && tpVal <= 5.0)) {
+        interps.push('<span class="crit-txt">[복합패턴] HCT↓ + TP↓ 동시 저하:</span> 급성 전혈 출혈 또는 위장관 동시 소실 시사');
+      } else if (proteinConc && hctVal >= hctNmin && hctVal <= hctNmin + 5) {
+        interps.push(`<span class="crit-txt">[비율/해리] TP·ALB 상승 대비 HCT(${hctVal}%) 정상 하한선:</span> 탈수로 가려진 빈혈(Masked Anemia) 의심 — 수액 희석 후 빈혈 급락 주의`);
+      } else if (hctVal > parseFloat(document.getElementById('th-hct-nmax').value) && ((!isNaN(tpVal) && tpVal < 5.5) || (!isNaN(albVal) && albVal < 2.5))) {
+        interps.push(`<span class="crit-txt">[비율/해리] HCT↑ + TP/ALB↓ 해리:</span> 탈수 농축에도 단백이 낮음 — 위장관(PLE)·신장(PLN) 단백소실 의심`);
+      }
+    }
 
     const bunVal = parseFloat(document.getElementById('in-bun').value);
     const bunRes = evalHighOnly(bunVal,
@@ -1424,6 +1433,22 @@
         goals.push(`질소혈증(Crea ${creaVal}) 평가: 정질액 교정 후 배뇨량(≥1~2 mL/kg/hr) 확인, 무뇨 시 Furosemide/Mannitol 검토`);
       }
     } else setStatus('crea', null);
+
+    // BUN / Creatinine 비율 기반 감별 판독
+    if (!isNaN(bunVal) && !isNaN(creaVal) && creaVal > 0) {
+      const bcRatio = bunVal / creaVal;
+      const bunNmax = parseFloat(document.getElementById('th-bun-nmax').value);
+      const creaNmax = parseFloat(document.getElementById('th-crea-nmax').value);
+      if (bunVal > bunNmax && creaVal <= creaNmax && bcRatio > 25) {
+        interps.push(`<span class="crit-txt">[BUN/Crea 비율 ${bcRatio.toFixed(1)} : 1 (단독 상승)]</span> 신전성 탈수 외에 <b>상부 위장관(GI) 출혈</b>에 의한 혈액단백 흡수·가려진 빈혈 동반 필수 감별`);
+      } else if ((bunVal > bunNmax || creaVal > creaNmax) && bcRatio > 20) {
+        interps.push(`[BUN/Crea 비율 ${bcRatio.toFixed(1)} : 1 (신전성 우세)] 세뇨관 요소 재흡수 증가 — 탈수·저관류 성분 우세, 수액 교정 반응 추적`);
+      } else if ((bunVal > bunNmax || creaVal > creaNmax) && bcRatio <= 20) {
+        interps.push(`<span class="crit-txt">[BUN/Crea 비율 ${bcRatio.toFixed(1)} : 1 (비례 상승)]</span> GFR 저하 비례 상승 — 내인성 신실질 손상(AKI) 또는 요로 폐색 감별 필요 (요비중·UOP 확인)`);
+      } else if (bcRatio < 10) {
+        interps.push(`[BUN/Crea 비율 ${bcRatio.toFixed(1)} : 1 (저비율)] 간 요소회로 합성 저하(간부전/PSS) 또는 심한 단백 결핍·이뇨 영향 고려`);
+      }
+    }
 
     const phVal = parseFloat(document.getElementById('in-ph').value);
     const phRes = evalTwoWay(phVal,
@@ -1679,6 +1704,8 @@
     if (!isNaN(kVal) && kVal >= 5.8) tests.push('심전도(ECG) 모니터링 및 요도폐색·복부초음파(방광/복수) 확인');
     if ((!isNaN(sbpVal) && sbpVal < 100) || (!isNaN(lacVal) && lacVal > 2.5)) tests.push('FAST 초음파(흉·복강 액체), 혈액가스·Lactate 1~2시간 후 추적');
     if (!isNaN(hctVal) && hctVal < 30) tests.push('혈액도말(망상적혈구/자가응집), 혈액형 및 교차시험(Cross-matching)');
+    if (!isNaN(bunVal) && !isNaN(creaVal) && creaVal > 0 && (bunVal / creaVal) > 25 && bunVal > 30) tests.push('대변 잠혈/흑변 확인(상부 GI 출혈) 및 수액 후 PCV/TS 재검(가려진 빈혈 확인)');
+    if (!isNaN(bunVal) && !isNaN(creaVal) && (bunVal > 30 || creaVal > 1.6)) tests.push('요비중(USG)·요침사 및 시간당 배뇨량(UOP) 측정으로 신전성/신성/폐색 감별');
     if (resp >= 2 || (!isNaN(spo2Val) && spo2Val < 95)) tests.push('안정화 후 흉부 방사선 / 흉부 POCUS (B-line, 흉수, 기흉)');
     if (!tests.length) tests.push('기본 혈액·전해질·혈압 추적 및 주증상 원인 감별 영상검사');
     wfTests.innerHTML = tests.map(t => `<li>${t}</li>`).join('');
