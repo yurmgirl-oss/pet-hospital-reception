@@ -26,7 +26,6 @@
     overflow: hidden;
     line-height: 1.25;
   }
-
   .dashboard {
     width: 100vw;
     height: 100vh;
@@ -37,7 +36,6 @@
     gap: 6px;
     overflow: hidden;
   }
-
   .top-bar {
     display: flex;
     justify-content: space-between;
@@ -137,16 +135,16 @@
   }
 
   .sub-label { font-size: 0.72rem; font-weight: 800; color: #0369a1; background: #e0f2fe; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; }
-  .in-table { width: 100%; border-collapse: collapse; background: #fff; font-size: 0.75rem; }
-  .in-table th, .in-table td { border: 1px solid #cbd5e1; padding: 2px 5px; height: 22px; }
-  .in-table th { background: #f8fafc; font-weight: 800; text-align: center; color: #334155; font-size: 0.72rem; }
-  .lab-priority td { background: #dbeafe; color: #1e3a8a; font-weight: 900; font-size: 0.7rem; padding: 2px 6px; border-top: 1.5px solid #93c5fd; }
+  .in-table { width: 100%; border-collapse: collapse; background: #fff; font-size: 0.74rem; }
+  .in-table th, .in-table td { border: 1px solid #cbd5e1; padding: 2px 4px; height: 21px; }
+  .in-table th { background: #f8fafc; font-weight: 800; text-align: center; color: #334155; font-size: 0.71rem; }
+  .lab-priority td { background: #dbeafe; color: #1e3a8a; font-weight: 900; font-size: 0.69rem; padding: 2px 6px; border-top: 1.5px solid #93c5fd; }
   .in-num {
-    width: 62px;
+    width: 60px;
     padding: 1px 4px;
     border: 1.5px solid #94a3b8;
     border-radius: 3px;
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     font-weight: 800;
     text-align: right;
     background: #fff;
@@ -158,7 +156,7 @@
     padding: 1px 3px;
     border: 1.5px solid #94a3b8;
     border-radius: 3px;
-    font-size: 0.73rem;
+    font-size: 0.72rem;
     font-weight: 700;
     background: #fff;
   }
@@ -166,10 +164,10 @@
     display: inline-block;
     padding: 1px 4px;
     border-radius: 3px;
-    font-size: 0.67rem;
+    font-size: 0.66rem;
     font-weight: 800;
     text-align: center;
-    min-width: 50px;
+    min-width: 46px;
   }
   .st-none { background: #f1f5f9; color: #94a3b8; }
   .st-0 { background: #dcfce7; color: #166534; }
@@ -195,7 +193,7 @@
   .card-box { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 8px; }
   .card-title { font-size: 0.76rem; font-weight: 800; color: #92400e; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
 
-  .thresh-table { width: 100%; border-collapse: collapse; font-size: 0.7rem; }
+  .thresh-table { width: 100%; border-collapse: collapse; font-size: 0.69rem; }
   .thresh-table th, .thresh-table td { border: 1px solid #e2e8f0; padding: 2px 3px; text-align: center; }
   .thresh-table th { background: #fef3c7; color: #78350f; font-weight: 800; }
   .threshold-details { padding: 4px 8px; flex-shrink: 0; }
@@ -205,7 +203,7 @@
   .fold-hint { font-size: 0.68rem; color: #92400e; font-weight: 800; }
   .threshold-details[open] .threshold-summary { margin-bottom: 5px; }
   .threshold-note { font-size: 0.68rem; color: #475569; background: #fffbeb; padding: 3px 5px; border-radius: 4px; margin: 4px 0; }
-  .th-in { width: 42px; padding: 1px 2px; border: 1px solid #cbd5e1; border-radius: 3px; text-align: center; font-weight: 700; font-size: 0.7rem; }
+  .th-in { width: 42px; padding: 1px 2px; border: 1px solid #cbd5e1; border-radius: 3px; text-align: center; font-weight: 700; font-size: 0.69rem; }
 
   .interp-box { flex: 1; min-height: 90px; display: flex; flex-direction: column; }
   .interp-list { margin: 0; padding-left: 14px; font-size: 0.74rem; line-height: 1.32; font-weight: 600; color: #1e293b; overflow-y: auto; flex: 1; }
@@ -364,6 +362,19 @@
               <td id="sc-ment" style="text-align:center; font-weight:800;">0점</td>
             </tr>
             <tr>
+              <td><strong>식욕 / 활동성</strong></td>
+              <td>
+                <select class="in-sel" id="in-appetite" onchange="recalcAll()">
+                  <option value="0">정상 식욕 · 평소 활동성 유지</option>
+                  <option value="1">식욕 감퇴(50%↓) · 기력/활동성 저하</option>
+                  <option value="2">절식(24~48hr) · 기립/보행 기피(무기력)</option>
+                  <option value="3">완전 절식(&gt;48hr)·구토 · 횡와/기립불능</option>
+                </select>
+              </td>
+              <td style="text-align:center;"><span class="st-pill st-0" id="st-appetite">정상</span></td>
+              <td id="sc-appetite" style="text-align:center; font-weight:800;">0점</td>
+            </tr>
+            <tr>
               <td><strong>호흡 상태</strong></td>
               <td>
                 <select class="in-sel" id="in-resp" onchange="recalcAll()">
@@ -423,7 +434,7 @@
           </tbody>
         </table>
 
-        <div class="sub-label">1-B. 응급 혈액·전해질·생화학 수치 입력 (Lab Values)</div>
+        <div class="sub-label">1-B. 응급 혈액·전해질·생화학·염증 수치 입력 (Lab Values)</div>
         <table class="in-table">
           <thead>
             <tr>
@@ -510,7 +521,31 @@
               <td id="sc-crea" style="text-align:center; font-weight:800;">-</td>
             </tr>
 
-            <tr class="lab-priority"><td colspan="4">🟡 P3 · 장기손상 / 대사·심장 보조지표</td></tr>
+            <tr class="lab-priority"><td colspan="4">🟡 P3 · 백혈구·염증 / 장기손상·심장 지표</td></tr>
+            <tr>
+              <td><strong>WBC / Gran</strong></td>
+              <td><input class="in-num" id="in-wbc" oninput="recalcAll()" placeholder="WBC" step="0.1" style="width:52px;" type="number"/> <input class="in-num" id="in-gran" oninput="recalcAll()" placeholder="Gran" step="0.1" style="width:52px;" type="number"/> <span style="font-size:0.65rem;">K/µL</span></td>
+              <td style="text-align:center;"><span class="st-pill st-none" id="st-wbc">-</span> <span class="st-pill st-none" id="st-gran">-</span></td>
+              <td style="text-align:center; font-weight:800; font-size:0.68rem;"><span id="sc-wbc">-</span>/<span id="sc-gran">-</span></td>
+            </tr>
+            <tr>
+              <td><strong>Mono / Lympho</strong></td>
+              <td><input class="in-num" id="in-mono" oninput="recalcAll()" placeholder="Mono" step="0.1" style="width:52px;" type="number"/> <input class="in-num" id="in-lymph" oninput="recalcAll()" placeholder="Lympho" step="0.1" style="width:52px;" type="number"/> <span style="font-size:0.65rem;">K/µL</span></td>
+              <td style="text-align:center;"><span class="st-pill st-none" id="st-mono">-</span> <span class="st-pill st-none" id="st-lymph">-</span></td>
+              <td style="text-align:center; font-weight:800; font-size:0.68rem;"><span id="sc-mono">-</span>/<span id="sc-lymph">-</span></td>
+            </tr>
+            <tr>
+              <td><strong>CRP / fSAA</strong></td>
+              <td>
+                <input class="in-num" id="in-crp" oninput="recalcAll()" placeholder="수치" step="0.1" style="width:54px;" type="number"/>
+                <select id="crp-type" onchange="applyInflamMarkerPreset()" style="font-size:0.68rem;padding:1px;">
+                  <option value="CRP">CRP (mg/L)</option>
+                  <option value="fSAA">fSAA (µg/mL)</option>
+                </select>
+              </td>
+              <td style="text-align:center;"><span class="st-pill st-none" id="st-crp">미입력</span></td>
+              <td id="sc-crp" style="text-align:center; font-weight:800;">-</td>
+            </tr>
             <tr>
               <td><strong>ALB (알부민)</strong></td>
               <td><input class="in-num" id="in-alb" oninput="recalcAll()" placeholder="g/dL" step="0.1" type="number"/> <span style="font-size:0.7rem;">g/dL</span></td>
@@ -556,7 +591,7 @@
       <div class="frame-body">
         <div class="risk-hero" id="risk-hero-box">
           <div class="risk-top">
-            <div class="risk-score-txt">이상소견 점수: <span id="tot-score">0</span> / <span id="max-score">12</span>점 (<span id="risk-pct">0</span>%)</div>
+            <div class="risk-score-txt">이상소견 점수: <span id="tot-score">0</span> / <span id="max-score">15</span>점 (<span id="risk-pct">0</span>%)</div>
             <div class="risk-badge" id="risk-badge" style="background:#dcfce7; color:#166534;">1단계: 안정 (Low Risk)</div>
           </div>
           <div class="progress-wrap">
@@ -619,6 +654,34 @@
                 <td><input class="th-in" id="th-hct-nmin" oninput="recalcAll()" type="number" value="37"/></td>
                 <td><input class="th-in" id="th-hct-nmax" oninput="recalcAll()" type="number" value="55"/></td>
                 <td><input class="th-in" id="th-hct-cmax" oninput="recalcAll()" type="number" value="65"/></td>
+              </tr>
+              <tr>
+                <td><strong>WBC</strong></td>
+                <td><input class="th-in" id="th-wbc-cmin" oninput="recalcAll()" step="0.5" type="number" value="3.0"/></td>
+                <td><input class="th-in" id="th-wbc-nmin" oninput="recalcAll()" step="0.5" type="number" value="5.5"/></td>
+                <td><input class="th-in" id="th-wbc-nmax" oninput="recalcAll()" step="0.5" type="number" value="17.0"/></td>
+                <td><input class="th-in" id="th-wbc-cmax" oninput="recalcAll()" step="1" type="number" value="35.0"/></td>
+              </tr>
+              <tr>
+                <td><strong>Gran</strong></td>
+                <td><input class="th-in" id="th-gran-cmin" oninput="recalcAll()" step="0.5" type="number" value="1.5"/></td>
+                <td><input class="th-in" id="th-gran-nmin" oninput="recalcAll()" step="0.5" type="number" value="3.0"/></td>
+                <td><input class="th-in" id="th-gran-nmax" oninput="recalcAll()" step="0.5" type="number" value="12.0"/></td>
+                <td><input class="th-in" id="th-gran-cmax" oninput="recalcAll()" step="1" type="number" value="28.0"/></td>
+              </tr>
+              <tr>
+                <td><strong>Mono / Lymph</strong></td>
+                <td>Ly <input class="th-in" id="th-lymph-cmin" oninput="recalcAll()" step="0.1" style="width:32px;" type="number" value="0.4"/></td>
+                <td>Mo <input class="th-in" id="th-mono-nmax" oninput="recalcAll()" step="0.1" style="width:32px;" type="number" value="1.3"/> Ly <input class="th-in" id="th-lymph-nmin" oninput="recalcAll()" step="0.1" style="width:32px;" type="number" value="1.0"/></td>
+                <td>Ly <input class="th-in" id="th-lymph-nmax" oninput="recalcAll()" step="0.1" style="width:32px;" type="number" value="4.8"/></td>
+                <td>Mo <input class="th-in" id="th-mono-cmax" oninput="recalcAll()" step="0.1" style="width:32px;" type="number" value="3.5"/> Ly <input class="th-in" id="th-lymph-cmax" oninput="recalcAll()" step="0.5" style="width:32px;" type="number" value="12.0"/></td>
+              </tr>
+              <tr>
+                <td><strong>CRP / fSAA</strong></td>
+                <td>-</td>
+                <td>-</td>
+                <td><input class="th-in" id="th-crp-nmax" oninput="recalcAll()" step="1" type="number" value="10"/></td>
+                <td><input class="th-in" id="th-crp-cmax" oninput="recalcAll()" step="5" type="number" value="100"/></td>
               </tr>
               <tr>
                 <td><strong>TP</strong></td>
@@ -1096,6 +1159,18 @@
     recalcAll();
   }
 
+  function applyInflamMarkerPreset(skipRecalc = false) {
+    const marker = document.getElementById('crp-type').value;
+    if (marker === 'CRP') {
+      document.getElementById('th-crp-nmax').value = 10;
+      document.getElementById('th-crp-cmax').value = 100;
+    } else {
+      document.getElementById('th-crp-nmax').value = 5;
+      document.getElementById('th-crp-cmax').value = 50;
+    }
+    if (!skipRecalc) recalcAll();
+  }
+
   function applySpeciesPreset(skipRecalc = false) {
     const sp = document.getElementById('p-species').value;
     if (sp === 'dog') {
@@ -1107,6 +1182,22 @@
       document.getElementById('th-hct-nmin').value = 37;
       document.getElementById('th-hct-nmax').value = 55;
       document.getElementById('th-hct-cmax').value = 65;
+      document.getElementById('th-wbc-cmin').value = 3.0;
+      document.getElementById('th-wbc-nmin').value = 5.5;
+      document.getElementById('th-wbc-nmax').value = 17.0;
+      document.getElementById('th-wbc-cmax').value = 35.0;
+      document.getElementById('th-gran-cmin').value = 1.5;
+      document.getElementById('th-gran-nmin').value = 3.0;
+      document.getElementById('th-gran-nmax').value = 12.0;
+      document.getElementById('th-gran-cmax').value = 28.0;
+      document.getElementById('th-mono-nmax').value = 1.3;
+      document.getElementById('th-mono-cmax').value = 3.5;
+      document.getElementById('th-lymph-cmin').value = 0.4;
+      document.getElementById('th-lymph-nmin').value = 1.0;
+      document.getElementById('th-lymph-nmax').value = 4.8;
+      document.getElementById('th-lymph-cmax').value = 12.0;
+      document.getElementById('crp-type').value = 'CRP';
+      applyInflamMarkerPreset(true);
       document.getElementById('rate-fluid').value = 15;
     } else {
       document.getElementById('th-hr-cmin').value = 130;
@@ -1117,6 +1208,22 @@
       document.getElementById('th-hct-nmin').value = 30;
       document.getElementById('th-hct-nmax').value = 45;
       document.getElementById('th-hct-cmax').value = 58;
+      document.getElementById('th-wbc-cmin').value = 2.5;
+      document.getElementById('th-wbc-nmin').value = 5.5;
+      document.getElementById('th-wbc-nmax').value = 19.5;
+      document.getElementById('th-wbc-cmax').value = 35.0;
+      document.getElementById('th-gran-cmin').value = 1.2;
+      document.getElementById('th-gran-nmin').value = 2.5;
+      document.getElementById('th-gran-nmax').value = 12.5;
+      document.getElementById('th-gran-cmax').value = 28.0;
+      document.getElementById('th-mono-nmax').value = 0.9;
+      document.getElementById('th-mono-cmax').value = 2.5;
+      document.getElementById('th-lymph-cmin').value = 0.5;
+      document.getElementById('th-lymph-nmin').value = 1.5;
+      document.getElementById('th-lymph-nmax').value = 7.0;
+      document.getElementById('th-lymph-cmax').value = 15.0;
+      document.getElementById('crp-type').value = 'fSAA';
+      applyInflamMarkerPreset(true);
       document.getElementById('rate-fluid').value = 10;
     }
     if (!skipRecalc) recalcAll();
@@ -1218,24 +1325,25 @@
     syncToSharedStorage();
 
     let totalScore = 0;
-    let maxScore = 12;
+    let maxScore = 15;
     let interps = [];
     let goals = [];
     let hasCritical = false;
 
-    const sp = document.getElementById('p-species').value;
     const ment = parseInt(document.getElementById('in-ment').value, 10);
+    const appetite = parseInt(document.getElementById('in-appetite').value, 10);
     const resp = parseInt(document.getElementById('in-resp').value, 10);
     const mm = parseInt(document.getElementById('in-mm').value, 10);
     const trauma = parseInt(document.getElementById('in-trauma').value, 10);
 
     const lblMap = ['정상', '경증 이상', '중등도', '위독(3점)'];
     totalScore += setStatus('ment', ment, lblMap[ment]);
+    totalScore += setStatus('appetite', appetite, lblMap[appetite]);
     totalScore += setStatus('resp', resp, lblMap[resp]);
     totalScore += setStatus('mm', mm, lblMap[mm]);
     totalScore += setStatus('trauma', trauma, lblMap[trauma]);
 
-    if (ment === 3 || resp === 3 || mm === 3 || trauma === 3) hasCritical = true;
+    if (ment === 3 || appetite === 3 || resp === 3 || mm === 3 || trauma === 3) hasCritical = true;
 
     drugConfig.forEach(d => setDrugHighlight(d.id, false));
 
@@ -1243,6 +1351,13 @@
       interps.push('<span class="crit-txt">[위독] 의식 혼수/지속 발작:</span> 뇌압 상승 및 저혈당·전해질 이상 감별 필수');
       goals.push('발작 시 Midazolam 즉시 투여, 두부외상 의심 시 Mannitol 고려');
       setDrugHighlight('midaz', true);
+    }
+    if (appetite >= 2) {
+      interps.push(appetite === 3
+        ? '<span class="crit-txt">[위독] 완전 절식(&gt;48hr) · 횡와/기립불능:</span> 심각한 에너지 결핍·고양이 지방간/저혈당·전해질 고갈 위험'
+        : '[식욕/활동성 저하] 24~48hr 절식 및 기력 저하 — 탈수·저칼륨혈증 및 기저 염증/통증 감별');
+      goals.push('수액·전해질(K⁺)·혈당 안정화 후 항구토제 및 조기 영양 지원 계획 수립');
+      setDrugHighlight('fluid', true);
     }
     if (resp >= 2) {
       interps.push('<span class="crit-txt">[위험] 호흡곤란/청색증:</span> 즉시 산소 공급 및 흉수·기흉·폐수종 감별');
@@ -1434,7 +1549,6 @@
       }
     } else setStatus('crea', null);
 
-    // BUN / Creatinine 비율 기반 감별 판독
     if (!isNaN(bunVal) && !isNaN(creaVal) && creaVal > 0) {
       const bcRatio = bunVal / creaVal;
       const bunNmax = parseFloat(document.getElementById('th-bun-nmax').value);
@@ -1449,6 +1563,103 @@
         interps.push(`[BUN/Crea 비율 ${bcRatio.toFixed(1)} : 1 (저비율)] 간 요소회로 합성 저하(간부전/PSS) 또는 심한 단백 결핍·이뇨 영향 고려`);
       }
     }
+
+    // 백혈구 4종 (WBC, Gran, Mono, Lympho) 판독
+    const wbcVal = parseFloat(document.getElementById('in-wbc').value);
+    const wbcRes = evalTwoWay(wbcVal,
+      parseFloat(document.getElementById('th-wbc-cmin').value),
+      parseFloat(document.getElementById('th-wbc-nmin').value),
+      parseFloat(document.getElementById('th-wbc-nmax').value),
+      parseFloat(document.getElementById('th-wbc-cmax').value)
+    );
+    if (wbcRes) {
+      maxScore += 3;
+      totalScore += setStatus('wbc', wbcRes.score, wbcRes.label);
+      if (wbcRes.score === 3) hasCritical = true;
+      if (wbcRes.score >= 2) {
+        if (wbcVal < parseFloat(document.getElementById('th-wbc-nmin').value)) {
+          interps.push(`<span class="crit-txt">[백혈구 감소증] WBC ${wbcVal}:</span> 급성 패혈증 소모·파보/범백혈구감소증·골수억제 위독 위험 (혈액도말·감염격리 필수)`);
+          goals.push(`백혈구 감소(WBC ${wbcVal}): 패혈증 대비 광범위 항생제 및 무균/격리 처치 검토`);
+        } else {
+          interps.push(`<span class="crit-txt">[심한 백혈구 증가증] WBC ${wbcVal}:</span> 화농성 염증(자궁축농증·복막염·농양·폐렴) 또는 백혈병 감별`);
+        }
+      }
+    } else setStatus('wbc', null);
+
+    const granVal = parseFloat(document.getElementById('in-gran').value);
+    const granRes = evalTwoWay(granVal,
+      parseFloat(document.getElementById('th-gran-cmin').value),
+      parseFloat(document.getElementById('th-gran-nmin').value),
+      parseFloat(document.getElementById('th-gran-nmax').value),
+      parseFloat(document.getElementById('th-gran-cmax').value)
+    );
+    if (granRes) {
+      maxScore += 3;
+      totalScore += setStatus('gran', granRes.score, granRes.label);
+      if (granRes.score === 3) hasCritical = true;
+      if (granRes.score >= 2) {
+        if (granVal < parseFloat(document.getElementById('th-gran-nmin').value)) {
+          interps.push(`<span class="crit-txt">[호중구/과립구 감소] Gran ${granVal}:</span> 세균 전위·패혈성 쇼크 고위험 (도말상 독성변화·좌방이동 확인)`);
+        } else {
+          interps.push(`[과립구/호중구 증가] Gran ${granVal}: 급성 세균감염·화농성 병변 또는 심한 스트레스성 반응`);
+        }
+      }
+    } else setStatus('gran', null);
+
+    const monoVal = parseFloat(document.getElementById('in-mono').value);
+    const monoRes = evalHighOnly(monoVal,
+      parseFloat(document.getElementById('th-mono-nmax').value),
+      parseFloat(document.getElementById('th-mono-cmax').value)
+    );
+    if (monoRes) {
+      maxScore += 3;
+      totalScore += setStatus('mono', monoRes.score, monoRes.label);
+      if (monoRes.score === 3) hasCritical = true;
+      if (monoRes.score >= 1) {
+        interps.push(`[단핵구 증가] Mono ${monoVal}: 만성 염증·조직 괴사·면역매개성/종양성 질환 또는 스테로이드 반응 시사`);
+      }
+    } else setStatus('mono', null);
+
+    const lymphVal = parseFloat(document.getElementById('in-lymph').value);
+    const lymphRes = evalTwoWay(lymphVal,
+      parseFloat(document.getElementById('th-lymph-cmin').value),
+      parseFloat(document.getElementById('th-lymph-nmin').value),
+      parseFloat(document.getElementById('th-lymph-nmax').value),
+      parseFloat(document.getElementById('th-lymph-cmax').value)
+    );
+    if (lymphRes) {
+      maxScore += 3;
+      totalScore += setStatus('lymph', lymphRes.score, lymphRes.label);
+      if (lymphRes.score === 3) hasCritical = true;
+      if (lymphRes.score >= 2) {
+        if (lymphVal < parseFloat(document.getElementById('th-lymph-nmin').value)) {
+          interps.push(`[림프구 감소] Lympho ${lymphVal}: 급성 스트레스(코르티솔)·바이러스 감염·유미흉/림프관확장증 감별`);
+        } else {
+          interps.push(`<span class="crit-txt">[림프구 증가] Lympho ${lymphVal}:</span> 림프구증식성 질환(림프종/백혈병)·만성 항원자극 또는 부신피질저하증(애디슨) 감별`);
+        }
+      }
+    } else setStatus('lymph', null);
+
+    // 급성기 염증 단백 (CRP / fSAA) 판독
+    const crpVal = parseFloat(document.getElementById('in-crp').value);
+    const crpType = document.getElementById('crp-type').value;
+    const crpRes = evalHighOnly(crpVal,
+      parseFloat(document.getElementById('th-crp-nmax').value),
+      parseFloat(document.getElementById('th-crp-cmax').value)
+    );
+    if (crpRes) {
+      maxScore += 3;
+      totalScore += setStatus('crp', crpRes.score, crpRes.label);
+      if (crpRes.score === 3) hasCritical = true;
+      if (crpRes.score >= 1) {
+        const wbcAbnormal = (!isNaN(wbcVal) && (wbcVal > parseFloat(document.getElementById('th-wbc-nmax').value) || wbcVal < parseFloat(document.getElementById('th-wbc-nmin').value)));
+        if (crpRes.score >= 2) {
+          interps.push(`<span class="crit-txt">[급성 전신염증] ${crpType} ${crpVal}:</span> SIRS·패혈증·급성 췌장염/복막염/감염원 정밀 탐색${wbcAbnormal ? ' (백혈구 이상 동반 — 활동성 감염/염증 강력 시사)' : ''}`);
+        } else {
+          interps.push(`[염증 수치 상승] ${crpType} ${crpVal}: 초기 염증·조직 손상 반응 — 추세 추적 권장`);
+        }
+      }
+    } else setStatus('crp', null);
 
     const phVal = parseFloat(document.getElementById('in-ph').value);
     const phRes = evalTwoWay(phVal,
@@ -1706,6 +1917,9 @@
     if (!isNaN(hctVal) && hctVal < 30) tests.push('혈액도말(망상적혈구/자가응집), 혈액형 및 교차시험(Cross-matching)');
     if (!isNaN(bunVal) && !isNaN(creaVal) && creaVal > 0 && (bunVal / creaVal) > 25 && bunVal > 30) tests.push('대변 잠혈/흑변 확인(상부 GI 출혈) 및 수액 후 PCV/TS 재검(가려진 빈혈 확인)');
     if (!isNaN(bunVal) && !isNaN(creaVal) && (bunVal > 30 || creaVal > 1.6)) tests.push('요비중(USG)·요침사 및 시간당 배뇨량(UOP) 측정으로 신전성/신성/폐색 감별');
+    if ((!isNaN(wbcVal) && (wbcVal < parseFloat(document.getElementById('th-wbc-nmin').value) || wbcVal > parseFloat(document.getElementById('th-wbc-nmax').value))) || (!isNaN(crpVal) && crpVal > parseFloat(document.getElementById('th-crp-nmax').value))) {
+      tests.push('혈액도말(밴드호중구·독성변화·기생충), 복부초음파(췌장·자궁·복막) 및 흉부방사선 염증원 탐색');
+    }
     if (resp >= 2 || (!isNaN(spo2Val) && spo2Val < 95)) tests.push('안정화 후 흉부 방사선 / 흉부 POCUS (B-line, 흉수, 기흉)');
     if (!tests.length) tests.push('기본 혈액·전해질·혈압 추적 및 주증상 원인 감별 영상검사');
     wfTests.innerHTML = tests.map(t => `<li>${t}</li>`).join('');
@@ -1744,6 +1958,7 @@
     document.getElementById('dobu-weight').value = '4.8';
     document.getElementById('p-cc').value = '요도폐색 / 서맥';
     document.getElementById('in-ment').value = '2';
+    document.getElementById('in-appetite').value = '2';
     document.getElementById('in-mm').value = '2';
     document.getElementById('in-hr').value = '115';
     document.getElementById('in-temp').value = '36.2';
@@ -1757,6 +1972,11 @@
     document.getElementById('in-tp').value = '7.6';
     document.getElementById('in-bun').value = '95';
     document.getElementById('in-crea').value = '6.2';
+    document.getElementById('in-wbc').value = '22.4';
+    document.getElementById('in-gran').value = '18.9';
+    document.getElementById('in-mono').value = '1.2';
+    document.getElementById('in-lymph').value = '1.1';
+    document.getElementById('in-crp').value = '38';
     goalManualEdited = false;
     calcDobutamineMix();
     recalcAll();
