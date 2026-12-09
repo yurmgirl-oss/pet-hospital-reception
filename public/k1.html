@@ -1384,4 +1384,402 @@
     const albVal = parseFloat(document.getElementById('in-alb').value);
     const albRes = evalTwoWay(albVal,
       parseFloat(document.getElementById('th-alb-cmin').value),
-      parseFloat(document.get
+      parseFloat(document.getElementById('th-alb-nmin').value),
+      parseFloat(document.getElementById('th-alb-nmax').value),
+      parseFloat(document.getElementById('th-alb-cmax').value)
+    );
+    if (albRes) {
+      maxScore += 3;
+      totalScore += setStatus('alb', albRes.score, albRes.label);
+      if (albRes.score === 3) hasCritical = true;
+      if (albRes.score >= 2 && albVal < 2.0) {
+        interps.push(`<span class="crit-txt">[저알부민혈증] ALB ${albVal} g/dL:</span> 교질삼투압(COP) 저하 — 과도한 정질액 투여 시 복수·폐수종 주의`);
+        goals.push(`저알부민(ALB ${albVal}) 보완: 정질액 감량 투여 및 Plasma/알부민 보충 고려`);
+        setDrugHighlight('blood', true);
+      }
+    } else setStatus('alb', null);
+
+    const bunVal = parseFloat(document.getElementById('in-bun').value);
+    const bunRes = evalHighOnly(bunVal,
+      parseFloat(document.getElementById('th-bun-nmax').value),
+      parseFloat(document.getElementById('th-bun-cmax').value)
+    );
+    if (bunRes) {
+      maxScore += 3;
+      totalScore += setStatus('bun', bunRes.score, bunRes.label);
+      if (bunRes.score === 3) hasCritical = true;
+    } else setStatus('bun', null);
+
+    const creaVal = parseFloat(document.getElementById('in-crea').value);
+    const creaRes = evalHighOnly(creaVal,
+      parseFloat(document.getElementById('th-crea-nmax').value),
+      parseFloat(document.getElementById('th-crea-cmax').value)
+    );
+    if (creaRes) {
+      maxScore += 3;
+      totalScore += setStatus('crea', creaRes.score, creaRes.label);
+      if (creaRes.score === 3) hasCritical = true;
+      if (creaRes.score >= 2) {
+        interps.push(`<span class="crit-txt">[질소혈증] BUN ${isNaN(bunVal)?'-':bunVal} / Crea ${creaVal}:</span> 신전성 탈수·요도폐색·급성신손상(AKI) 감별 및 배뇨량 확인`);
+        goals.push(`질소혈증(Crea ${creaVal}) 평가: 정질액 교정 후 배뇨량(≥1~2 mL/kg/hr) 확인, 무뇨 시 Furosemide/Mannitol 검토`);
+      }
+    } else setStatus('crea', null);
+
+    const phVal = parseFloat(document.getElementById('in-ph').value);
+    const phRes = evalTwoWay(phVal,
+      parseFloat(document.getElementById('th-ph-cmin').value),
+      parseFloat(document.getElementById('th-ph-nmin').value),
+      parseFloat(document.getElementById('th-ph-nmax').value),
+      parseFloat(document.getElementById('th-ph-cmax').value)
+    );
+    if (phRes) {
+      maxScore += 3;
+      totalScore += setStatus('ph', phRes.score, phRes.label);
+      if (phRes.score === 3) hasCritical = true;
+      if (phRes.score >= 2 && phVal < 7.25) {
+        interps.push(`<span class="crit-txt">[중증 산혈증] pH ${phVal}:</span> 심근 수축력 저하 및 카테콜아민 반응 감소`);
+        goals.push(`중증 산혈증(pH ${phVal}): 관류·환기 개선 우선, 원인(DKA/요독증/유산산증) 교정`);
+      }
+    } else setStatus('ph', null);
+
+    const hco3Val = parseFloat(document.getElementById('in-hco3').value);
+    const hco3Res = evalTwoWay(hco3Val,
+      parseFloat(document.getElementById('th-hco3-cmin').value),
+      parseFloat(document.getElementById('th-hco3-nmin').value),
+      parseFloat(document.getElementById('th-hco3-nmax').value),
+      parseFloat(document.getElementById('th-hco3-cmax').value)
+    );
+    if (hco3Res) { maxScore += 3; totalScore += setStatus('hco3', hco3Res.score, hco3Res.label); if (hco3Res.score === 3) hasCritical = true; }
+    else setStatus('hco3', null);
+
+    const tco2Val = parseFloat(document.getElementById('in-tco2').value);
+    const tco2Res = evalTwoWay(tco2Val,
+      parseFloat(document.getElementById('th-tco2-cmin').value),
+      parseFloat(document.getElementById('th-tco2-nmin').value),
+      parseFloat(document.getElementById('th-tco2-nmax').value),
+      parseFloat(document.getElementById('th-tco2-cmax').value)
+    );
+    if (tco2Res) { maxScore += 3; totalScore += setStatus('tco2', tco2Res.score, tco2Res.label); if (tco2Res.score === 3) hasCritical = true; }
+    else setStatus('tco2', null);
+
+    const beVal = parseFloat(document.getElementById('in-be').value);
+    const beRes = evalTwoWay(beVal,
+      parseFloat(document.getElementById('th-be-cmin').value),
+      parseFloat(document.getElementById('th-be-nmin').value),
+      parseFloat(document.getElementById('th-be-nmax').value),
+      parseFloat(document.getElementById('th-be-cmax').value)
+    );
+    if (beRes) { maxScore += 3; totalScore += setStatus('be', beRes.score, beRes.label); if (beRes.score === 3) hasCritical = true; }
+    else setStatus('be', null);
+
+    const pco2Val = parseFloat(document.getElementById('in-pco2').value);
+    const pco2Res = evalTwoWay(pco2Val,
+      parseFloat(document.getElementById('th-pco2-cmin').value),
+      parseFloat(document.getElementById('th-pco2-nmin').value),
+      parseFloat(document.getElementById('th-pco2-nmax').value),
+      parseFloat(document.getElementById('th-pco2-cmax').value)
+    );
+    if (pco2Res) {
+      maxScore += 3;
+      totalScore += setStatus('pco2', pco2Res.score, pco2Res.label);
+      if (pco2Res.score === 3) hasCritical = true;
+      if (pco2Res.score >= 2 && pco2Val > 50) {
+        interps.push(`<span class="crit-txt">[과탄산혈증/저환기] pCO₂ ${pco2Val} mmHg:</span> 호흡성 산증 — 기도 확보 및 보조환기 필요 여부 평가`);
+      }
+    } else setStatus('pco2', null);
+
+    const lacVal = parseFloat(document.getElementById('in-lac').value);
+    const lacRes = evalHighOnly(lacVal,
+      parseFloat(document.getElementById('th-lac-nmax').value),
+      parseFloat(document.getElementById('th-lac-cmax').value)
+    );
+    if (lacRes) {
+      maxScore += 3;
+      totalScore += setStatus('lac', lacRes.score, lacRes.label);
+      if (lacRes.score === 3) hasCritical = true;
+      if (lacRes.score >= 1) {
+        interps.push(`<span class="crit-txt">[고유산혈증] Lactate ${lacVal} mmol/L:</span> 조직 저관류·쇼크 시사 (1~2시간 내 50% 이상 감소 추적)`);
+        goals.push(`Lactate(${lacVal}) 교정: 정질액 볼루스 소생 후 1~2시간 간격 재측정`);
+        setDrugHighlight('fluid', true);
+      }
+    } else setStatus('lac', null);
+
+    const gluVal = parseFloat(document.getElementById('in-glu').value);
+    const gluRes = evalTwoWay(gluVal,
+      parseFloat(document.getElementById('th-glu-cmin').value),
+      parseFloat(document.getElementById('th-glu-nmin').value),
+      parseFloat(document.getElementById('th-glu-nmax').value),
+      350
+    );
+    if (gluRes) {
+      maxScore += 3;
+      totalScore += setStatus('glu', gluRes.score, gluRes.label);
+      if (gluRes.score === 3) hasCritical = true;
+      if (gluVal < 60) {
+        interps.push(`<span class="crit-txt">[저혈당] Glucose ${gluVal} mg/dL:</span> 즉시 포도당 보충 필요`);
+        goals.push(`저혈당(Glu ${gluVal}) 교정: 50% Dextrose 0.5~1 mL/kg 희석 IV 볼루스 후 CRI 유지`);
+        setDrugHighlight('dex', true);
+      } else if (gluVal >= 250) {
+        interps.push(`[고혈당] Glucose ${gluVal} mg/dL: 당뇨병성 케톤산증(DKA)·스트레스 고혈당 감별 (케톤·산염기 확인)`);
+      }
+    } else setStatus('glu', null);
+
+    const icaVal = parseFloat(document.getElementById('in-ica').value);
+    const icaRes = evalTwoWay(icaVal,
+      parseFloat(document.getElementById('th-ica-cmin').value),
+      parseFloat(document.getElementById('th-ica-nmin').value),
+      parseFloat(document.getElementById('th-ica-nmax').value),
+      parseFloat(document.getElementById('th-ica-cmax').value)
+    );
+    if (icaRes) {
+      maxScore += 3;
+      totalScore += setStatus('ica', icaRes.score, icaRes.label);
+      if (icaRes.score === 3) hasCritical = true;
+      if (icaRes.score >= 2 && icaVal < 0.9) {
+        interps.push(`<span class="crit-txt">[저칼슘혈증] iCa ${icaVal}:</span> 진전·경련·저혈압 유발 가능 — 10% Ca-gluconate 투여 고려`);
+        setDrugHighlight('cagluc', true);
+      }
+    } else setStatus('ica', null);
+
+    const spo2Val = parseFloat(document.getElementById('in-spo2').value);
+    const spo2Res = evalTwoWay(spo2Val,
+      parseFloat(document.getElementById('th-spo2-cmin').value),
+      parseFloat(document.getElementById('th-spo2-nmin').value),
+      100, 101
+    );
+    if (spo2Res) {
+      maxScore += 3;
+      totalScore += setStatus('spo2', spo2Res.score, spo2Res.label);
+      if (spo2Res.score === 3) hasCritical = true;
+      if (spo2Val < 95) {
+        interps.push(`<span class="crit-txt">[저산소혈증] SpO₂ ${spo2Val}%:</span> 즉시 고농도 산소 공급 필요`);
+      }
+    } else setStatus('spo2', null);
+
+    const naVal = parseFloat(document.getElementById('in-na').value);
+    const naRes = evalTwoWay(naVal,
+      parseFloat(document.getElementById('th-na-cmin').value),
+      parseFloat(document.getElementById('th-na-nmin').value),
+      parseFloat(document.getElementById('th-na-nmax').value),
+      parseFloat(document.getElementById('th-na-cmax').value)
+    );
+    if (naRes) {
+      maxScore += 3;
+      totalScore += setStatus('na', naRes.score, naRes.label);
+      if (naRes.score === 3) hasCritical = true;
+      if (naRes.score >= 2) {
+        interps.push(`<span class="crit-txt">[나트륨 이상] Na⁺ ${naVal} mEq/L (${naRes.label}):</span> 시간당 0.5 mEq/L 이하로 완만 교정 (뇌부종/ODS 주의)`);
+        if (naVal <= 120) setDrugHighlight('3nacl', true);
+      }
+    } else setStatus('na', null);
+
+    const clVal = parseFloat(document.getElementById('in-cl').value);
+    const clRes = evalTwoWay(clVal,
+      parseFloat(document.getElementById('th-cl-cmin').value),
+      parseFloat(document.getElementById('th-cl-nmin').value),
+      parseFloat(document.getElementById('th-cl-nmax').value),
+      parseFloat(document.getElementById('th-cl-cmax').value)
+    );
+    if (clRes) { maxScore += 3; totalScore += setStatus('cl', clRes.score, clRes.label); if (clRes.score === 3) hasCritical = true; }
+    else setStatus('cl', null);
+
+    const phosVal = parseFloat(document.getElementById('in-phos').value);
+    const phosRes = evalTwoWay(phosVal,
+      parseFloat(document.getElementById('th-phos-cmin').value),
+      parseFloat(document.getElementById('th-phos-nmin').value),
+      parseFloat(document.getElementById('th-phos-nmax').value),
+      parseFloat(document.getElementById('th-phos-cmax').value)
+    );
+    if (phosRes) {
+      maxScore += 3;
+      totalScore += setStatus('phos', phosRes.score, phosRes.label);
+      if (phosRes.score === 3) hasCritical = true;
+      if (phosVal <= 1.5) interps.push(`<span class="crit-txt">[중증 저인산혈증] Phos ${phosVal}:</span> 용혈·근무력 위험 (DKA 인슐린 치료 중 흔함)`);
+    } else setStatus('phos', null);
+
+    const ckVal = parseFloat(document.getElementById('in-ck').value);
+    const ckRes = evalHighOnly(ckVal, parseFloat(document.getElementById('th-ck-nmax').value), parseFloat(document.getElementById('th-ck-cmax').value));
+    if (ckRes) { maxScore += 3; totalScore += setStatus('ck', ckRes.score, ckRes.label); } else setStatus('ck', null);
+
+    const ldhVal = parseFloat(document.getElementById('in-ldh').value);
+    const ldhRes = evalHighOnly(ldhVal, parseFloat(document.getElementById('th-ldh-nmax').value), parseFloat(document.getElementById('th-ldh-cmax').value));
+    if (ldhRes) { maxScore += 3; totalScore += setStatus('ldh', ldhRes.score, ldhRes.label); } else setStatus('ldh', null);
+
+    const bnpVal = parseFloat(document.getElementById('in-bnp').value);
+    const bnpSt = document.getElementById('st-bnp');
+    if (!isNaN(bnpVal)) {
+      const bnpType = document.getElementById('bnp-type').value;
+      const isHigh = (bnpType === 'NTproBNP' && bnpVal >= 900) || (bnpType === 'BNP' && bnpVal >= 100);
+      bnpSt.className = 'st-pill ' + (isHigh ? 'st-2' : 'st-0');
+      bnpSt.textContent = isHigh ? '상승(심장)' : '정상범위';
+      if (isHigh) interps.push(`[심장 바이오마커 상승] ${bnpType} ${bnpVal}: 심인성 원인 감별 및 수액 속도 감량 주의`);
+    } else {
+      bnpSt.className = 'st-pill st-none';
+      bnpSt.textContent = '미입력';
+    }
+
+    if (!isNaN(hrVal) && !isNaN(sbpVal) && sbpVal > 0) {
+      const si = hrVal / sbpVal;
+      if (si >= 1.3) {
+        hasCritical = true;
+        interps.unshift(`<span class="crit-txt">[쇼크지수 위험 SI ${si.toFixed(2)}]</span> HR(${hrVal}) / SBP(${sbpVal}) ≥ 1.3 — 비보상성 쇼크 즉각 소생 필요`);
+        setDrugHighlight('fluid', true);
+      } else if (si > 1.0) {
+        interps.unshift(`[보상성 쇼크 의심 SI ${si.toFixed(2)}] 혈압 유지 중이나 빈맥 동반 — 선제적 관류 평가`);
+      }
+    }
+
+    const pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 100) : 0;
+    document.getElementById('tot-score').textContent = totalScore;
+    document.getElementById('max-score').textContent = maxScore;
+    document.getElementById('risk-pct').textContent = pct;
+    const bar = document.getElementById('risk-bar');
+    const badge = document.getElementById('risk-badge');
+    const surv = document.getElementById('survival-txt');
+    bar.style.width = Math.min(100, pct) + '%';
+
+    if (hasCritical || pct >= 45) {
+      bar.style.background = '#dc2626';
+      badge.style.background = '#fee2e2';
+      badge.style.color = '#991b1b';
+      badge.textContent = '4단계: 위독 / 즉각 소생 (Critical)';
+      surv.textContent = '🚨 생명 위협 위독 지표 감지 — 즉시 기도·산소·정맥로 확보 및 1차 교정 시작';
+    } else if (pct >= 25) {
+      bar.style.background = '#ea580c';
+      badge.style.background = '#ffedd5';
+      badge.style.color = '#9a3412';
+      badge.textContent = '3단계: 중등도 위험 (High Risk)';
+      surv.textContent = '⚠️ 집중 입원 처치 및 1~2시간 간격 재평가 권장';
+    } else if (pct >= 10) {
+      bar.style.background = '#eab308';
+      badge.style.background = '#fef9c3';
+      badge.style.color = '#854d0e';
+      badge.textContent = '2단계: 경증 이상 (Moderate)';
+      surv.textContent = '외래/단기 처치 및 원인 감별 검사 진행';
+    } else {
+      bar.style.background = '#16a34a';
+      badge.style.background = '#dcfce7';
+      badge.style.color = '#166534';
+      badge.textContent = '1단계: 안정 (Low Risk)';
+      surv.textContent = '입력된 범위 내 특이 위독 징후 없음 (임상 증상 병행 평가)';
+    }
+
+    const interpUl = document.getElementById('interp-list');
+    interpUl.innerHTML = interps.length
+      ? interps.map(x => `<li>${x}</li>`).join('')
+      : '<li>현재 입력된 수치 기준 특이 위독·중등도 이상 패턴이 없습니다.</li>';
+
+    const wfAlert = document.getElementById('workflow-alert');
+    const wfTests = document.getElementById('workflow-tests');
+    const wfStab = document.getElementById('workflow-stabilize');
+
+    wfAlert.textContent = goals.length ? `최우선 조치 (${goals.length}건): ${goals[0]}` : '즉각 생명 위협 신호 없음 — 기본 신체검진 및 원인 감별 진행';
+
+    const tests = [];
+    if (!isNaN(kVal) && kVal >= 5.8) tests.push('심전도(ECG) 모니터링 및 요도폐색·복부초음파(방광/복수) 확인');
+    if ((!isNaN(sbpVal) && sbpVal < 100) || (!isNaN(lacVal) && lacVal > 2.5)) tests.push('FAST 초음파(흉·복강 액체), 혈액가스·Lactate 1~2시간 후 추적');
+    if (!isNaN(hctVal) && hctVal < 30) tests.push('혈액도말(망상적혈구/자가응집), 혈액형 및 교차시험(Cross-matching)');
+    if (resp >= 2 || (!isNaN(spo2Val) && spo2Val < 95)) tests.push('안정화 후 흉부 방사선 / 흉부 POCUS (B-line, 흉수, 기흉)');
+    if (!tests.length) tests.push('기본 혈액·전해질·혈압 추적 및 주증상 원인 감별 영상검사');
+    wfTests.innerHTML = tests.map(t => `<li>${t}</li>`).join('');
+
+    const stabs = [];
+    if (goals.length) goals.forEach(g => stabs.push(g));
+    else stabs.push('ABC, 산소화, 관류, 체온, 혈당을 우선 평가하고 반응을 반복 확인합니다.');
+    wfStab.innerHTML = stabs.map(s => `<li>${s}</li>`).join('');
+
+    if (!goalManualEdited) {
+      document.getElementById('primary-goal-text').value = goals.length
+        ? goals.map((g, i) => `${i + 1}. ${g}`).join('\n')
+        : '특이 위독 수치 없음 — 활력징후 및 수액 반응 모니터링';
+    }
+  }
+
+  function calcDobutamineMix() {
+    const wt = parseFloat(document.getElementById('dobu-weight').value) || 0;
+    const dose = parseFloat(document.getElementById('dobu-dose').value) || 0;
+    const stock = parseFloat(document.getElementById('dobu-stock').value) || 12.5;
+    const vol = parseFloat(document.getElementById('dobu-final-volume').value) || 100;
+    if (wt <= 0 || dose <= 0 || stock <= 0) return;
+
+    const totalMg = (wt * dose * 60 * vol) / 1000;
+    const drugMl = totalMg / stock;
+    const dexMl = Math.max(0, vol - drugMl);
+    document.getElementById('dobu-mix-result').textContent =
+      `${wt} kg · ${dose} mcg/kg/min: 약물 ${drugMl.toFixed(2)} mL (${totalMg.toFixed(1)} mg) + 5% Dex ${dexMl.toFixed(2)} mL → ${vol} mL (1 mL/hr 주입)`;
+  }
+
+  function loadSampleCase() {
+    document.getElementById('p-name').value = '나비';
+    document.getElementById('p-species').value = 'cat';
+    applySpeciesPreset(true);
+    document.getElementById('p-weight').value = '4.8';
+    document.getElementById('dobu-weight').value = '4.8';
+    document.getElementById('p-cc').value = '요도폐색 / 서맥';
+    document.getElementById('in-ment').value = '2';
+    document.getElementById('in-mm').value = '2';
+    document.getElementById('in-hr').value = '115';
+    document.getElementById('in-temp').value = '36.2';
+    document.getElementById('in-sbp').value = '82';
+    document.getElementById('in-k').value = '7.8';
+    document.getElementById('in-glu').value = '185';
+    document.getElementById('in-ph').value = '7.18';
+    document.getElementById('in-lac').value = '4.6';
+    document.getElementById('in-na').value = '144';
+    document.getElementById('in-hct').value = '42';
+    document.getElementById('in-tp').value = '7.6';
+    document.getElementById('in-bun').value = '95';
+    document.getElementById('in-crea').value = '6.2';
+    goalManualEdited = false;
+    calcDobutamineMix();
+    recalcAll();
+  }
+
+  function resetAll() {
+    document.querySelectorAll('.in-num').forEach(el => {
+      el.value = '';
+      el.classList.remove('synced-field');
+    });
+    document.querySelectorAll('.in-sel').forEach(el => el.selectedIndex = 0);
+    document.getElementById('p-name').value = '';
+    document.getElementById('p-cc').value = '';
+    document.getElementById('sync-badge').style.display = 'none';
+    goalManualEdited = false;
+    try { localStorage.removeItem(SHARED_STORAGE_KEY); } catch (e) {}
+    recalcAll();
+  }
+
+  async function saveDashboardImage() {
+    const target = document.querySelector('.dashboard');
+    const name = document.getElementById('p-name').value.trim() || '환자';
+    try {
+      if (!window.html2canvas) {
+        await new Promise((resolve, reject) => {
+          const sc = document.createElement('script');
+          sc.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+          sc.onload = resolve;
+          sc.onerror = reject;
+          document.head.appendChild(sc);
+        });
+      }
+      const canvas = await html2canvas(target, { scale: 2, backgroundColor: '#ffffff', logging: false });
+      canvas.toBlob(blob => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `K1_${name}_${new Date().toISOString().slice(0, 10)}.png`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }, 'image/png');
+    } catch (e) {
+      alert('이미지 저장 중 오류가 발생했습니다.');
+    }
+  }
+
+  applySharedDataOnLoad();
+  calcDobutamineMix();
+  recalcAll();
+</script>
+</body>
+</html>
