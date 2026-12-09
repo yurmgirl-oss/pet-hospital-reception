@@ -240,7 +240,7 @@
   .conc-row { display: flex; align-items: center; gap: 3px; margin-top: 2px; }
   .conc-badge { font-size: 0.63rem; font-weight: 800; color: #1d4ed8; background: #dbeafe; padding: 1px 4px; border-radius: 3px; }
   .conc-in {
-    width: 48px;
+    width: 54px;
     padding: 1px 3px;
     border: 1.5px solid #60a5fa;
     border-radius: 3px;
@@ -251,7 +251,7 @@
     background: #eff6ff;
   }
   .conc-in:focus { outline: none; border-color: #1d4ed8; background: #dbeafe; }
-  .conc-unit { font-size: 0.65rem; font-weight: 700; color: #1d4ed8; }
+  .conc-unit { font-size: 0.65rem; font-weight: 700; color: #1d4ed8; white-space: nowrap; }
 
   .dose-cell { background: #fffdf5; text-align: center; }
   .dose-rate-in {
@@ -817,7 +817,7 @@
               <thead>
                 <tr>
                   <th class="th-ind" style="width:24px;">선택</th>
-                  <th class="th-drug" style="width:25%;">응급 약품명 · 제품농도</th>
+                  <th class="th-drug" style="width:26%;">응급 약품명 · 제품농도</th>
                   <th class="th-dose" style="width:16%;">처방용량(/kg)</th>
                   <th class="th-inj" style="width:14%;">주사용량</th>
                   <th class="th-ind">1차 교정 적응증</th>
@@ -828,7 +828,7 @@
                   <td style="text-align:center;"><input class="d-chk" type="checkbox"/></td>
                   <td>
                     <div class="drug-name-txt">3% NaCl (고장성)</div>
-                    <div class="conc-row"><span class="conc-badge">농도</span><input class="conc-in" id="conc-3nacl" oninput="calcDrugRow('3nacl')" step="0.01" type="number" value="1"/><span class="conc-unit" id="concunit-3nacl">mL/mL</span></div>
+                    <div class="conc-row"><span class="conc-badge">농도</span><input class="conc-in" id="conc-3nacl" oninput="calcDrugRow('3nacl')" step="any" type="number" value="117"/><span class="conc-unit" id="concunit-3nacl">mg/ml</span></div>
                   </td>
                   <td class="dose-cell"><input class="dose-rate-in" id="rate-3nacl" oninput="calcDrugRow('3nacl')" step="0.1" type="number" value="5.3"/><span class="dose-unit-txt">mL/kg</span></td>
                   <td class="inj-cell"><input class="inj-vol-out" id="ml-3nacl" type="text"/></td>
@@ -838,7 +838,7 @@
                   <td style="text-align:center;"><input class="d-chk" type="checkbox"/></td>
                   <td>
                     <div class="drug-name-txt">등장성 정질액 <span style="font-size:0.64rem;font-weight:600;color:#475569;">(0.9% NaCl/LRS)</span></div>
-                    <div class="conc-row"><span class="conc-badge">농도</span><input class="conc-in" id="conc-fluid" oninput="calcDrugRow('fluid')" step="0.01" type="number" value="1"/><span class="conc-unit" id="concunit-fluid">mL/mL</span></div>
+                    <div class="conc-row"><span class="conc-badge">농도</span><input class="conc-in" id="conc-fluid" oninput="calcDrugRow('fluid')" step="any" type="number" value="0.009"/><span class="conc-unit" id="concunit-fluid">g/ml</span></div>
                   </td>
                   <td class="dose-cell"><input class="dose-rate-in" id="rate-fluid" oninput="calcDrugRow('fluid')" step="1" type="number" value="15"/><span class="dose-unit-txt">mL/kg</span></td>
                   <td class="inj-cell"><input class="inj-vol-out" id="ml-fluid" type="text"/></td>
@@ -848,7 +848,7 @@
                   <td style="text-align:center;"><input class="d-chk" type="checkbox"/></td>
                   <td>
                     <div class="drug-name-txt">10% Ca-gluconate</div>
-                    <div class="conc-row"><span class="conc-badge">농도</span><input class="conc-in" id="conc-cagluc" oninput="calcDrugRow('cagluc')" step="0.01" type="number" value="100"/><span class="conc-unit" id="concunit-cagluc">mg/mL</span></div>
+                    <div class="conc-row"><span class="conc-badge">농도</span><input class="conc-in" id="conc-cagluc" oninput="calcDrugRow('cagluc')" step="any" type="number" value="0.1042"/><span class="conc-unit" id="concunit-cagluc">g/1ml</span></div>
                   </td>
                   <td class="dose-cell"><input class="dose-rate-in" id="rate-cagluc" oninput="calcDrugRow('cagluc')" step="0.1" type="number" value="1.0"/><span class="dose-unit-txt">mL/kg</span></td>
                   <td class="inj-cell"><input class="inj-vol-out" id="ml-cagluc" type="text"/></td>
@@ -858,7 +858,7 @@
                   <td style="text-align:center;"><input class="d-chk" type="checkbox"/></td>
                   <td>
                     <div class="drug-name-txt">Regular Insulin <span style="font-size:0.64rem;font-weight:600;color:#475569;">(+50% Dex)</span></div>
-                    <div class="conc-row"><span class="conc-badge">농도</span><input class="conc-in" id="conc-insulin" oninput="calcDrugRow('insulin')" step="0.01" type="number" value="100"/><span class="conc-unit" id="concunit-insulin">U/mL</span></div>
+                    <div class="conc-row"><span class="conc-badge">농도</span><input class="conc-in" id="conc-insulin" oninput="calcDrugRow('insulin')" step="any" type="number" value="100"/><span class="conc-unit" id="concunit-insulin">U/ml</span></div>
                   </td>
                   <td class="dose-cell"><input class="dose-rate-in" id="rate-insulin" oninput="calcDrugRow('insulin')" step="0.05" type="number" value="0.25"/><span class="dose-unit-txt">U/kg</span></td>
                   <td class="inj-cell"><input class="inj-vol-out" id="ml-insulin" type="text"/></td>
@@ -868,7 +868,7 @@
                   <td style="text-align:center;"><input class="d-chk" type="checkbox"/></td>
                   <td>
                     <div class="drug-name-txt">KCl (염화칼륨)</div>
-                    <div class="conc-row"><span class="conc-badge">농도</span><input class="conc-in" id="conc-kcl" oninput="calcDrugRow('kcl')" step="0.01" type="number" value="2"/><span class="conc-unit" id="concunit-kcl">mEq/mL</span></div>
+                    <div class="conc-row"><span class="conc-badge">농도</span><input class="conc-in" id="conc-kcl" oninput="calcDrugRow('kcl')" step="any" type="number" value="150"/><span class="conc-unit" id="concunit-kcl">mg/ml</span></div>
                   </td>
                   <td class="dose-cell"><input class="dose-rate-in" id="rate-kcl" oninput="calcDrugRow('kcl')" step="0.05" type="number" value="0.5"/><span class="dose-unit-txt">mEq/kg/h</span></td>
                   <td class="inj-cell"><input class="inj-vol-out" id="ml-kcl" type="text"/></td>
@@ -878,7 +878,7 @@
                   <td style="text-align:center;"><input class="d-chk" type="checkbox"/></td>
                   <td>
                     <div class="drug-name-txt">50% Dextrose <span style="font-size:0.64rem;font-weight:600;color:#475569;">(1:2~4 희석)</span></div>
-                    <div class="conc-row"><span class="conc-badge">농도</span><input class="conc-in" id="conc-dex" oninput="calcDrugRow('dex')" step="0.01" type="number" value="1"/><span class="conc-unit" id="concunit-dex">mL/mL</span></div>
+                    <div class="conc-row"><span class="conc-badge">농도</span><input class="conc-in" id="conc-dex" oninput="calcDrugRow('dex')" step="any" type="number" value="0.5"/><span class="conc-unit" id="concunit-dex">g/ml</span></div>
                   </td>
                   <td class="dose-cell"><input class="dose-rate-in" id="rate-dex" oninput="calcDrugRow('dex')" step="0.1" type="number" value="0.5"/><span class="dose-unit-txt">mL/kg</span></td>
                   <td class="inj-cell"><input class="inj-vol-out" id="ml-dex" type="text"/></td>
@@ -1007,12 +1007,12 @@
   const SHARED_STORAGE_KEY = 'vet_shared_emergency_case';
 
   const drugConfig = [
-    { id: '3nacl', unit: 'mL', concUnit: 'mL/mL', directMl: true },
-    { id: 'fluid', unit: 'mL', concUnit: 'mL/mL' },
-    { id: 'cagluc', unit: 'mL', concUnit: 'mg/mL', directMl: true },
-    { id: 'insulin', unit: 'U', concUnit: 'U/mL' },
-    { id: 'kcl', unit: 'mEq/h', concUnit: 'mEq/mL', perHour: true },
-    { id: 'dex', unit: 'mL', concUnit: 'mL/mL', directMl: true },
+    { id: '3nacl', unit: 'mL', concUnit: 'mg/ml', defaultConc: 117, directMl: true },
+    { id: 'fluid', unit: 'mL', concUnit: 'g/ml', defaultConc: 0.009, directMl: true },
+    { id: 'cagluc', unit: 'mL', concUnit: 'g/1ml', defaultConc: 0.1042, directMl: true },
+    { id: 'insulin', unit: 'U', concUnit: 'U/ml', defaultConc: 100 },
+    { id: 'kcl', unit: 'mEq/h', concUnit: 'mg/ml', defaultConc: 150, perHour: true, mgPerMeq: 74.55 },
+    { id: 'dex', unit: 'mL', concUnit: 'g/ml', defaultConc: 0.5, directMl: true },
     { id: 'norepi', unit: 'mcg/min', concUnit: 'mcg/mL', cri: true },
     { id: 'dobutamine', unit: 'mcg/min', concUnit: 'mcg/mL', cri: true },
     { id: 'dopamine', unit: 'mcg/min', concUnit: 'mcg/mL', cri: true },
@@ -1023,7 +1023,7 @@
     { id: 'furo', unit: 'mg', concUnit: 'mg/mL' },
     { id: 'mannitol', unit: 'g', concUnit: 'g/mL' },
     { id: 'midaz', unit: 'mg', concUnit: 'mg/mL' },
-    { id: 'blood', unit: 'mL', concUnit: 'mL/mL', directMl: true }
+    { id: 'blood', unit: 'mL', concUnit: 'mL/mL', defaultConc: 1, directMl: true }
   ];
 
   let goalManualEdited = false;
@@ -1243,13 +1243,16 @@
       const total = wt * rate;
       const conc = parseFloat(concEl.value);
       if (cfg.directMl) {
-        mlEl.value = total.toFixed(2).replace(/\.?0+$/, '') + ' mL';
+        const ratio = (!isNaN(conc) && conc > 0 && cfg.defaultConc) ? (cfg.defaultConc / conc) : 1;
+        const vol = total * ratio;
+        mlEl.value = vol.toFixed(2).replace(/\.?0+$/, '') + ' mL';
       } else if (!isNaN(conc) && conc > 0) {
         if (cfg.cri) {
           const volHr = (total / conc) * 60;
           mlEl.value = volHr.toFixed(2).replace(/\.?0+$/, '') + ' mL/hr';
         } else if (cfg.perHour) {
-          const volHr = total / conc;
+          const totalAmount = cfg.mgPerMeq ? (total * cfg.mgPerMeq) : total;
+          const volHr = totalAmount / conc;
           mlEl.value = volHr.toFixed(2).replace(/\.?0+$/, '') + ' mL/hr';
         } else {
           const vol = total / conc;
@@ -1564,7 +1567,6 @@
       }
     }
 
-    // 백혈구 4종 (WBC, Gran, Mono, Lympho) 판독
     const wbcVal = parseFloat(document.getElementById('in-wbc').value);
     const wbcRes = evalTwoWay(wbcVal,
       parseFloat(document.getElementById('th-wbc-cmin').value),
@@ -1640,7 +1642,6 @@
       }
     } else setStatus('lymph', null);
 
-    // 급성기 염증 단백 (CRP / fSAA) 판독
     const crpVal = parseFloat(document.getElementById('in-crp').value);
     const crpType = document.getElementById('crp-type').value;
     const crpRes = evalHighOnly(crpVal,
