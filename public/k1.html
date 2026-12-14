@@ -1351,6 +1351,7 @@
     const dbp = Number(d.dbp || 0);
     let map = Number(d.map || 0);
     if (!map && sbp > 0 && dbp > 0 && sbp >= dbp) map = dbp + (sbp-dbp)/3;
+    const pp = (sbp > 0 && dbp > 0 && sbp >= dbp) ? sbp - dbp : 0;
     const signs = d.hemoSigns || {};
     const checked = ['crt','pulse','pale','cold','ment','uop','lac'].filter(k=>signs[k]).length;
     const loss = !!signs.loss;
@@ -1371,7 +1372,7 @@
     if (overload) details.push('심장병/수액 과부하 위험: 자동 볼루스 대신 반응성·호흡 상태 주의');
     if (map<65 && map>0 && loss && !overload) details.push('저MAP+손실: preload 반응성 및 수액 후 HR/MAP/CRT/mentation/lactate 재평가');
     const si = sbp>0 && hr>0 ? `HR/SBP ${ (hr/sbp).toFixed(2)} (보조지표)` : '';
-    box.innerHTML = `<b style="color:${color};font-size:.79rem;">${label}</b><br>HR ${hr||'—'} · SBP ${sbp||'—'} · DBP ${dbp||'—'} · MAP ${map?map.toFixed(1):'—'} mmHg<br>• ${details.join('<br>• ')}${si?'<br>• '+si:''}`;
+    box.innerHTML = `<b style="color:${color};font-size:.79rem;">${label}</b><br>HR ${hr||'—'} · SBP ${sbp||'—'} · DBP ${dbp||'—'} · MAP ${map?map.toFixed(1):'—'} · PP ${pp||'—'} mmHg<br>• ${details.join('<br>• ')}${si?'<br>• '+si:''}`;
     source.textContent = `C1 임상 체크 ${checked}/7${loss?' · 체액손실 체크':''}${overload?' · 과수액 위험 체크':''} | K1 전신 중증도 점수와 함께 판단`;
   }
 
@@ -1481,6 +1482,37 @@
         if (sbpRes.score === 3) setDrugHighlight('norepi', true);
       }
     } else setStatus('sbp', null);
+
+    // C1 연동 혈역학 점수: 표시 전용이 아니라 전체 위험도 점수에 실제 반영
+    let hemoData = {};
+    try { hemoData = JSON.parse(localStorage.getItem(SHARED_STORAGE_KEY) || '{}') || {}; } catch(e) {}
+    const dbpVal = parseFloat(hemoData.dbp);
+    let mapVal = parseFloat(hemoData.map);
+    if ((isNaN(mapVal) || mapVal <= 0) && !isNaN(sbpVal) && !isNaN(dbpVal) && sbpVal >= dbpVal && dbpVal > 0) {
+      mapVal = dbpVal + (sbpVal - dbpVal) / 3;
+    }
+    const ppVal = (!isNaN(sbpVal) && !isNaN(dbpVal) && sbpVal >= dbpVal && dbpVal > 0) ? sbpVal - dbpVal : NaN;
+    const hemoAvailable = (!isNaN(mapVal) && mapVal > 0) || (!isNaN(ppVal) && ppVal > 0);
+    if (hemoAvailable) {
+      maxScore += 3; // 혈역학 추가 항목 최대 3점
+      let hemoScore = 0;
+      const hemoFlags = hemoData.hemoSigns || {};
+      const perfusionSigns = ['crt','pulse','pale','cold','ment','uop','lac'].filter(k => !!hemoFlags[k]).length;
+      if (!isNaN(mapVal) && mapVal > 0) {
+        if (mapVal < 60) { hemoScore = 3; hasCritical = true; interps.push(`<span class="crit-txt">[중증 저MAP] MAP ${mapVal.toFixed(1)} mmHg:</span> 저관류/쇼크 위험, 즉시 재측정 및 관류·원인 평가`); goals.push('MAP <60: 혈압 재확인, ECG·관류 평가 및 원인에 맞춘 신속한 순환 안정화'); }
+        else if (mapVal < 65) { hemoScore = Math.max(hemoScore, 2); hasCritical = true; interps.push(`<span class="crit-txt">[저MAP 위험] MAP ${mapVal.toFixed(1)} mmHg:</span> 저관류 가능성, 신속한 재평가 필요`); goals.push('MAP 60–64: HR·CRT·맥박·멘탈·lactate 및 혈압 추세 재평가'); }
+        else if (mapVal < 80) { hemoScore = Math.max(hemoScore, 1); interps.push(`[낮은 MAP] ${mapVal.toFixed(1)} mmHg: 임상 관류지표와 함께 판단`); }
+        else if (mapVal > 120) { hemoScore = Math.max(hemoScore, 1); interps.push(`[MAP 상승] ${mapVal.toFixed(1)} mmHg: 통증·불안·혈관저항·고혈압 가능성 평가`); }
+      }
+      if (!isNaN(ppVal) && ppVal > 0) {
+        if (ppVal < 20) { hemoScore = Math.max(hemoScore, 2); interps.push(`<span class="crit-txt">[좁은 PP] 맥압 ${ppVal.toFixed(1)} mmHg:</span> 낮은 박출량/혈관 상태 가능성; MAP·맥박질·체온·임상관류와 함께 확인`); }
+        else if (ppVal < 25) { hemoScore = Math.max(hemoScore, 1); interps.push(`[좁은 PP 경계] 맥압 ${ppVal.toFixed(1)} mmHg: 반복 측정 및 임상 관류상태 확인`); }
+        else if (ppVal > 60) { hemoScore = Math.max(hemoScore, 1); interps.push(`[넓은 PP] 맥압 ${ppVal.toFixed(1)} mmHg: 측정 오차·혈관탄성·박출량 등 원인 감별, 단독 진단 금지`); }
+      }
+      if (perfusionSigns >= 3) { hemoScore = 3; hasCritical = true; interps.push(`<span class="crit-txt">[임상 저관류 징후 ${perfusionSigns}개]</span> 혈압 수치와 무관하게 쇼크/저관류 평가 필요`); }
+      totalScore += hemoScore;
+      if (hemoScore >= 3) hasCritical = true;
+    }
 
     const kVal = parseFloat(document.getElementById('in-k').value);
     const kRes = evalTwoWay(kVal,
