@@ -7,7 +7,7 @@ h1{font-size:25px;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wra
 .sync-pill{display:none;font-size:13px;font-weight:800;background:#dbeafe;color:#1e40af;padding:3px 9px;border-radius:999px}
 .k1-link{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;text-decoration:none;font-size:15.5px;font-weight:800;box-shadow:0 2px 6px #dc262633;white-space:nowrap;transition:.15s}
 .k1-link:hover{background:linear-gradient(135deg,#b91c1c,#991b1b);transform:translateY(-1px)}
-.layout{display:grid;grid-template-columns:minmax(175px,.65fr) minmax(305px,1.18fr) minmax(335px,1.3fr) minmax(235px,.88fr) minmax(265px,1.02fr) minmax(310px,1.2fr);gap:12px;align-items:stretch;min-width:1680px;min-height:calc(100vh - 58px)}
+.layout{display:grid;grid-template-columns:minmax(175px,.65fr) minmax(305px,1.18fr) minmax(335px,1.3fr) minmax(235px,.88fr) minmax(265px,1.02fr) minmax(310px,1.2fr) minmax(320px,1.15fr);gap:12px;align-items:stretch;min-width:2050px;min-height:calc(100vh - 58px)}
 .frame{border:1px solid #d6e1f0;border-radius:10px;padding:12px;box-shadow:0 2px 8px #20334a08;min-width:0;background:#fff;display:flex;flex-direction:column;min-height:calc(100vh - 58px);gap:10px}
 .framehead{font-size:19.5px;font-weight:800;margin:0 0 7px;color:#203c60;display:flex;justify-content:space-between;align-items:center}
 .input-groups{display:grid;grid-template-columns:1fr;gap:9px;flex:1;align-content:space-evenly}
@@ -30,7 +30,7 @@ h1{font-size:25px;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wra
 .guardbox h4{margin:0 0 4px;font-size:16.5px;color:#92400e}
 .recommend{margin-top:6px;border-radius:8px;padding:8px;background:#f8fafc;border:1px solid #dce5ef;line-height:1.38;font-size:15.5px}.recommend h3{font-size:17.5px;margin:0 0 4px;color:#1e3a5f}
 .monbox{margin-top:6px;border-radius:8px;padding:8px;background:#f0fdf4;border:1px solid #bbf7d0;line-height:1.38;font-size:15px;color:#14532d}.monbox h3{font-size:17.5px;margin:0 0 4px;color:#166534}
-.smallnote{font-size:13.5px;color:#71839a;line-height:1.3;margin-top:5px}
+.smallnote{font-size:13.5px;color:#71839a;line-height:1.3;margin-top:5px}\n#hemoFrame .input-group{grid-template-columns:65px 1fr}#hemoFrame .chk-wrap{font-size:13.5px}#hemoFrame .summary{font-size:14.5px}#hemoFrame .guardbox{font-size:14px}
 .image-box{border:2.5px dashed #8daed3;border-radius:10px;background:#f3f8ff;padding:7px;display:flex;flex-direction:column;gap:5px;flex:1;min-height:0;justify-content:center;align-items:center;text-align:center;position:relative;transition:.15s}.image-box.dragover{background:#dcecff;border-color:#2563eb;box-shadow:0 0 0 4px #2563eb22}.dropzone-label{font-size:16px;font-weight:800;color:#315577;line-height:1.3}.dropzone-sub{font-size:12.5px;color:#627c98}.image-box input[type=file]{width:100%;font-size:12px;max-width:100%;cursor:pointer}.image-preview{width:100%;height:100%;min-height:0;object-fit:contain;border-radius:8px;background:#fff;display:none}.image-frame-content{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}.image-box.has-image .dropzone-label,.image-box.has-image .dropzone-sub,.image-box.has-image input[type=file]{display:none}.image-box.has-image{padding:5px}.image-box.has-image .image-preview{display:block}.image-box .clear-image{flex-shrink:0}
 .gemini-box{display:flex;flex-direction:column;gap:7px;flex:1;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;padding:8px}
 .gemini-prompt,.memo-area{width:100%;flex:1;border:1px solid #cbd5e1;border-radius:7px;padding:8px;font-size:14.5px;line-height:1.42;font-family:'Malgun Gothic',Arial,sans-serif;resize:none;background:#fff;color:#1e293b}
@@ -175,6 +175,27 @@ h1{font-size:25px;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wra
   <div class="recommend" id="fluid"><h3>1. 수액 제제 및 정상화 전략</h3>검사 입력 후 평가를 실행하세요.</div>
   <div class="recommend" id="amount"><h3>2. 투여량 및 속도 계획</h3>평가 후 계산됩니다.</div>
   <div class="monbox" id="monitoring"><h3>3. 필수 관찰 및 모니터링</h3>평가 후 맞춤형 모니터링 기준이 표시됩니다.</div>
+</section>
+
+<!-- 7번 프레임: HR·MAP 순환 및 탈수/저관류 위험 평가 -->
+<section class="frame" id="hemoFrame">
+  <div class="framehead">④ HR · MAP 순환 / 저관류 위험 평가</div>
+  <div class="input-group vitalgrp"><div class="gtitle">바이탈</div><div class="fields" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <div class="field"><label>HR (회/분)</label><input id="hemoHR" type="number" placeholder="기존 HR 연동"></div>
+    <div class="field"><label>SBP (mmHg)</label><input id="hemoSBP" type="number" placeholder="기존 SBP 연동"></div>
+    <div class="field"><label>DBP (mmHg)</label><input id="hemoDBP" type="number" placeholder="이완기압"></div>
+    <div class="field"><label>MAP (mmHg)</label><input id="hemoMAP" type="number" placeholder="직접 입력 또는 계산"></div>
+  </div></div>
+  <button type="button" class="btn secondary" onclick="calcMAPFromPressures()">SBP·DBP로 MAP 계산</button>
+  <div class="guardbox"><h4>저관류 확인 항목</h4><div class="chk-wrap" style="display:grid;grid-template-columns:1fr 1fr">
+    <label><input type="checkbox" id="hCRT">CRT 지연</label><label><input type="checkbox" id="hPulse">맥박 약함</label>
+    <label><input type="checkbox" id="hPale">점막 창백/회색</label><label><input type="checkbox" id="hCold">말초 냉감</label>
+    <label><input type="checkbox" id="hMent">의식/반응 저하</label><label><input type="checkbox" id="hUOP">요량 감소</label>
+    <label><input type="checkbox" id="hLac">Lactate 상승</label><label><input type="checkbox" id="hLoss">구토·설사·출혈 등 손실</label>
+    <label><input type="checkbox" id="hOver">심장병/수액 과부하 위험</label>
+  </div></div>
+  <div class="summary" id="hemoSummary">HR·MAP와 임상소견을 입력한 후 평가하세요.</div>
+  <div class="smallnote">MAP 대략적 해석: &lt;60 심한 저혈압 우려, 60–64 낮은 압력, 65–79 경계/상황 판단, 80–120 흔히 목표 범위. 혈압만으로 조직관류·쇼크·탈수율을 확정할 수 없습니다.</div>
 </section>
 
 </div>
@@ -567,7 +588,50 @@ async function saveAssessmentImage(){
 $('fluidNa').addEventListener('change',()=>{$('customNaWrap').style.display=$('fluidNa').value==='custom'?'block':'none';});
 ['dehydPct','maintRate2','ongoingLoss','calcHours','customNa2'].forEach(id=>$(id).addEventListener('input',()=>{if($('summary').textContent.includes('종합 진단:'))evaluateNow(true);}));
 
-function resetForm(){
+
+function calcMAPFromPressures(){
+  const sbp=Number($('hemoSBP').value)||Number($('sbp').value)||0;
+  const dbp=Number($('hemoDBP').value)||0;
+  if(sbp>0 && dbp>0 && sbp>=dbp){$('hemoMAP').value=(dbp+(sbp-dbp)/3).toFixed(1);evaluateHemodynamics();}
+  else {alert('SBP와 DBP를 모두 입력하고 SBP가 DBP보다 높은지 확인하세요.');}
+}
+
+function evaluateHemodynamics(){
+  const hr=Number($('hemoHR').value)||Number($('hr').value)||0;
+  const sbp=Number($('hemoSBP').value)||Number($('sbp').value)||0;
+  const dbp=Number($('hemoDBP').value)||0;
+  let map=Number($('hemoMAP').value)||0;
+  if(!map && sbp>0 && dbp>0 && sbp>=dbp){map=(dbp+(sbp-dbp)/3);$('hemoMAP').value=map.toFixed(1);}
+  const signs=['hCRT','hPulse','hPale','hCold','hMent','hUOP','hLac','hLoss'].filter(id=>$(id).checked).length;
+  const overload=$('hOver').checked;
+  let level='정보 부족',cls='good',txt=[];
+  if(map>0){
+    if(map<60){level='중증 저혈압/관류 위험';cls='danger';txt.push('MAP <60 mmHg: 즉시 재측정·관류 평가 및 원인별 응급 처치 고려.');}
+    else if(map<65){level='저혈압 경계';cls='danger';txt.push('MAP 60–64: 저관류 가능성이 있어 환자 상태와 측정 추세를 신속히 재평가.');}
+    else if(map<80){level='낮은 편';cls='warn';txt.push('MAP 65–79: 환자 상태, 평소 혈압, 마취/진정 여부 및 관류 지표와 함께 판단.');}
+    else if(map<=120){level='일반적인 목표 범위';cls='good';txt.push('MAP 80–120: 혈압만으로 정상 조직관류를 단정할 수 없음.');}
+    else {level='혈압 상승';cls='warn';txt.push('MAP >120: 통증·불안·혈관저항 증가 또는 고혈압 여부를 확인.');}
+  }
+  if(hr>0 && map>0){
+    const si=sbp>0?hr/sbp:null;
+    if(hr>180 && map<65){level='빈맥 + 저MAP 위험';cls='danger';txt.push('빈맥과 저MAP 동반: 저혈량/혈관확장/심장성 원인, 부정맥 및 보상 실패 감별.');}
+    else if(hr>180 && map>=65)txt.push('빈맥이 있어도 MAP 유지가 쇼크 배제는 아님. 통증·스트레스·발열과 보상성 저관류 평가.');
+    else if(hr<60 && map<65){level='서맥 + 저MAP 위험';cls='danger';txt.push('서맥성 저심박출, 약물·저체온·전도장애 등 고려. 서맥이 쇼크를 배제하지 않음.');}
+    if(si!==null)txt.push(`HR/SBP 쇼크지수 ${si.toFixed(2)} (보조지표이며 단독 진단 기준 아님).`);
+  }
+  if(signs>=3){level='다수 저관류 소견';cls='danger';txt.push(`관류 이상 체크 ${signs}개: 혈압이 유지되어도 임상적 쇼크/저관류 가능성을 적극 평가.`);}
+  else if(signs>0)txt.push(`관류 이상 체크 ${signs}개: 연속 측정과 임상 추세로 확인.`);
+  if($('hLoss').checked)txt.push('체액 손실 병력이 있으면 탈수/저혈량 가능성 평가. HR·MAP만으로 탈수율 산출 불가.');
+  if(overload)txt.push('심장병/과수액 위험 체크: 자동 볼루스 권고 대신 소량 분할·반응성 평가 및 호흡 상태 감시.');
+  if(map>0 && map<65 && $('hLoss').checked && !overload)txt.push('저MAP + 손실 병력: preload 반응성 확인 후 수액 필요성 판단. 투여 후 HR, MAP, 맥박, CRT, mentation, lactate, 호흡/폐 상태 재평가.');
+  if(!map)txt.push('MAP를 입력하거나 SBP와 DBP를 입력해 계산하세요.');
+  $('hemoSummary').className='summary '+cls;
+  $('hemoSummary').innerHTML=`<b>평가: ${level}</b><br>${txt.join('<br>• ')}`;
+}
+['hemoHR','hemoSBP','hemoDBP','hemoMAP','hCRT','hPulse','hPale','hCold','hMent','hUOP','hLac','hLoss','hOver'].forEach(id=>$(id).addEventListener('input',evaluateHemodynamics));
+$('hr').addEventListener('input',()=>{$('hemoHR').value=$('hr').value;evaluateHemodynamics();});
+$('sbp').addEventListener('input',()=>{$('hemoSBP').value=$('sbp').value;evaluateHemodynamics();});
+\nfunction resetForm(){
  document.querySelectorAll('input[type=text],input[type=number],input:not([type])').forEach(i=>i.value='');
  document.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=false);
  clearLabImage(1);
@@ -580,11 +644,11 @@ function resetForm(){
  $('panicBox').style.display='none';
  $('guardrailBox').style.display='none';
  $('geminiPrompt').value='';
- $('clinicalMemo').value='';
+ $('clinicalMemo').value='';\n ['hemoHR','hemoSBP','hemoDBP','hemoMAP'].forEach(id=>$(id).value='');\n ['hCRT','hPulse','hPale','hCold','hMent','hUOP','hLac','hLoss','hOver'].forEach(id=>$(id).checked=false);\n $('hemoSummary').className='summary';$('hemoSummary').innerHTML='HR·MAP와 임상소견을 입력한 후 평가하세요.';
  $('fluid').innerHTML='<h3>1. 수액 제제 및 정상화 전략</h3>검사 입력 후 평가를 실행하세요.';
  $('amount').innerHTML='<h3>2. 투여량 및 속도 계획</h3>평가 후 계산됩니다.';
  $('monitoring').innerHTML='<h3>3. 필수 관찰 및 모니터링</h3>평가 후 맞춤형 모니터링 기준이 표시됩니다.';
 }
 
-loadSharedDataToC1();
+loadSharedDataToC1();\n$('hemoHR').value=$('hr').value;$('hemoSBP').value=$('sbp').value;evaluateHemodynamics();
 </script></body></html>
