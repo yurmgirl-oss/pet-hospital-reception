@@ -185,8 +185,10 @@ h1{font-size:25px;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wra
     <div class="field"><label>SBP (mmHg)</label><input id="hemoSBP" type="number" placeholder="기존 SBP 연동"></div>
     <div class="field"><label>DBP (mmHg)</label><input id="hemoDBP" type="number" placeholder="이완기압"></div>
     <div class="field"><label>MAP (mmHg)</label><input id="hemoMAP" type="number" placeholder="직접 입력 또는 계산"></div>
+    <div class="field"><label>PP 맥압 (mmHg)</label><input id="hemoPP" type="number" placeholder="SBP−DBP 자동 계산" readonly></div>
   </div></div>
-  <button type="button" class="btn secondary" onclick="calcMAPFromPressures()">SBP·DBP로 MAP 계산</button>
+  <button type="button" class="btn secondary" onclick="calcMAPFromPressures()">SBP·DBP로 MAP·PP 계산</button>
+  <div class="summary" id="ppSummary" style="margin-top:8px">SBP와 DBP 입력 시 PP(맥압)를 계산하고 평가합니다.</div>
   <div class="guardbox"><h4>저관류 확인 항목</h4><div class="chk-wrap" style="display:grid;grid-template-columns:1fr 1fr">
     <label><input type="checkbox" id="hCRT">CRT 지연</label><label><input type="checkbox" id="hPulse">맥박 약함</label>
     <label><input type="checkbox" id="hPale">점막 창백/회색</label><label><input type="checkbox" id="hCold">말초 냉감</label>
@@ -213,6 +215,8 @@ function getSharedPayload(){
     sbp:val('sbp'),
     dbp:val('hemoDBP'),
     map:val('hemoMAP'),
+    pp:val('hemoPP'),
+    ppAssessment:val('ppSummary'),
     hemoSigns:{
       crt:$('hCRT').checked, pulse:$('hPulse').checked, pale:$('hPale').checked,
       cold:$('hCold').checked, ment:$('hMent').checked, uop:$('hUOP').checked,
@@ -599,7 +603,7 @@ $('fluidNa').addEventListener('change',()=>{$('customNaWrap').style.display=$('f
 function calcMAPFromPressures(){
   const sbp=Number($('hemoSBP').value)||Number($('sbp').value)||0;
   const dbp=Number($('hemoDBP').value)||0;
-  if(sbp>0 && dbp>0 && sbp>=dbp){$('hemoMAP').value=(dbp+(sbp-dbp)/3).toFixed(1);evaluateHemodynamics();}
+  if(sbp>0 && dbp>0 && sbp>=dbp){$('hemoMAP').value=(dbp+(sbp-dbp)/3).toFixed(1);$('hemoPP').value=(sbp-dbp).toFixed(1);evaluateHemodynamics();}
   else {alert('SBP와 DBP를 모두 입력하고 SBP가 DBP보다 높은지 확인하세요.');}
 }
 
@@ -608,6 +612,8 @@ function evaluateHemodynamics(){
   const sbp=Number($('hemoSBP').value)||Number($('sbp').value)||0;
   const dbp=Number($('hemoDBP').value)||0;
   let map=Number($('hemoMAP').value)||0;
+  if(sbp>0 && dbp>0 && sbp>=dbp){$('hemoPP').value=(sbp-dbp).toFixed(1);}
+  const pp=Number($('hemoPP').value)||((sbp>0&&dbp>0&&sbp>=dbp)?sbp-dbp:0);
   if(!map && sbp>0 && dbp>0 && sbp>=dbp){map=(dbp+(sbp-dbp)/3);$('hemoMAP').value=map.toFixed(1);}
   const signs=['hCRT','hPulse','hPale','hCold','hMent','hUOP','hLac','hLoss'].filter(id=>$(id).checked).length;
   const overload=$('hOver').checked;
@@ -619,6 +625,12 @@ function evaluateHemodynamics(){
     else if(map<=120){level='일반적인 목표 범위';cls='good';txt.push('MAP 80–120: 혈압만으로 정상 조직관류를 단정할 수 없음.');}
     else {level='혈압 상승';cls='warn';txt.push('MAP >120: 통증·불안·혈관저항 증가 또는 고혈압 여부를 확인.');}
   }
+  let ppLevel='맥압 정보 부족',ppClass='good',ppTxt='';
+  if(pp>0 && sbp>0){
+    if(pp<25 || pp/sbp<0.25){ppLevel='좁은 맥압 · 위험 신호';ppClass='warn';ppTxt=`PP ${pp.toFixed(1)} mmHg (SBP의 ${(pp/sbp*100).toFixed(0)}%): 낮은 일회박출량·말초혈관 저항 변화 등 가능성을 고려하고 맥박/관류 및 반복 혈압을 확인.`;}
+    else if(pp>60 || pp/sbp>0.60){ppLevel='넓은 맥압 · 추가 평가';ppClass='warn';ppTxt=`PP ${pp.toFixed(1)} mmHg (SBP의 ${(pp/sbp*100).toFixed(0)}%): 측정 오차, 혈관 탄성/혈관저항, 환자 종·연령 및 임상상과 함께 평가.`;}
+    else {ppLevel='맥압 참고 범위';ppClass='good';ppTxt=`PP ${pp.toFixed(1)} mmHg: 단독으로 정상 관류를 확정하지 말고 임상 상태와 함께 해석.`;}
+  }
   if(hr>0 && map>0){
     const si=sbp>0?hr/sbp:null;
     if(hr>180 && map<65){level='빈맥 + 저MAP 위험';cls='danger';txt.push('빈맥과 저MAP 동반: 저혈량/혈관확장/심장성 원인, 부정맥 및 보상 실패 감별.');}
@@ -626,17 +638,20 @@ function evaluateHemodynamics(){
     else if(hr<60 && map<65){level='서맥 + 저MAP 위험';cls='danger';txt.push('서맥성 저심박출, 약물·저체온·전도장애 등 고려. 서맥이 쇼크를 배제하지 않음.');}
     if(si!==null)txt.push(`HR/SBP 쇼크지수 ${si.toFixed(2)} (보조지표이며 단독 진단 기준 아님).`);
   }
+  if(pp>0 && (pp<25 || (sbp>0&&pp/sbp<0.25)) && map>0 && map<65){level='저MAP + 좁은 맥압 위험';cls='danger';txt.push('낮은 MAP와 좁은 PP가 함께 있으면 저심박출/저관류 가능성을 높게 보고 즉시 임상 재평가.');}
   if(signs>=3){level='다수 저관류 소견';cls='danger';txt.push(`관류 이상 체크 ${signs}개: 혈압이 유지되어도 임상적 쇼크/저관류 가능성을 적극 평가.`);}
   else if(signs>0)txt.push(`관류 이상 체크 ${signs}개: 연속 측정과 임상 추세로 확인.`);
   if($('hLoss').checked)txt.push('체액 손실 병력이 있으면 탈수/저혈량 가능성 평가. HR·MAP만으로 탈수율 산출 불가.');
   if(overload)txt.push('심장병/과수액 위험 체크: 자동 볼루스 권고 대신 소량 분할·반응성 평가 및 호흡 상태 감시.');
   if(map>0 && map<65 && $('hLoss').checked && !overload)txt.push('저MAP + 손실 병력: preload 반응성 확인 후 수액 필요성 판단. 투여 후 HR, MAP, 맥박, CRT, mentation, lactate, 호흡/폐 상태 재평가.');
   if(!map)txt.push('MAP를 입력하거나 SBP와 DBP를 입력해 계산하세요.');
+  $('ppSummary').className='summary '+ppClass;
+  $('ppSummary').innerHTML=`<b>PP 평가: ${ppLevel}</b>${ppTxt?'<br>'+ppTxt:'<br>SBP와 DBP를 입력하면 PP 평가가 표시됩니다.'}<br><small>맥압 기준은 종·연령·측정법·임상 상태에 따라 달라지는 보조 지표이며, 단독 진단 또는 점수화 기준으로 사용하지 않습니다.</small>`;
   $('hemoSummary').className='summary '+cls;
   $('hemoSummary').innerHTML=`<b>평가: ${level}</b><br>${txt.join('<br>• ')}`;
   saveSharedData();
 }
-['hemoHR','hemoSBP','hemoDBP','hemoMAP','hCRT','hPulse','hPale','hCold','hMent','hUOP','hLac','hLoss','hOver'].forEach(id=>$(id).addEventListener('input',evaluateHemodynamics));
+['hemoHR','hemoSBP','hemoDBP','hemoMAP','hemoPP','hCRT','hPulse','hPale','hCold','hMent','hUOP','hLac','hLoss','hOver'].forEach(id=>$(id).addEventListener('input',evaluateHemodynamics));
 $('hr').addEventListener('input',()=>{$('hemoHR').value=$('hr').value;evaluateHemodynamics();});
 $('sbp').addEventListener('input',()=>{$('hemoSBP').value=$('sbp').value;evaluateHemodynamics();});
 
