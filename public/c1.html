@@ -1684,8 +1684,27 @@ function evaluateNow(fromInput = false) {
   const eff = 2 * na + (glu > 0 ? glu / 18 : 0);
   const corrNa = glu > 100 ? na + 1.6 * ((glu - 100) / 100) : na;
   const shockIdx = (hr > 0 && sbp > 0) ? (hr / sbp) : null;
-  const osmStatus = calc < 285 ? '저삼투압(세포부종 주의)' : calc <= 310 ? '정상 삼투압(등장성)' : '고삼투압(세포탈수 유도)';
-  const effStatus = eff > 315 ? '유효삼투압↑(세포내 탈수)' : eff < 280 ? '유효삼투압↓(뇌부종 위험)' : '세포내외 균형 범위';
+  // 전체 계산 오스몰과 유효 오스몰(tonicity)을 구분해 해석
+  const osmStatus = calc < 285
+    ? '저오스몰혈증: 원인 및 수분 과다 여부 평가'
+    : calc <= 310
+      ? '계산 오스몰 정상 범위'
+      : calc <= 350
+        ? '고오스몰혈증: 원인 용질 확인'
+        : '중증 고오스몰혈증: 신경학적 위험 및 원인 용질 긴급 평가';
+
+  const effStatus = eff > 315
+    ? '고장성: 세포외 유효 삼투질 증가 → 세포내 수분 이동·세포 수축 가능'
+    : eff < 280
+      ? '저장성: 세포내 수분 이동·세포 팽창 위험'
+      : '유효 오스몰 정상 범위: 이 수치만으로 세포내외 수분 불균형을 단정할 수 없음';
+
+  const bunOsmContribution = bun > 0 ? bun / 2.8 : 0;
+  const osmClinicalText = calc > 350 && eff <= 315
+    ? `전체 오스몰 상승은 주로 BUN 기여(${bunOsmContribution.toFixed(1)} mOsm/kg)로 설명됩니다. 요소는 세포막을 통과하는 비유효 삼투질이므로, 전체 오스몰 상승만으로 세포탈수/고장성을 판정하지 마세요. 질소혈증 원인(신전성 관류저하·신장성·폐색성 등)과 신경학적 상태를 평가하고 실제 측정 오스몰 및 오스몰 갭을 고려하세요.`
+    : calc > 310
+      ? '전체 오스몰 상승입니다. Na, glucose, BUN 및 임상 상태를 함께 보고 유효 오스몰(고장성 여부)과 원인 용질을 구분하세요.'
+      : '전체 오스몰은 입력값 기준으로 평가되었습니다. 임상 상태 및 검사실 참고범위와 함께 해석하세요.';
 
   const hctRefHigh = species === '고양이' ? 45 : species === '개' ? 55 : 50;
   const hctRefLow  = species === '고양이' ? 30 : species === '개' ? 37 : 33;
@@ -1838,7 +1857,7 @@ function evaluateNow(fromInput = false) {
   }
 
   const rows = [
-    ['계산 / 유효 오스몰', `${calc.toFixed(1)} / ${eff.toFixed(1)}`, `<span class="badge ${eff > 340 || eff < 255 ? 'b-panic' : eff > 315 || eff < 280 ? 'b-high' : 'b-ok'}">${effStatus}</span>`],
+    ['계산 / 유효 오스몰', `${calc.toFixed(1)} / ${eff.toFixed(1)} mOsm/kg`, `<span class="badge ${calc > 350 ? 'b-panic' : calc > 310 || eff > 315 || eff < 280 ? 'b-high' : 'b-ok'}">${osmStatus}</span><br><span>${effStatus}</span><br><small>${osmClinicalText}</small>`],
     ['Na / K (교정Na)', `${na.toFixed(1)} / ${k > 0 ? k.toFixed(1) : '—'}`, `${naTxt}${glu > 150 ? ` (교정Na ${corrNa.toFixed(1)})` : ''} · ${k >= 6.5 || (k > 0 && k <= 2.5) ? '<span class="badge b-panic">K임계</span>' : kHigh ? '⚠고K' : kLow ? '⚠저K' : '정상'}`],
     ['HCT / Hb', `${hct > 0 ? hct + '%' : '—'} / ${hb > 0 ? hb : '—'}`, hct > 0 && hct < hctPanic ? '<span class="badge b-panic">수혈임계</span>' : hctHigh ? '혈액농축 의심' : hctLow ? '빈혈 확인' : (postHctEst && postHctEst < hctRefLow ? `정상(희석후 ~${postHctEst.toFixed(0)}%)` : '범위내(마스킹 확인)')],
     ['TP / Albumin', `${tp > 0 ? tp.toFixed(2) : '—'} / ${alb > 0 ? alb.toFixed(2) : '—'}`, (alb > 0 && alb <= 1.5) || (tp > 0 && tp <= 3.5) ? '<span class="badge b-panic">COP붕괴</span>' : (tpLow || albLow) ? '<span class="badge b-high">저단백/PLE</span>' : (tpHigh || albHigh) ? '단백농축' : '범위내'],
