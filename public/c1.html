@@ -211,6 +211,13 @@ function getSharedPayload(){
     wt:val('wt'),
     hr:val('hr'),
     sbp:val('sbp'),
+    dbp:val('hemoDBP'),
+    map:val('hemoMAP'),
+    hemoSigns:{
+      crt:$('hCRT').checked, pulse:$('hPulse').checked, pale:$('hPale').checked,
+      cold:$('hCold').checked, ment:$('hMent').checked, uop:$('hUOP').checked,
+      lac:$('hLac').checked, loss:$('hLoss').checked, overload:$('hOver').checked
+    },
     lac:val('lactate'),
     ph:val('ph'),
     na:val('na'),
@@ -256,7 +263,7 @@ function loadSharedDataToC1(){
       }
     }
   }catch(e){}
-  const keys=['name','species','wt','hr','sbp','lac','ph','na','k','hct','glu','bun','crea','tp','alb'];
+  const keys=['name','species','wt','hr','sbp','dbp','map','lac','ph','na','k','hct','glu','bun','crea','tp','alb'];
   keys.forEach(k=>{
     if(params.has(k) && params.get(k)!==''){
       data[k]=params.get(k);
@@ -267,7 +274,7 @@ function loadSharedDataToC1(){
   if(data.species==='cat') $('species').value='고양이';
   else if(data.species==='dog') $('species').value='개';
   if(data.wt) $('wt').value=data.wt;
-  const map={hr:'hr',sbp:'sbp',lac:'lactate',ph:'ph',na:'na',k:'k',hct:'hct',glu:'glu',bun:'bun',crea:'cre',tp:'tp',alb:'alb'};
+  const map={hr:'hr',sbp:'sbp',dbp:'hemoDBP',map:'hemoMAP',lac:'lactate',ph:'ph',na:'na',k:'k',hct:'hct',glu:'glu',bun:'bun',crea:'cre',tp:'tp',alb:'alb'};
   Object.entries(map).forEach(([src,dst])=>{
     if(data[src]!==undefined && data[src]!=='') $(dst).value=data[src];
   });
@@ -627,11 +634,13 @@ function evaluateHemodynamics(){
   if(!map)txt.push('MAP를 입력하거나 SBP와 DBP를 입력해 계산하세요.');
   $('hemoSummary').className='summary '+cls;
   $('hemoSummary').innerHTML=`<b>평가: ${level}</b><br>${txt.join('<br>• ')}`;
+  saveSharedData();
 }
 ['hemoHR','hemoSBP','hemoDBP','hemoMAP','hCRT','hPulse','hPale','hCold','hMent','hUOP','hLac','hLoss','hOver'].forEach(id=>$(id).addEventListener('input',evaluateHemodynamics));
 $('hr').addEventListener('input',()=>{$('hemoHR').value=$('hr').value;evaluateHemodynamics();});
 $('sbp').addEventListener('input',()=>{$('hemoSBP').value=$('sbp').value;evaluateHemodynamics();});
-\nfunction resetForm(){
+
+function resetForm(){
  document.querySelectorAll('input[type=text],input[type=number],input:not([type])').forEach(i=>i.value='');
  document.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=false);
  clearLabImage(1);
@@ -644,11 +653,15 @@ $('sbp').addEventListener('input',()=>{$('hemoSBP').value=$('sbp').value;evaluat
  $('panicBox').style.display='none';
  $('guardrailBox').style.display='none';
  $('geminiPrompt').value='';
- $('clinicalMemo').value='';\n ['hemoHR','hemoSBP','hemoDBP','hemoMAP'].forEach(id=>$(id).value='');\n ['hCRT','hPulse','hPale','hCold','hMent','hUOP','hLac','hLoss','hOver'].forEach(id=>$(id).checked=false);\n $('hemoSummary').className='summary';$('hemoSummary').innerHTML='HR·MAP와 임상소견을 입력한 후 평가하세요.';
+ $('clinicalMemo').value='';
+ ['hemoHR','hemoSBP','hemoDBP','hemoMAP'].forEach(id=>$(id).value='');
+ ['hCRT','hPulse','hPale','hCold','hMent','hUOP','hLac','hLoss','hOver'].forEach(id=>$(id).checked=false);
+ $('hemoSummary').className='summary';$('hemoSummary').innerHTML='HR·MAP와 임상소견을 입력한 후 평가하세요.';
  $('fluid').innerHTML='<h3>1. 수액 제제 및 정상화 전략</h3>검사 입력 후 평가를 실행하세요.';
  $('amount').innerHTML='<h3>2. 투여량 및 속도 계획</h3>평가 후 계산됩니다.';
  $('monitoring').innerHTML='<h3>3. 필수 관찰 및 모니터링</h3>평가 후 맞춤형 모니터링 기준이 표시됩니다.';
 }
 
-loadSharedDataToC1();\n$('hemoHR').value=$('hr').value;$('hemoSBP').value=$('sbp').value;evaluateHemodynamics();
+loadSharedDataToC1();
+$('hemoHR').value=$('hr').value;$('hemoSBP').value=$('sbp').value;evaluateHemodynamics();
 </script></body></html>

@@ -600,6 +600,14 @@
           <div class="survival-txt" id="survival-txt">주의: 비검증 참고지표입니다. 개별 응급징후가 점수보다 우선합니다.</div>
         </div>
 
+        <div class="card-box" id="c1-hemo-risk-card" style="border:1.5px solid #dc2626;background:#fff7f7;">
+          <div class="card-title" style="color:#991b1b;">🩸 C1 연동 · HR/MAP 저관류 위험성 평가</div>
+          <div id="c1-hemo-risk-result" style="font-size:.73rem;line-height:1.35;font-weight:700;color:#334155;">
+            C1의 HR·SBP·DBP·MAP 및 임상 저관류 항목을 공유하면 이곳에 위험평가가 표시됩니다.
+          </div>
+          <div id="c1-hemo-risk-source" style="font-size:.65rem;color:#64748b;margin-top:4px;">혈압만으로 쇼크/탈수율을 확정하지 않습니다. K1의 전신 중증도 점수와 함께 해석하세요.</div>
+        </div>
+
         <details class="card-box threshold-details">
           <summary class="card-title threshold-summary">
             <span>⚙️ 위험구간 사전설정 / 참고 기준치</span>
@@ -1043,7 +1051,10 @@
 
   function syncToSharedStorage() {
     try {
+      let prior = {};
+      try { prior = JSON.parse(localStorage.getItem(SHARED_STORAGE_KEY) || '{}') || {}; } catch(e) {}
       const payload = {
+        ...prior,
         name: document.getElementById('p-name').value.trim(),
         species: document.getElementById('p-species').value,
         wt: document.getElementById('p-weight').value,
@@ -1081,7 +1092,7 @@
       }
     } catch (e) {}
 
-    const keys = ['name', 'species', 'wt', 'hr', 'sbp', 'lac', 'ph', 'na', 'k', 'hct', 'glu', 'bun', 'crea', 'tp', 'alb'];
+    const keys = ['name', 'species', 'wt', 'hr', 'sbp', 'dbp', 'map', 'lac', 'ph', 'na', 'k', 'hct', 'glu', 'bun', 'crea', 'tp', 'alb'];
     let hasQueryParam = false;
     keys.forEach(k => {
       if (params.has(k) && params.get(k) !== '') {
@@ -1126,18 +1137,22 @@
       badge.textContent = `${sourceLabel} (${syncedCount}개 항목)`;
       badge.style.display = 'inline-block';
     }
+    renderC1HemoRisk(data);
   }
 
   function goBackToC1(e) {
     e.preventDefault();
     syncToSharedStorage();
     const params = new URLSearchParams();
+    let sharedHemo = {}; try { sharedHemo = JSON.parse(localStorage.getItem(SHARED_STORAGE_KEY) || '{}') || {}; } catch(e) {}
     const map = {
       name: document.getElementById('p-name').value.trim(),
       species: document.getElementById('p-species').value,
       wt: document.getElementById('p-weight').value,
       hr: document.getElementById('in-hr').value,
       sbp: document.getElementById('in-sbp').value,
+      dbp: sharedHemo.dbp || '',
+      map: sharedHemo.map || '',
       lac: document.getElementById('in-lac').value,
       ph: document.getElementById('in-ph').value,
       na: document.getElementById('in-na').value,
@@ -1323,9 +1338,47 @@
     }
   }
 
+  function renderC1HemoRisk(dataOverride) {
+    let d = dataOverride || {};
+    if (!dataOverride) {
+      try { d = JSON.parse(localStorage.getItem(SHARED_STORAGE_KEY) || '{}') || {}; } catch(e) { d = {}; }
+    }
+    const box = document.getElementById('c1-hemo-risk-result');
+    const source = document.getElementById('c1-hemo-risk-source');
+    if (!box) return;
+    const hr = Number(document.getElementById('in-hr').value || d.hr || 0);
+    const sbp = Number(document.getElementById('in-sbp').value || d.sbp || 0);
+    const dbp = Number(d.dbp || 0);
+    let map = Number(d.map || 0);
+    if (!map && sbp > 0 && dbp > 0 && sbp >= dbp) map = dbp + (sbp-dbp)/3;
+    const signs = d.hemoSigns || {};
+    const checked = ['crt','pulse','pale','cold','ment','uop','lac'].filter(k=>signs[k]).length;
+    const loss = !!signs.loss;
+    const overload = !!signs.overload;
+    let label='자료 부족', color='#334155', details=[];
+    if (map>0) {
+      if (map<60) { label='중증 저혈압 / 저관류 위험'; color='#991b1b'; details.push('MAP <60: 즉시 혈압 재확인 및 관류 상태·원인 평가'); }
+      else if (map<65) { label='저혈압 경계 / 저관류 우려'; color='#991b1b'; details.push('MAP 60–64: 빠른 재평가와 추세 확인'); }
+      else if (map<80) { label='낮은 MAP'; color='#92400e'; details.push('MAP 65–79: 임상 관류지표와 함께 해석'); }
+      else if (map<=120) { label='MAP 일반 목표 범위'; color='#166534'; details.push('MAP 80–120: 혈압 정상만으로 조직관류 정상 보장 안 됨'); }
+      else { label='MAP 상승'; color='#92400e'; details.push('통증·불안·혈관저항 및 고혈압 가능성 평가'); }
+    } else details.push('C1에서 MAP 입력 또는 SBP·DBP로 계산 필요');
+    if (hr>0 && map>0 && hr>180 && map<65) { label='빈맥 + 저MAP 위험'; color='#991b1b'; details.push('저혈량·혈관확장·심장성 원인 및 부정맥 감별'); }
+    if (hr>0 && hr<60 && map>0 && map<65) { label='서맥 + 저MAP 위험'; color='#991b1b'; details.push('저심박출·약물·저체온·전도장애 고려'); }
+    if (checked>=3) { label='다수 저관류 임상소견'; color='#991b1b'; details.push(`C1 저관류 항목 ${checked}개: BP 유지 여부와 무관하게 임상적 쇼크 평가`); }
+    else if (checked>0) details.push(`C1 저관류 항목 ${checked}개 체크됨`);
+    if (loss) details.push('체액 손실 병력 있음: 저혈량/탈수 가능성 평가, HR·MAP만으로 탈수율 산출 불가');
+    if (overload) details.push('심장병/수액 과부하 위험: 자동 볼루스 대신 반응성·호흡 상태 주의');
+    if (map<65 && map>0 && loss && !overload) details.push('저MAP+손실: preload 반응성 및 수액 후 HR/MAP/CRT/mentation/lactate 재평가');
+    const si = sbp>0 && hr>0 ? `HR/SBP ${ (hr/sbp).toFixed(2)} (보조지표)` : '';
+    box.innerHTML = `<b style="color:${color};font-size:.79rem;">${label}</b><br>HR ${hr||'—'} · SBP ${sbp||'—'} · DBP ${dbp||'—'} · MAP ${map?map.toFixed(1):'—'} mmHg<br>• ${details.join('<br>• ')}${si?'<br>• '+si:''}`;
+    source.textContent = `C1 임상 체크 ${checked}/7${loss?' · 체액손실 체크':''}${overload?' · 과수액 위험 체크':''} | K1 전신 중증도 점수와 함께 판단`;
+  }
+
   function recalcAll() {
     calcAllDrugs();
     syncToSharedStorage();
+    renderC1HemoRisk();
 
     let totalScore = 0;
     let maxScore = 15;
