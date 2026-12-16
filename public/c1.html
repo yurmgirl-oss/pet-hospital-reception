@@ -1216,7 +1216,37 @@
             </div>
           </div>
           <div class="summary" id="hemoSummary">HR·MAP와 임상소견을 입력한 후 평가하세요.</div>
-          <div class="smallnote">MAP: &lt;60 중증 저혈압, 60–64 경계, 65–79 낮은 편, 80–120 일반 목표 범위.</div>
+          <div class="card-box" style="border:1px solid #cbd5e1;background:#f8fafc;">
+            <div class="card-title" style="color:#1e3a8a;">📘 임상 참고: 맥압(PP) 변화와 생리적 의미</div>
+            <table class="thresh-table" style="font-size:10.5px;">
+              <thead><tr><th>맥압 변화</th><th>우선 생각할 변화</th><th>대표 상황</th></tr></thead>
+              <tbody>
+                <tr><td><b>넓어짐</b></td><td>SV 증가</td><td>고박출 상태</td></tr>
+                <tr><td><b>넓어짐</b></td><td>동맥 탄성 감소</td><td>노령성 동맥 경직</td></tr>
+                <tr><td><b>넓어짐</b></td><td>DBP 감소</td><td>PDA, 대동맥판 역류</td></tr>
+                <tr><td><b>좁아짐</b></td><td>SV 감소</td><td>탈수, 출혈</td></tr>
+                <tr><td><b>좁아짐</b></td><td>심장 박출 저하</td><td>심장압전, 심한 심근기능 저하</td></tr>
+                <tr><td><b>좁아짐</b></td><td>심실 충만 감소</td><td>심한 빈맥</td></tr>
+              </tbody>
+            </table>
+            <div class="smallnote" style="margin-top:5px;color:#334155;">
+              <b>맥박 촉진과 연결:</b> 넓은 PP는 강하고 도약하는 맥박(bounding pulse), 좁은 PP는 약하고 가느다란 맥박(weak/thready pulse)과 연관될 수 있음. 단, 말초 맥박은 혈관긴장도·체온·측정부위에도 영향을 받음.
+            </div>
+          </div>
+          <div class="card-box" style="border:1px solid #bfdbfe;background:#eff6ff;">
+            <div class="card-title" style="color:#1d4ed8;">🩺 혈압 형태를 조합한 임상 해석</div>
+            <table class="thresh-table" style="font-size:10.5px;">
+              <thead><tr><th>혈압 형태</th><th>우선 감별 방향</th></tr></thead>
+              <tbody>
+                <tr><td>SBP↑ + DBP↑ + PP 정상</td><td>전반적인 동맥압 상승</td></tr>
+                <tr><td>SBP↑ + DBP 정상/↓ + PP 확대</td><td>동맥 경직, 박출량 증가, 이완기 혈액 유출</td></tr>
+                <tr><td>SBP↓ + DBP 유지 + PP 축소</td><td>박출량 감소, 저혈량 가능성</td></tr>
+                <tr><td>SBP↓ + DBP↓ + PP 축소</td><td>심한 저혈압과 박출량 저하 가능성</td></tr>
+              </tbody>
+            </table>
+            <div class="smallnote" style="margin-top:5px;color:#1e40af;">※ 감별 방향을 제시하는 참고표이며, 혈압 형태만으로 질환을 진단하지 않음. 개체 크기·종·측정부위·커프·도플러/오실로메트리 방식과 반복 측정 추세를 함께 고려.</div>
+          </div>
+          <div class="smallnote">MAP: &lt;60 중증 저혈압, 60–64 경계, 65–79 낮은 편, 80–120 일반 목표 범위. 맥압 절대값 기준은 종·체격·측정법에 따라 달라질 수 있어 추세와 임상소견을 우선합니다.</div>
         </div>
       </section>
     </div>
@@ -2029,8 +2059,8 @@ function evaluateHemodynamics() {
   }
   let ppLevel = '맥압 정보 부족', ppClass = 'good', ppTxt = '';
   if (pp > 0 && sbp > 0) {
-    if (pp < 25 || pp / sbp < 0.25) { ppLevel = '좁은 맥압 · 위험 신호'; ppClass = 'warn'; ppTxt = `PP ${pp.toFixed(1)} mmHg (SBP의 ${(pp / sbp * 100).toFixed(0)}%): 낮은 일회박출량·말초혈관 저항 변화 등 가능성 고려.`; }
-    else if (pp > 60 || pp / sbp > 0.60) { ppLevel = '넓은 맥압 · 추가 평가'; ppClass = 'warn'; ppTxt = `PP ${pp.toFixed(1)} mmHg (SBP의 ${(pp / sbp * 100).toFixed(0)}%): 측정 오차, 혈관 탄성/혈관저항 등 평가.`; }
+    if (pp < 25 || pp / sbp < 0.25) { ppLevel = '좁은 맥압 · 위험 신호'; ppClass = 'warn'; ppTxt = `PP ${pp.toFixed(1)} mmHg (SBP의 ${(pp / sbp * 100).toFixed(0)}%): SV 감소·심장 박출 저하·심실 충만 감소 가능성. 탈수/출혈, 심장압전, 심한 심근기능 저하, 심한 빈맥 등을 임상상황에 따라 감별. 약하고 가느다란 맥박(weak/thready pulse)이 동반되는지 확인.`; }
+    else if (pp > 60 || pp / sbp > 0.60) { ppLevel = '넓은 맥압 · 추가 평가'; ppClass = 'warn'; ppTxt = `PP ${pp.toFixed(1)} mmHg (SBP의 ${(pp / sbp * 100).toFixed(0)}%): SV 증가/고박출, 노령성 동맥 경직, DBP 저하에 따른 이완기 혈액 유출(PDA·대동맥판 역류 등) 가능성을 상황에 따라 감별. 강하고 도약하는 맥박(bounding pulse) 여부를 확인.`; }
     else { ppLevel = '맥압 참고 범위'; ppClass = 'good'; ppTxt = `PP ${pp.toFixed(1)} mmHg: 단독으로 정상 관류를 확정하지 말고 임상 상태와 함께 해석.`; }
   }
   if (hr > 0 && map > 0) {
@@ -2041,6 +2071,12 @@ function evaluateHemodynamics() {
     if (si !== null) txt.push(`HR/SBP 쇼크지수 ${si.toFixed(2)} (보조지표).`);
   }
   if (pp > 0 && (pp < 25 || (sbp > 0 && pp / sbp < 0.25)) && map > 0 && map < 65) { level = '저MAP + 좁은 맥압 위험'; cls = 'danger'; txt.push('낮은 MAP와 좁은 PP 동반: 저심박출/저관류 가능성 높아 즉시 재평가.'); }
+  if (sbp > 0 && dbp > 0 && pp > 0) {
+    if (sbp < 90 && dbp >= 60 && pp < 25) txt.push('혈압 형태: SBP 감소 + DBP 유지 + PP 축소 → 박출량 감소/저혈량 가능성 검토.');
+    else if (sbp < 90 && dbp < 60 && pp < 25) txt.push('혈압 형태: SBP·DBP 모두 감소 + PP 축소 → 심한 저혈압 및 박출량 저하 가능성 검토.');
+    else if (sbp > 160 && dbp > 90 && pp >= 25 && pp <= 60) txt.push('혈압 형태: SBP·DBP 동반 상승 + PP 상대적 유지 → 전반적인 동맥압 상승 가능성.');
+    else if (sbp > 160 && dbp < 60 && pp > 60) txt.push('혈압 형태: SBP 상승 + DBP 정상/감소 + PP 확대 → 동맥 경직, 박출량 증가 또는 이완기 혈액 유출 감별.');
+  }
   if (signs >= 3) { level = '다수 저관류 소견'; cls = 'danger'; txt.push(`관류 이상 체크 ${signs}개: 혈압이 유지되어도 임상적 쇼크/저관류 적극 평가.`); }
   else if (signs > 0) txt.push(`관류 이상 체크 ${signs}개: 연속 측정과 임상 추세로 확인.`);
   if ($('hLoss').checked) txt.push('체액 손실 병력: 탈수/저혈량 가능성 평가.');
