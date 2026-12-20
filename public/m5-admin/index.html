@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>접수 예상시간 관리</title>
+<html lang="ko"><head>
+<meta name="robots" content="noindex, nofollow, noarchive"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>접수 예상시간 관리</title>
 <style>
 :root{--green:#15803d;--ink:#172033;--muted:#64748b;--line:#e2e8f0}*{box-sizing:border-box}body{margin:0;background:#f6faf7;color:var(--ink);font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;padding:22px}
 .wrap{max-width:1100px;margin:auto}.head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}.title{font-size:26px;font-weight:900;letter-spacing:-.04em}.sub{color:var(--muted);margin-top:6px}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 4px 18px #0f172a08}
@@ -63,4 +64,40 @@ function render(){
 }
 document.getElementById("connect").addEventListener("click",load);document.getElementById("reload").addEventListener("click",load);
 tokenEl.addEventListener("keydown",e=>{if(e.key==="Enter")load()});
-</script></body></html>
+</script>
+<script>
+/* 23si.net staff API gate: PIN is kept only for this browser tab. */
+(function () {
+  const originalFetch = window.fetch.bind(window);
+  const protectedPaths = ["/api/receptions", "/api/m8-management", "/api/focus-management"];
+  let cachedPin = "";
+  async function getPin() {
+    if (cachedPin) return cachedPin;
+    const pin = window.prompt("병원 관리자 PIN을 입력해 주세요.");
+    if (pin === null || !pin.trim()) throw new Error("관리자 인증이 취소되었습니다.");
+    cachedPin = pin.trim();
+    return cachedPin;
+  }
+  window.fetch = async function (input, init) {
+    let url;
+    try { url = new URL(typeof input === "string" ? input : input.url, location.href); }
+    catch (_) { return originalFetch(input, init); }
+    const path = url.pathname;
+    const method = String((init && init.method) || (input && input.method) || "GET").toUpperCase();
+    const needsPin = protectedPaths.includes(path) &&
+      !(path === "/api/receptions" && url.searchParams.get("view") === "display");
+    if (!needsPin) return originalFetch(input, init);
+    const pin = await getPin();
+    const headers = new Headers((init && init.headers) || (input instanceof Request ? input.headers : undefined));
+    headers.set("X-Clinic-Pin", pin);
+    const response = await originalFetch(input, { ...(init || {}), method, headers });
+    if (response.status === 401) {
+      cachedPin = "";
+      throw new Error("관리자 PIN이 올바르지 않습니다. 새로고침 후 다시 입력해 주세요.");
+    }
+    return response;
+  };
+})();
+</script>
+
+</body></html>

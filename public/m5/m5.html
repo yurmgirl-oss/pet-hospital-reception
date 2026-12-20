@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
+<meta name="robots" content="noindex, nofollow, noarchive">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#070d26">
@@ -109,5 +110,41 @@ h1{margin:0;font-size:clamp(28px,3.1vw,54px);font-weight:950;letter-spacing:-.04
   clock();setInterval(clock,1000);refresh();loadNotice();setInterval(refresh,5000);setInterval(loadNotice,15000);
 })();
 </script>
+
+<script>
+/* 23si.net staff API gate: PIN is kept only for this browser tab. */
+(function () {
+  const originalFetch = window.fetch.bind(window);
+  const protectedPaths = ["/api/receptions", "/api/m8-management", "/api/focus-management"];
+  let cachedPin = "";
+  async function getPin() {
+    if (cachedPin) return cachedPin;
+    const pin = window.prompt("병원 관리자 PIN을 입력해 주세요.");
+    if (pin === null || !pin.trim()) throw new Error("관리자 인증이 취소되었습니다.");
+    cachedPin = pin.trim();
+    return cachedPin;
+  }
+  window.fetch = async function (input, init) {
+    let url;
+    try { url = new URL(typeof input === "string" ? input : input.url, location.href); }
+    catch (_) { return originalFetch(input, init); }
+    const path = url.pathname;
+    const method = String((init && init.method) || (input && input.method) || "GET").toUpperCase();
+    const needsPin = protectedPaths.includes(path) &&
+      !(path === "/api/receptions" && url.searchParams.get("view") === "display");
+    if (!needsPin) return originalFetch(input, init);
+    const pin = await getPin();
+    const headers = new Headers((init && init.headers) || (input instanceof Request ? input.headers : undefined));
+    headers.set("X-Clinic-Pin", pin);
+    const response = await originalFetch(input, { ...(init || {}), method, headers });
+    if (response.status === 401) {
+      cachedPin = "";
+      throw new Error("관리자 PIN이 올바르지 않습니다. 새로고침 후 다시 입력해 주세요.");
+    }
+    return response;
+  };
+})();
+</script>
+
 </body>
 </html>

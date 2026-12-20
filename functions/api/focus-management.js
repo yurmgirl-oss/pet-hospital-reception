@@ -18,7 +18,10 @@ function error(message, status) {
 function authorized(request, env) {
   const expected = String(env.COUNTER_PIN || "");
   const supplied = String(request.headers.get("X-Clinic-Pin") || "");
-  return Boolean(expected && supplied && expected === supplied);
+  if (!expected || !supplied || expected.length !== supplied.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ supplied.charCodeAt(i);
+  return diff === 0;
 }
 
 export async function onRequestGet({ request, env }) {

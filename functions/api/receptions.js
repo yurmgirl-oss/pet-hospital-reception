@@ -1,3 +1,20 @@
+
+function authorized(request, env) {
+  const expected = String(env.COUNTER_PIN || "");
+  const supplied = String(request.headers.get("X-Clinic-Pin") || "");
+  if (!expected || !supplied || expected.length !== supplied.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ supplied.charCodeAt(i);
+  return diff === 0;
+}
+
+function authError() {
+  return Response.json(
+    { success: false, error: "병원 관리자 인증이 필요합니다." },
+    { status: 401, headers: { "Cache-Control": "no-store" } }
+  );
+}
+
 // ============================================
 // 23시 동물병원 - 접수 API
 // Cloudflare Pages Functions
@@ -150,7 +167,9 @@ async function sendEmailAlert(env, petName, phone, reason) {
 
 // 전체 접수 원본 조회. 날짜나 상태로 제한하지 않는다.
 // 자동 A4 저장 여부는 서버의 D1 기록을 기준으로 판단한다.
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ request, env }) {
+  if (!authorized(request, env)) return authError();
+
   try {
     const { results } = await env.DB.prepare(`
       SELECT
@@ -241,6 +260,7 @@ export async function onRequestPost({ request, env }) {
 }
 
 export async function onRequestPatch({ request, env }) {
+  if (!authorized(request, env)) return authError();
   try {
     const { id, status } = await request.json();
     await env.DB.prepare(
@@ -261,6 +281,7 @@ export async function onRequestPatch({ request, env }) {
 // 삭제 요청도 실제 DELETE 대신 현황판에서 숨긴다.
 // 접수 원본은 A4 자동 백업이 끝날 때까지 보존한다.
 export async function onRequestDelete({ request, env }) {
+  if (!authorized(request, env)) return authError();
   try {
     const { id } = await request.json();
     if (!id) {

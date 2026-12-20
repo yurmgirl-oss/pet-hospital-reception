@@ -1,7 +1,19 @@
 const CATEGORIES = ['코드블루','4days','호스피스','수술관리','심폐관리','신부전','종양관리','골관절','피부알러지','발작경련','추적관리','호르몬장애','특수관리'];
 const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
 
+function authorized(request, env) {
+  const expected = String(env.COUNTER_PIN || "");
+  const supplied = String(request.headers.get("X-Clinic-Pin") || "");
+  if (!expected || !supplied || expected.length !== supplied.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ supplied.charCodeAt(i);
+  return diff === 0;
+}
+
 export async function onRequest({request, env}) {
+  if (!authorized(request, env)) {
+    return json({success:false,message:'병원 관리자 인증이 필요합니다.'},401);
+  }
   if (!env.DB) return json({success:false,message:'D1 DB 바인딩(env.DB)을 찾을 수 없습니다.'},500);
   const method = request.method.toUpperCase();
   if (method === 'GET') {
