@@ -1310,20 +1310,22 @@ const categories = [
   {
     num: 3,
     col: 1,
-    title: '혈액검사',
-    sub: '혈구·혈청·전해질',
+    title: '정밀검사',
+    sub: '영상·혈액·정밀',
     color: '#e11d48',
     bgTint: '#fff1f2',
     headTint: '#ffe4e6',
     borderTint: '#fda4af',
     items: [
-      { name: '혈구검사', price: 33000 },
+      { name: '상위초음파 (기본 컷)', price: 100000 },
+      { name: '엑스레이 추가 컷 이상', price: 10000 },
+      { name: '심장초음파', price: 80000 },
+      { name: '치과CT', price: 150000 },
+      { name: '내시경검사', price: 200000 },
+      { name: '치과엑스레이', price: 70000 },
       { name: '혈청 (기본종합검사)', price: 80000 },
       { name: '혈청 (17종)', price: 98000 },
-      { name: '혈청+전해질 (27종)', price: 130000 },
       { name: '혈액가스검사', price: 50000 },
-      { name: 'SDMA', price: 70000 },
-      { name: 'CPL/FPL', price: 35000 },
       { name: '혈구검사단독검사', price: 50000 },
       { name: '현미경도말검사', price: 20000 },
       { name: '신장기능 특화검사', price: 35000 },
@@ -1331,7 +1333,7 @@ const categories = [
       { name: '종양표지검사', price: 40000 },
       { name: '키트검사', price: 38500 }
     ],
-    extra: 7
+    extra: 5
   },
   {
     num: 4,
@@ -1346,7 +1348,6 @@ const categories = [
       { name: 'T4', price: 70000 },
       { name: 'proBNP', price: 80000 },
       { name: 'cortisol', price: 70000 },
-      { name: 'CRP', price: 35000 },
       { name: 'IgG', price: 50000 },
       { name: '알러지 120종검사', price: 300000 },
       { name: '항체가검사', price: 66000 },
@@ -1358,7 +1359,7 @@ const categories = [
       { name: '항생제 감수성검사', price: 150000 },
       { name: '앵무새 PCR', price: 200000 }
     ],
-    extra: 6
+    extra: 7
   },
   {
     num: 5,
@@ -1411,7 +1412,7 @@ const categories = [
   }
 ];
 
-const STORAGE_KEY = 'vet_checkup_price_v7_basic_items';
+const STORAGE_KEY = 'vet_checkup_price_v8_basic_precision';
 const META_STORAGE_KEY = 'vet_checkup_meta_v2_quote1';
 const DETAIL_GROUPS_KEY = 'vet_checkup_detail_groups_v2_quote1';
 
