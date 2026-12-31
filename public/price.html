@@ -460,12 +460,12 @@
     min-height: 0;
   }
 
-  /* 1번(6줄) + 2번(13줄) 비율을 맞춰 상하단 꽉 차게 배치 */
+  /* 1번(6줄) + 2번(12줄) 비율을 맞춰 상하단 꽉 차게 배치 */
   .col-stack.split-col .frame:first-child {
     flex: 6 1 0;
   }
   .col-stack.split-col .frame:last-child {
-    flex: 13 1 0;
+    flex: 12 1 0;
   }
 
   .col-stack.single-col .frame {
@@ -1290,8 +1290,8 @@ const categories = [
   {
     num: 2,
     col: 0,
-    title: '영상검사',
-    sub: '방사선·초음파·CT',
+    title: '기본검사항목',
+    sub: '다발검사 위주',
     color: '#0d9488',
     bgTint: '#f0fdfa',
     headTint: '#ccfbf1',
@@ -1299,13 +1299,12 @@ const categories = [
     items: [
       { name: '엑스레이 (기본 2컷)', price: 50000 },
       { name: '초음파 (기본 컷)', price: 55000 },
-      { name: '상위초음파 (기본 컷)', price: 100000 },
-      { name: '엑스레이 추가 컷 이상', price: 10000 },
-      { name: '심장초음파', price: 80000 },
-      { name: '치과CT', price: 150000 },
-      { name: '내시경검사', price: 200000 },
-      { name: '치과엑스레이', price: 70000 }
-          ],
+      { name: '혈구검사', price: 33000 },
+      { name: '혈청+전해질 (27종)', price: 130000 },
+      { name: 'CRP/FSAA', price: 35000 },
+      { name: 'CPL/FPL', price: 35000 },
+      { name: 'SDMA', price: 70000 }
+    ],
     extra: 5
   },
   {
@@ -1412,7 +1411,7 @@ const categories = [
   }
 ];
 
-const STORAGE_KEY = 'vet_checkup_price_v6_priced_quote1';
+const STORAGE_KEY = 'vet_checkup_price_v7_basic_items';
 const META_STORAGE_KEY = 'vet_checkup_meta_v2_quote1';
 const DETAIL_GROUPS_KEY = 'vet_checkup_detail_groups_v2_quote1';
 
